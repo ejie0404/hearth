@@ -1,0 +1,17 @@
+{
+  "name": "character-farmer",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "preview": "python -m http.server 8765",
+    "capture": "node capture.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "puppeteer-core": "^25.7.0"
+  }
+}

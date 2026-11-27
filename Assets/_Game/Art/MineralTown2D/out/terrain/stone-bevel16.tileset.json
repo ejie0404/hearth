@@ -1,0 +1,1775 @@
+{
+  "schema": "generate2dmap.tileset.v1",
+  "id": "stone-bevel16",
+  "image": "stone-bevel16.png",
+  "sha256": "c17acdc4178d040b2b39aa5dbbf39b78eb160581a69f1a130d5f791e28eb6079",
+  "tile_size": 16,
+  "columns": 4,
+  "tilecount": 64,
+  "kind": "bevel",
+  "materials": [
+    "stone"
+  ],
+  "variants": 4,
+  "seamless_verified": true,
+  "seam_proof": {
+    "method": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 3x3 neighbourhood (256 configurations, 4 variant passes, cells two away all empty and all full); every horizontal pair with its neighbourhood (1024 configurations, 4 variant passes, cells two away all empty and all full); every vertical pair with its neighbourhood (1024 configurations, 4 variant passes, cells two away all empty and all full); a seeded random 30x20 map.",
+    "pixels_compared": 9066496,
+    "mismatches": 0
+  },
+  "repetition_index": 0.2707,
+  "wangset": {
+    "type": "edge",
+    "colors": [
+      {
+        "name": "open",
+        "color": "#000000"
+      },
+      {
+        "name": "stone",
+        "color": "#7e859c"
+      }
+    ]
+  },
+  "art_source": "code",
+  "generator": {
+    "name": "codeart2d/autotile_build",
+    "version": "0.6.0"
+  },
+  "spec_sha256": "77e165e8070efb559bda46d73683a40728e4e0a7ddb476b558a654d836b155a7",
+  "qa": {
+    "path": "autotile-qa.json",
+    "sha256": "f1b994e45a1cad7a35301cabeb310507b74fa6aeda322bd2015d1a0e9f8adacd",
+    "bytes": 19077
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "variant": 0,
+      "blob_mask": 0,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 1,
+      "variant": 0,
+      "blob_mask": 1,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 2,
+      "variant": 0,
+      "blob_mask": 4,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 3,
+      "variant": 0,
+      "blob_mask": 5,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 4,
+      "variant": 0,
+      "blob_mask": 16,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 5,
+      "variant": 0,
+      "blob_mask": 17,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 6,
+      "variant": 0,
+      "blob_mask": 20,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 7,
+      "variant": 0,
+      "blob_mask": 21,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 8,
+      "variant": 0,
+      "blob_mask": 64,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 9,
+      "variant": 0,
+      "blob_mask": 65,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 10,
+      "variant": 0,
+      "blob_mask": 68,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 11,
+      "variant": 0,
+      "blob_mask": 69,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 12,
+      "variant": 0,
+      "blob_mask": 80,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 13,
+      "variant": 0,
+      "blob_mask": 81,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 14,
+      "variant": 0,
+      "blob_mask": 84,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 15,
+      "variant": 0,
+      "blob_mask": 85,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 16,
+      "variant": 1,
+      "blob_mask": 0,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 17,
+      "variant": 1,
+      "blob_mask": 1,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 18,
+      "variant": 1,
+      "blob_mask": 4,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 19,
+      "variant": 1,
+      "blob_mask": 5,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 20,
+      "variant": 1,
+      "blob_mask": 16,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 21,
+      "variant": 1,
+      "blob_mask": 17,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 22,
+      "variant": 1,
+      "blob_mask": 20,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 23,
+      "variant": 1,
+      "blob_mask": 21,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 24,
+      "variant": 1,
+      "blob_mask": 64,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 25,
+      "variant": 1,
+      "blob_mask": 65,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 26,
+      "variant": 1,
+      "blob_mask": 68,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 27,
+      "variant": 1,
+      "blob_mask": 69,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 28,
+      "variant": 1,
+      "blob_mask": 80,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 29,
+      "variant": 1,
+      "blob_mask": 81,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 30,
+      "variant": 1,
+      "blob_mask": 84,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 31,
+      "variant": 1,
+      "blob_mask": 85,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 32,
+      "variant": 2,
+      "blob_mask": 0,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 33,
+      "variant": 2,
+      "blob_mask": 1,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 34,
+      "variant": 2,
+      "blob_mask": 4,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 35,
+      "variant": 2,
+      "blob_mask": 5,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 36,
+      "variant": 2,
+      "blob_mask": 16,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 37,
+      "variant": 2,
+      "blob_mask": 17,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 38,
+      "variant": 2,
+      "blob_mask": 20,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 39,
+      "variant": 2,
+      "blob_mask": 21,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 40,
+      "variant": 2,
+      "blob_mask": 64,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 41,
+      "variant": 2,
+      "blob_mask": 65,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 42,
+      "variant": 2,
+      "blob_mask": 68,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 43,
+      "variant": 2,
+      "blob_mask": 69,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 44,
+      "variant": 2,
+      "blob_mask": 80,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 45,
+      "variant": 2,
+      "blob_mask": 81,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 46,
+      "variant": 2,
+      "blob_mask": 84,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 47,
+      "variant": 2,
+      "blob_mask": 85,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 48,
+      "variant": 3,
+      "blob_mask": 0,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 49,
+      "variant": 3,
+      "blob_mask": 1,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 50,
+      "variant": 3,
+      "blob_mask": 4,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 51,
+      "variant": 3,
+      "blob_mask": 5,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 52,
+      "variant": 3,
+      "blob_mask": 16,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 53,
+      "variant": 3,
+      "blob_mask": 17,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 54,
+      "variant": 3,
+      "blob_mask": 20,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 55,
+      "variant": 3,
+      "blob_mask": 21,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 56,
+      "variant": 3,
+      "blob_mask": 64,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 57,
+      "variant": 3,
+      "blob_mask": 65,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 58,
+      "variant": 3,
+      "blob_mask": 68,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 59,
+      "variant": 3,
+      "blob_mask": 69,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 60,
+      "variant": 3,
+      "blob_mask": 80,
+      "wangid": [
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 61,
+      "variant": 3,
+      "blob_mask": 81,
+      "wangid": [
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 62,
+      "variant": 3,
+      "blob_mask": 84,
+      "wangid": [
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 63,
+      "variant": 3,
+      "blob_mask": 85,
+      "wangid": [
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    }
+  ]
+}

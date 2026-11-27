@@ -1,0 +1,7 @@
+[
+  {"id": "anatomy-proportion", "score": 0.64, "notes": "Shorter legs and larger head than pass 1. Still more adult-long than the measured 5.42 HU youth."},
+  {"id": "face-landmark-placement", "score": 0.52, "notes": "One skull volume, lidded green eyes, slight closed smile. Not the reference face: nose is a blob, no cheek sculpt, brows are capsules."},
+  {"id": "pose-silhouette", "score": 0.68, "notes": "Standing, hoe down in right hand, can in left. Left arm still more abducted than the reference hip-carry."},
+  {"id": "outfit-and-palette", "score": 0.74, "notes": "Open jacket shell shows the green shirt; cream wraps sides and back. Scarf, satchel, lantern, hoe, teal can present. Jacket still short; lapels are boxes."},
+  {"id": "hair-silhouette", "score": 0.55, "notes": "Scalp mass plus tapered tuft/bang/side/rear locks. Tuft still reads a bit like two spikes from the front."}
+]

@@ -1,0 +1,448 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "tools",
+  "canvas": [
+    16,
+    16
+  ],
+  "anchor_px": [
+    8,
+    15
+  ],
+  "palette": {
+    "k": "#1f1620",
+    "D": "#2e1a12",
+    "Z": "#2d3342",
+    "K": "#592c22",
+    "M": "#59191b",
+    "s": "#eef3fa",
+    "i": "#a4b0c7",
+    "S": "#626d87",
+    "l": "#cf8d51",
+    "o": "#945429",
+    "O": "#572d16",
+    "t": "#52b89b",
+    "T": "#2f8572",
+    "v": "#1d574d",
+    "w": "#fffcf2",
+    "c": "#ebdcb9",
+    "C": "#bfa67a",
+    "y": "#fae05a",
+    "Y": "#cf9a2f",
+    "g": "#85cf48",
+    "G": "#468f3c",
+    "q": "#ffe2bf",
+    "p": "#f5c698",
+    "P": "#c98863",
+    "b": "#6db8eb",
+    "B": "#386ba3",
+    "r": "#f0463c",
+    "R": "#a82524",
+    "x": "#221826",
+    "E": "#1b3d21"
+  },
+  "outline": {
+    "mode": "selout",
+    "color": "k",
+    "map": {
+      "s": "Z",
+      "i": "Z",
+      "S": "Z",
+      "l": "D",
+      "o": "D",
+      "O": "D",
+      "t": "E",
+      "T": "E",
+      "v": "E",
+      "w": "Z",
+      "c": "D",
+      "C": "D",
+      "y": "D",
+      "Y": "D",
+      "g": "E",
+      "G": "E",
+      "q": "K",
+      "p": "K",
+      "P": "K",
+      "b": "Z",
+      "B": "Z",
+      "r": "M",
+      "R": "M"
+    }
+  },
+  "poses": {
+    "tool_hoe": [
+      "..............",
+      "..sss.........",
+      ".ssiiS........",
+      "..SSll........",
+      "...lllo.......",
+      "....lloo......",
+      ".....lloo.....",
+      "......lloo....",
+      ".......lloo...",
+      "........lloo..",
+      ".........llOO.",
+      "..........OO..",
+      "..............",
+      ".............."
+    ],
+    "tool_sickle": [
+      "..............",
+      ".....sssss....",
+      "...ssiiiiii...",
+      "..siiSSSSii...",
+      "..iS......S...",
+      "..l...........",
+      "..lo..........",
+      "...lo.........",
+      "....lo........",
+      ".....lo.......",
+      "......lo......",
+      ".......OO.....",
+      "..............",
+      ".............."
+    ],
+    "tool_axe": [
+      "..............",
+      "...sssi.......",
+      "..sssiiil.....",
+      "..ssiiillo....",
+      "..iiSSlloo....",
+      "...SS..lloo...",
+      "........lloo..",
+      ".........lloo.",
+      "..........lloo",
+      "...........lOO",
+      "............OO",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "tool_hammer": [
+      "..............",
+      "..ssssss......",
+      ".ssiiiiSS.....",
+      ".siSSSSSS.....",
+      "...lllo.......",
+      "....lloo......",
+      ".....lloo.....",
+      "......lloo....",
+      ".......lloo...",
+      "........lloo..",
+      ".........llOO.",
+      "..........OO..",
+      "..............",
+      ".............."
+    ],
+    "tool_watering_can": [
+      "..............",
+      "......ttttt...",
+      ".....tt...tt..",
+      "..yy.t....tv..",
+      "..Yyt.tttttv..",
+      "...yttTTTTvv..",
+      "....tTTTTTvv..",
+      "....TTTTTTvv..",
+      "....TTTTTTvv..",
+      "....vvvvvvvv..",
+      ".....vvvvvv...",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "tool_seeds": [
+      "..............",
+      "......g.g.....",
+      ".....gGGg.....",
+      ".....cccc.....",
+      "....cCCCCc....",
+      ".....rRrr.....",
+      "...cccccccc...",
+      "..ccclllcccC..",
+      "..cccgggccCC..",
+      "..cccgGGccCC..",
+      "..ccCCCCCCcc..",
+      "...CCCCCCCC...",
+      "..............",
+      ".............."
+    ],
+    "tool_brush": [
+      "..............",
+      "..............",
+      "....llllll....",
+      "..lllllllloo..",
+      ".llloooooooOO.",
+      ".loooOOOOOOoo.",
+      ".cccccccccccc.",
+      ".cCcCcCcCcCcC.",
+      ".CCCCCCCCCCCC.",
+      "..............",
+      "..............",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "tool_milker": [
+      "..............",
+      "......yyyy....",
+      ".....yy..yy...",
+      "....sssiiSS...",
+      "..ssiiiiiSS...",
+      ".ss..iiiiSS...",
+      ".....iiiiSS...",
+      ".....iiiiSS...",
+      ".....SSSSSS...",
+      "......SSSS....",
+      "..............",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "tool_rod": [
+      "..............",
+      ".........ll...",
+      "........llow..",
+      ".......llo.w..",
+      "......llo..w..",
+      ".....llo...w..",
+      "....llo....w..",
+      "...llo....rr..",
+      "..llo.....rw..",
+      ".llo......ww..",
+      ".lOO..........",
+      ".OO...........",
+      "..............",
+      ".............."
+    ],
+    "tool_hand": [
+      "..............",
+      "......qq.qq...",
+      "....q.qp.qp...",
+      "...qp.qp.qp.q.",
+      "...qp.qp.qpqp.",
+      "...qppppppppP.",
+      "....pppppppPP.",
+      "....ppppppPPP.",
+      ".....ppPPPPPP.",
+      ".....llllllOO.",
+      ".....ooooOOOO.",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "item_milk": [
+      "..............",
+      ".....bbbb.....",
+      ".....bBBb.....",
+      ".....wwww.....",
+      "....wwwwww....",
+      "....wwbBww....",
+      "....wwBBww....",
+      "....wwwwcc....",
+      "....wwwwcc....",
+      "....wwwwcc....",
+      "....cccccc....",
+      ".....cccc.....",
+      "..............",
+      ".............."
+    ],
+    "item_egg": [
+      "..............",
+      ".....wwww.....",
+      "....wwwwwc....",
+      "...wwwwwwcc...",
+      "...wwwwwccc...",
+      "...wwwwwccc...",
+      "...wwwwcccc...",
+      "...wwwccccc...",
+      "....ccccccC...",
+      ".....ccccC....",
+      "......ccc.....",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "item_fish_small": [
+      "..............",
+      "..............",
+      "......bbbb....",
+      "....bbwwwbb...",
+      "..bbbwxwwwbb..",
+      ".bbBwwwwwwbbb.",
+      ".bBBbbBBBBbBB.",
+      "..BB..BBBB..B.",
+      ".......BB.....",
+      "..............",
+      "..............",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "item_fish_gold": [
+      "..............",
+      "......rrrr....",
+      "....yyyyyyy...",
+      "..yyyxyyyyyy..",
+      ".yyYyyyyyyyYr.",
+      ".yYYyyYYYYyYr.",
+      "..YY..YYYY..r.",
+      ".......rr.....",
+      "..............",
+      "..............",
+      "..............",
+      "..............",
+      "..............",
+      ".............."
+    ],
+    "item_fodder": [
+      "..............",
+      "....yy..gg....",
+      "...yyYgGgGg...",
+      "...yYggGggY...",
+      "....rrrrrr....",
+      "....RRRRRR....",
+      "...yygGggYy...",
+      "..yyYgGgGYyy..",
+      "..YYGGGGGYYY..",
+      "...YYYYYYYY...",
+      "..............",
+      "..............",
+      "..............",
+      ".............."
+    ]
+  },
+  "layers": [
+    {
+      "name": "ico",
+      "z": 0,
+      "origin": [
+        1,
+        1
+      ],
+      "rows": "tool_hoe"
+    }
+  ],
+  "frames": [
+    {
+      "name": "tool-hoe",
+      "layers": {
+        "ico": {
+          "rows": "tool_hoe"
+        }
+      }
+    },
+    {
+      "name": "tool-sickle",
+      "layers": {
+        "ico": {
+          "rows": "tool_sickle"
+        }
+      }
+    },
+    {
+      "name": "tool-axe",
+      "layers": {
+        "ico": {
+          "rows": "tool_axe"
+        }
+      }
+    },
+    {
+      "name": "tool-hammer",
+      "layers": {
+        "ico": {
+          "rows": "tool_hammer"
+        }
+      }
+    },
+    {
+      "name": "tool-watering-can",
+      "layers": {
+        "ico": {
+          "rows": "tool_watering_can"
+        }
+      }
+    },
+    {
+      "name": "tool-seeds",
+      "layers": {
+        "ico": {
+          "rows": "tool_seeds"
+        }
+      }
+    },
+    {
+      "name": "tool-brush",
+      "layers": {
+        "ico": {
+          "rows": "tool_brush"
+        }
+      }
+    },
+    {
+      "name": "tool-milker",
+      "layers": {
+        "ico": {
+          "rows": "tool_milker"
+        }
+      }
+    },
+    {
+      "name": "tool-rod",
+      "layers": {
+        "ico": {
+          "rows": "tool_rod"
+        }
+      }
+    },
+    {
+      "name": "tool-hand",
+      "layers": {
+        "ico": {
+          "rows": "tool_hand"
+        }
+      }
+    },
+    {
+      "name": "item-milk",
+      "layers": {
+        "ico": {
+          "rows": "item_milk"
+        }
+      }
+    },
+    {
+      "name": "item-egg",
+      "layers": {
+        "ico": {
+          "rows": "item_egg"
+        }
+      }
+    },
+    {
+      "name": "item-fish-small",
+      "layers": {
+        "ico": {
+          "rows": "item_fish_small"
+        }
+      }
+    },
+    {
+      "name": "item-fish-gold",
+      "layers": {
+        "ico": {
+          "rows": "item_fish_gold"
+        }
+      }
+    },
+    {
+      "name": "item-fodder",
+      "layers": {
+        "ico": {
+          "rows": "item_fodder"
+        }
+      }
+    }
+  ]
+}

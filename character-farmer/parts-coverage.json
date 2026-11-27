@@ -1,0 +1,1144 @@
+{
+  "model": "FarmBoyGardener",
+  "specifiedComponents": 91,
+  "builtParts": 168,
+  "errors": 8,
+  "warnings": 40,
+  "result": "fail",
+  "findings": [
+    {
+      "check": "component-missing",
+      "severity": "error",
+      "subject": "head",
+      "detail": "specified component 'head' has no matching part in the built model, and its parent 'neck' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "error",
+      "subject": "hair",
+      "detail": "specified component 'hair' has no matching part in the built model, and its parent 'head' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "error",
+      "subject": "hair-tuft",
+      "detail": "specified component 'hair-tuft' has no matching part in the built model, and its parent 'head' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "error",
+      "subject": "jacket-l",
+      "detail": "specified component 'jacket-l' has no matching part in the built model, and its parent 'chest' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "error",
+      "subject": "jacket-r",
+      "detail": "specified component 'jacket-r' has no matching part in the built model, and its parent 'chest' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "error",
+      "subject": "satchel",
+      "detail": "specified component 'satchel' has no matching part in the built model, and its parent 'abdomen' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "error",
+      "subject": "iris-l",
+      "detail": "specified component 'iris-l' has no matching part in the built model, and its parent 'eye-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "error",
+      "subject": "iris-r",
+      "detail": "specified component 'iris-r' has no matching part in the built model, and its parent 'eye-r' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "eye-cavity-l",
+      "detail": "specified component 'eye-cavity-l' has no matching part in the built model, and its parent 'head' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "eye-cavity-r",
+      "detail": "specified component 'eye-cavity-r' has no matching part in the built model, and its parent 'head' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "hand-l",
+      "detail": "specified component 'hand-l' has no matching part in the built model, and its parent 'forearm-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "thumb-l-1",
+      "detail": "specified component 'thumb-l-1' has no matching part in the built model, and its parent 'hand-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "thumb-l-2",
+      "detail": "specified component 'thumb-l-2' has no matching part in the built model, and its parent 'thumb-l-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "thumb-l-3",
+      "detail": "specified component 'thumb-l-3' has no matching part in the built model, and its parent 'thumb-l-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "index-l-1",
+      "detail": "specified component 'index-l-1' has no matching part in the built model, and its parent 'hand-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "index-l-2",
+      "detail": "specified component 'index-l-2' has no matching part in the built model, and its parent 'index-l-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "index-l-3",
+      "detail": "specified component 'index-l-3' has no matching part in the built model, and its parent 'index-l-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "middle-l-1",
+      "detail": "specified component 'middle-l-1' has no matching part in the built model, and its parent 'hand-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "middle-l-2",
+      "detail": "specified component 'middle-l-2' has no matching part in the built model, and its parent 'middle-l-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "middle-l-3",
+      "detail": "specified component 'middle-l-3' has no matching part in the built model, and its parent 'middle-l-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "ring-l-1",
+      "detail": "specified component 'ring-l-1' has no matching part in the built model, and its parent 'hand-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "ring-l-2",
+      "detail": "specified component 'ring-l-2' has no matching part in the built model, and its parent 'ring-l-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "ring-l-3",
+      "detail": "specified component 'ring-l-3' has no matching part in the built model, and its parent 'ring-l-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "little-l-1",
+      "detail": "specified component 'little-l-1' has no matching part in the built model, and its parent 'hand-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "little-l-2",
+      "detail": "specified component 'little-l-2' has no matching part in the built model, and its parent 'little-l-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "little-l-3",
+      "detail": "specified component 'little-l-3' has no matching part in the built model, and its parent 'little-l-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "hand-r",
+      "detail": "specified component 'hand-r' has no matching part in the built model, and its parent 'forearm-r' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "thumb-r-1",
+      "detail": "specified component 'thumb-r-1' has no matching part in the built model, and its parent 'hand-r' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "thumb-r-2",
+      "detail": "specified component 'thumb-r-2' has no matching part in the built model, and its parent 'thumb-r-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "thumb-r-3",
+      "detail": "specified component 'thumb-r-3' has no matching part in the built model, and its parent 'thumb-r-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "index-r-1",
+      "detail": "specified component 'index-r-1' has no matching part in the built model, and its parent 'hand-r' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "index-r-2",
+      "detail": "specified component 'index-r-2' has no matching part in the built model, and its parent 'index-r-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "index-r-3",
+      "detail": "specified component 'index-r-3' has no matching part in the built model, and its parent 'index-r-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "middle-r-1",
+      "detail": "specified component 'middle-r-1' has no matching part in the built model, and its parent 'hand-r' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "middle-r-2",
+      "detail": "specified component 'middle-r-2' has no matching part in the built model, and its parent 'middle-r-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "middle-r-3",
+      "detail": "specified component 'middle-r-3' has no matching part in the built model, and its parent 'middle-r-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "ring-r-1",
+      "detail": "specified component 'ring-r-1' has no matching part in the built model, and its parent 'hand-r' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "ring-r-2",
+      "detail": "specified component 'ring-r-2' has no matching part in the built model, and its parent 'ring-r-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "ring-r-3",
+      "detail": "specified component 'ring-r-3' has no matching part in the built model, and its parent 'ring-r-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "little-r-1",
+      "detail": "specified component 'little-r-1' has no matching part in the built model, and its parent 'hand-r' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "little-r-2",
+      "detail": "specified component 'little-r-2' has no matching part in the built model, and its parent 'little-r-1' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "little-r-3",
+      "detail": "specified component 'little-r-3' has no matching part in the built model, and its parent 'little-r-2' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "hair-lock-l",
+      "detail": "specified component 'hair-lock-l' has no matching part in the built model, and its parent 'head' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "hair-lock-r",
+      "detail": "specified component 'hair-lock-r' has no matching part in the built model, and its parent 'head' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "glove-l",
+      "detail": "specified component 'glove-l' has no matching part in the built model, and its parent 'hand-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "glove-r",
+      "detail": "specified component 'glove-r' has no matching part in the built model, and its parent 'hand-r' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "boot-laces-l",
+      "detail": "specified component 'boot-laces-l' has no matching part in the built model, and its parent 'foot-l' is missing too"
+    },
+    {
+      "check": "component-missing",
+      "severity": "warning",
+      "subject": "boot-laces-r",
+      "detail": "specified component 'boot-laces-r' has no matching part in the built model, and its parent 'foot-r' is missing too"
+    },
+    {
+      "check": "component-folded",
+      "severity": "info",
+      "subject": "clavicle-l",
+      "detail": "no mesh of its own \u2014 folded into 'chest', which is built. Correct for relief; a real gap only if this needed to be separable."
+    },
+    {
+      "check": "component-folded",
+      "severity": "info",
+      "subject": "forearm-l",
+      "detail": "no mesh of its own \u2014 folded into 'upper-arm-l', which is built. Correct for relief; a real gap only if this needed to be separable."
+    },
+    {
+      "check": "component-folded",
+      "severity": "info",
+      "subject": "clavicle-r",
+      "detail": "no mesh of its own \u2014 folded into 'chest', which is built. Correct for relief; a real gap only if this needed to be separable."
+    },
+    {
+      "check": "component-folded",
+      "severity": "info",
+      "subject": "forearm-r",
+      "detail": "no mesh of its own \u2014 folded into 'upper-arm-r', which is built. Correct for relief; a real gap only if this needed to be separable."
+    },
+    {
+      "check": "component-folded",
+      "severity": "info",
+      "subject": "foot-l",
+      "detail": "no mesh of its own \u2014 folded into 'shin-l', which is built. Correct for relief; a real gap only if this needed to be separable."
+    },
+    {
+      "check": "component-folded",
+      "severity": "info",
+      "subject": "foot-r",
+      "detail": "no mesh of its own \u2014 folded into 'shin-r', which is built. Correct for relief; a real gap only if this needed to be separable."
+    },
+    {
+      "check": "component-folded",
+      "severity": "info",
+      "subject": "jacket-collar",
+      "detail": "no mesh of its own \u2014 folded into 'chest', which is built. Correct for relief; a real gap only if this needed to be separable."
+    },
+    {
+      "check": "component-folded",
+      "severity": "info",
+      "subject": "shirt-buttons",
+      "detail": "no mesh of its own \u2014 folded into 'chest', which is built. Correct for relief; a real gap only if this needed to be separable."
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-l-lace-0",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-l-lace-1",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-l-lace-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-l-lace-3",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-l-shaft",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-l-sole",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-l-toe",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-r-lace-0",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-r-lace-1",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-r-lace-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-r-lace-3",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-r-shaft",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-r-sole",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "boot-r-toe",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "brow-l-tail",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "brow-r-tail",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "button-0",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "button-1",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "button-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "button-3",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "can-motif",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "can-rim",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "collar-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "collar-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "cuff-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "cuff-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-l-catch",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-l-iris",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-l-lid",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-l-lid-lo",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-l-pupil",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-r-catch",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-r-iris",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-r-lid",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-r-lid-lo",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "eye-r-pupil",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-0",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-0-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-0-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-1",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-1-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-1-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-2-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-2-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-3",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-3-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-l-3-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-0",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-0-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-0-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-1",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-1-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-1-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-2-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-2-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-3",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-3-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "fglove-r-3-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "forearm-mesh-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "forearm-mesh-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-0",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-0-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-0-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-1",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-1-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-1-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-2-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-2-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-3",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-3-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-l-3-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-0",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-0-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-0-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-1",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-1-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-1-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-2-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-2-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-3",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-3-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "ftip-r-3-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-bang-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-bang-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-rear-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-rear-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-rear-c",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-scalp",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-side-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-side-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-tuft-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-tuft-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "hair-tuft-c",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "jacket",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "jacket-tail-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "jacket-tail-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "knee-dirt-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "knee-dirt-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "lantern-cap",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "lapel-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "lapel-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "leaf-patch",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "lining-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "lining-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "mouth-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "mouth-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "palm-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "palm-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "plant-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "roll-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "roll-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "rope-2",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "satchel-body",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "scarf-knot",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "skull",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th1-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th1-l-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th1-l-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th1-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th1-r-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th1-r-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th2-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th2-l-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th2-l-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th2-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th2-r-a",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "th2-r-b",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "wrist-l",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    },
+    {
+      "check": "part-not-specified",
+      "severity": "info",
+      "subject": "wrist-r",
+      "detail": "built part has no matching component in the spec (fine for detail groups; a sign of spec drift for anything larger)"
+    }
+  ]
+}

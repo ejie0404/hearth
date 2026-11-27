@@ -1,0 +1,72 @@
+{
+  "sourceImage": "D:\\Farm Game V2\\character-farmer\\reference.png",
+  "overlayImage": "D:\\Farm Game V2\\character-farmer\\landmarks.png",
+  "measuredFrom": "pixel scan of reference.png plus overlay read-back",
+  "units": "pixels on 1122x1402; head bbox y=5..252 x=411..653 (ears); HU = 247 px",
+  "anatomy": {
+    "applies": true,
+    "source": "measured-reference",
+    "styleHeads": 5.42,
+    "proportions": {
+      "headUnit": 0.184,
+      "torso": 1.09,
+      "legs": 3.18,
+      "shoulderWidth": 1.78,
+      "hipWidth": 1.38
+    },
+    "pose": {
+      "type": "standing-3q-front",
+      "weight": "even, character-left foot slightly forward toward camera",
+      "jointAngles": {
+        "neck": [4, 12, 0],
+        "leftShoulder": [8, 0, 18],
+        "rightShoulder": [4, 0, -6],
+        "leftElbow": [0, 0, 28],
+        "rightElbow": [0, 0, 8],
+        "leftWrist": [0, 0, 0],
+        "rightWrist": [0, 0, 0],
+        "leftHip": [4, 0, 0],
+        "rightHip": [-2, 0, 0],
+        "leftKnee": [6, 0, 0],
+        "rightKnee": [4, 0, 0],
+        "leftAnkle": [0, 8, 0],
+        "rightAnkle": [0, -4, 0]
+      }
+    },
+    "faceLandmarks": {
+      "hairline": 0.466,
+      "eyeLine": 0.603,
+      "eyeSpacing": 0.326,
+      "noseBase": 0.749,
+      "mouthLine": 0.862,
+      "earTop": 0.425,
+      "earBottom": 0.709
+    },
+    "facePixels": {
+      "hairTop": 5,
+      "foreheadStart": 120,
+      "eyeL": [490, 153],
+      "eyeR": [569, 155],
+      "nose": [532, 190],
+      "mouth": [532, 218],
+      "chin": 252,
+      "headWidthAtEars": 242
+    },
+    "features": [
+      "large yellow-green irises with white catchlights",
+      "thin arched brown brows",
+      "small rounded nose",
+      "closed slight smile",
+      "tousled brown hair with high front tuft and side locks",
+      "character-left ear visible, character-right ear mostly under hair"
+    ],
+    "confidence": 0.78,
+    "hiddenRegionConfidence": {
+      "faceFront": 0.9,
+      "hairRear": 0.35,
+      "torsoBack": 0.4,
+      "toolFarSides": 0.45
+    },
+    "note": "styleHeads includes hair volume (hair-top to chin). torso/legs are template-consumed ratios: neck-base~y270 to hip~y540 = 1.09 HU; hip to sole = 3.18 HU. Face landmarks are 0-1 in the hair-inclusive head bbox."
+  }
+}

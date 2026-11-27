@@ -1,0 +1,7 @@
+[
+  {"id": "anatomy-proportion", "score": 0.66, "notes": "Scale delta now 0.031 (pass). Aspect 0.063, nearly at 0.05. Legs still a bit long vs the 5.42 HU youth."},
+  {"id": "face-landmark-placement", "score": 0.52, "notes": "Unchanged this pass: unified skull, lids, green eyes, closed smile. Not the reference face."},
+  {"id": "pose-silhouette", "score": 0.70, "notes": "Hoe shaft now goes through a torus fist. Can sits in the left fist. Left arm still slightly out."},
+  {"id": "outfit-and-palette", "score": 0.76, "notes": "Jacket tails reach the hips. Open V still shows the green shirt. Tails are box panels, not draped cloth."},
+  {"id": "hair-silhouette", "score": 0.60, "notes": "Bun and antenna tuft removed. Crown clumps fall forward. Still a small mound, not the reference's messy lock fan."}
+]

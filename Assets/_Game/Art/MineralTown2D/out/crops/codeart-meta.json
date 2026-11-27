@@ -1,0 +1,641 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "c4adbe44dd1cd7206d153413067999a15ead8f786715ad3fd9fb0ce80bfac2a5",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1e4022",
+      "D": "#382218",
+      "M": "#5e1820",
+      "1": "#a8e36b",
+      "g": "#66b545",
+      "G": "#3c8032",
+      "d": "#275724",
+      "s": "#a67546",
+      "b": "#754c29",
+      "w": "#fffcf2",
+      "l": "#d9c2e6",
+      "p": "#ab6ed1",
+      "r": "#f0434c",
+      "R": "#ba1e30",
+      "y": "#fae05a",
+      "Y": "#cf9a2f"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/turnip-0.png",
+      "sha256": "ed570ff8acbfe4454f914f6dbbe3268e36176acec8612c798719bd38577bb0ff",
+      "bytes": 169
+    },
+    {
+      "path": "base/frames/turnip-1.png",
+      "sha256": "2e0f031738bd94eee0853f34484d89186968a8b4ab94aa42b8c71db2a9128235",
+      "bytes": 190
+    },
+    {
+      "path": "base/frames/turnip-2.png",
+      "sha256": "473ce435401d4016806dd68d03872b6715d287054a2ed556df0a702192a5a46a",
+      "bytes": 250
+    },
+    {
+      "path": "base/frames/turnip-3.png",
+      "sha256": "5304e520b0248bf488f9fe9f22acc227c7e01fddde33b3aeca987a6bf4631fae",
+      "bytes": 307
+    },
+    {
+      "path": "base/frames/potato-0.png",
+      "sha256": "abb9233d3a86ec6a5b56c13bfb85f8badfa87a888bde85c030aa95b3b149fa87",
+      "bytes": 172
+    },
+    {
+      "path": "base/frames/potato-1.png",
+      "sha256": "c3fcb0b3fdffdfe0d1db31dc85834425a040fdab895041e9d292a97de3606aec",
+      "bytes": 233
+    },
+    {
+      "path": "base/frames/potato-2.png",
+      "sha256": "d614f7172c742e0c0b8d53fd7df4f2e5285913e4af7e280b6e4feda1638d4aaf",
+      "bytes": 283
+    },
+    {
+      "path": "base/frames/potato-3.png",
+      "sha256": "491482051fe0a2c712232b6083555fb459ba89dbbf99718476a865b7fcf3dc05",
+      "bytes": 348
+    },
+    {
+      "path": "base/frames/strawberry-0.png",
+      "sha256": "051aa153e3d196336546ac2e756a4a217e858a3db0ad04d43cda17e52249573d",
+      "bytes": 159
+    },
+    {
+      "path": "base/frames/strawberry-1.png",
+      "sha256": "91eecb102aab1de84c5f75602e779fb68980c83681dd0eabc46bd0ec4097a28b",
+      "bytes": 185
+    },
+    {
+      "path": "base/frames/strawberry-2.png",
+      "sha256": "66c6b2bdc3985a7c56ba1fb0d0010fb591b31cb3d84a4491b7c120be63336864",
+      "bytes": 278
+    },
+    {
+      "path": "base/frames/strawberry-3.png",
+      "sha256": "b28e928cc98dec6aa7d5749b393ef6d22a462682df34f5485d41bad5b9594787",
+      "bytes": 312
+    },
+    {
+      "path": "base/frames/corn-0.png",
+      "sha256": "3a610542cc9ed220087dd7e16dd68a3da6696810e7a493a5ee41d623c37ad11e",
+      "bytes": 160
+    },
+    {
+      "path": "base/frames/corn-1.png",
+      "sha256": "71f1612ce199991fd242c561a0437086f9ffdfff075921276194d69ec2ec58f3",
+      "bytes": 188
+    },
+    {
+      "path": "base/frames/corn-2.png",
+      "sha256": "a198630966d836b85858d32c80404b8258d419498d5379d1f02aee3d0c48d061",
+      "bytes": 269
+    },
+    {
+      "path": "base/frames/corn-3.png",
+      "sha256": "4b0fd053d584040469e6794c418c53a0193d267d409ffaac58eb5e80ee4ee7a1",
+      "bytes": 386
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "d33da1e684617e6c201577f447ccfc144438ce8de195154fde0c7917d737bbb7",
+      "bytes": 2530
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 3,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/crops.pixelspec.json",
+        "sha256": "c4adbe44dd1cd7206d153413067999a15ead8f786715ad3fd9fb0ce80bfac2a5",
+        "bytes": 9402
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/turnip-0.png",
+        "sha256": "ed570ff8acbfe4454f914f6dbbe3268e36176acec8612c798719bd38577bb0ff",
+        "bytes": 169
+      },
+      {
+        "path": "base/frames/turnip-1.png",
+        "sha256": "2e0f031738bd94eee0853f34484d89186968a8b4ab94aa42b8c71db2a9128235",
+        "bytes": 190
+      },
+      {
+        "path": "base/frames/turnip-2.png",
+        "sha256": "473ce435401d4016806dd68d03872b6715d287054a2ed556df0a702192a5a46a",
+        "bytes": 250
+      },
+      {
+        "path": "base/frames/turnip-3.png",
+        "sha256": "5304e520b0248bf488f9fe9f22acc227c7e01fddde33b3aeca987a6bf4631fae",
+        "bytes": 307
+      },
+      {
+        "path": "base/frames/potato-0.png",
+        "sha256": "abb9233d3a86ec6a5b56c13bfb85f8badfa87a888bde85c030aa95b3b149fa87",
+        "bytes": 172
+      },
+      {
+        "path": "base/frames/potato-1.png",
+        "sha256": "c3fcb0b3fdffdfe0d1db31dc85834425a040fdab895041e9d292a97de3606aec",
+        "bytes": 233
+      },
+      {
+        "path": "base/frames/potato-2.png",
+        "sha256": "d614f7172c742e0c0b8d53fd7df4f2e5285913e4af7e280b6e4feda1638d4aaf",
+        "bytes": 283
+      },
+      {
+        "path": "base/frames/potato-3.png",
+        "sha256": "491482051fe0a2c712232b6083555fb459ba89dbbf99718476a865b7fcf3dc05",
+        "bytes": 348
+      },
+      {
+        "path": "base/frames/strawberry-0.png",
+        "sha256": "051aa153e3d196336546ac2e756a4a217e858a3db0ad04d43cda17e52249573d",
+        "bytes": 159
+      },
+      {
+        "path": "base/frames/strawberry-1.png",
+        "sha256": "91eecb102aab1de84c5f75602e779fb68980c83681dd0eabc46bd0ec4097a28b",
+        "bytes": 185
+      },
+      {
+        "path": "base/frames/strawberry-2.png",
+        "sha256": "66c6b2bdc3985a7c56ba1fb0d0010fb591b31cb3d84a4491b7c120be63336864",
+        "bytes": 278
+      },
+      {
+        "path": "base/frames/strawberry-3.png",
+        "sha256": "b28e928cc98dec6aa7d5749b393ef6d22a462682df34f5485d41bad5b9594787",
+        "bytes": 312
+      },
+      {
+        "path": "base/frames/corn-0.png",
+        "sha256": "3a610542cc9ed220087dd7e16dd68a3da6696810e7a493a5ee41d623c37ad11e",
+        "bytes": 160
+      },
+      {
+        "path": "base/frames/corn-1.png",
+        "sha256": "71f1612ce199991fd242c561a0437086f9ffdfff075921276194d69ec2ec58f3",
+        "bytes": 188
+      },
+      {
+        "path": "base/frames/corn-2.png",
+        "sha256": "a198630966d836b85858d32c80404b8258d419498d5379d1f02aee3d0c48d061",
+        "bytes": 269
+      },
+      {
+        "path": "base/frames/corn-3.png",
+        "sha256": "4b0fd053d584040469e6794c418c53a0193d267d409ffaac58eb5e80ee4ee7a1",
+        "bytes": 386
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/turnip-0.png",
+        "variant": "base",
+        "frame": "turnip-0",
+        "visible": 53,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 3,
+        "orphans": 9,
+        "l_corners": 3,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          11,
+          13,
+          19
+        ]
+      },
+      {
+        "file": "base/frames/turnip-1.png",
+        "variant": "base",
+        "frame": "turnip-1",
+        "visible": 36,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 10,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          11,
+          12,
+          18
+        ]
+      },
+      {
+        "file": "base/frames/turnip-2.png",
+        "variant": "base",
+        "frame": "turnip-2",
+        "visible": 70,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 23,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          7,
+          13,
+          17
+        ]
+      },
+      {
+        "file": "base/frames/turnip-3.png",
+        "variant": "base",
+        "frame": "turnip-3",
+        "visible": 119,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 9,
+        "orphans": 30,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          4,
+          13,
+          18
+        ]
+      },
+      {
+        "file": "base/frames/potato-0.png",
+        "variant": "base",
+        "frame": "potato-0",
+        "visible": 50,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 3,
+        "orphans": 12,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          11,
+          14,
+          18
+        ]
+      },
+      {
+        "file": "base/frames/potato-1.png",
+        "variant": "base",
+        "frame": "potato-1",
+        "visible": 57,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 13,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          9,
+          13,
+          17
+        ]
+      },
+      {
+        "file": "base/frames/potato-2.png",
+        "variant": "base",
+        "frame": "potato-2",
+        "visible": 93,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 10,
+        "orphans": 21,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          5,
+          13,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/potato-3.png",
+        "variant": "base",
+        "frame": "potato-3",
+        "visible": 117,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 25,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          3,
+          13,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/strawberry-0.png",
+        "variant": "base",
+        "frame": "strawberry-0",
+        "visible": 40,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 3,
+        "orphans": 7,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          11,
+          13,
+          18
+        ]
+      },
+      {
+        "file": "base/frames/strawberry-1.png",
+        "variant": "base",
+        "frame": "strawberry-1",
+        "visible": 38,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 10,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          10,
+          11,
+          17
+        ]
+      },
+      {
+        "file": "base/frames/strawberry-2.png",
+        "variant": "base",
+        "frame": "strawberry-2",
+        "visible": 82,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 7,
+        "orphans": 19,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          14,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/strawberry-3.png",
+        "variant": "base",
+        "frame": "strawberry-3",
+        "visible": 105,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 7,
+        "orphans": 30,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          4,
+          14,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/corn-0.png",
+        "variant": "base",
+        "frame": "corn-0",
+        "visible": 40,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 4,
+        "orphans": 13,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          11,
+          13,
+          18
+        ]
+      },
+      {
+        "file": "base/frames/corn-1.png",
+        "variant": "base",
+        "frame": "corn-1",
+        "visible": 41,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 14,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          7,
+          11,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/corn-2.png",
+        "variant": "base",
+        "frame": "corn-2",
+        "visible": 82,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 25,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          12,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/corn-3.png",
+        "variant": "base",
+        "frame": "corn-3",
+        "visible": 110,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 35,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          1,
+          14,
+          16
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "crops",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      16,
+      20
+    ],
+    "anchor_px": [
+      8,
+      19
+    ],
+    "outline": "selout",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "turnip-0",
+        "file": "frames/turnip-0.png"
+      },
+      {
+        "index": 1,
+        "name": "turnip-1",
+        "file": "frames/turnip-1.png"
+      },
+      {
+        "index": 2,
+        "name": "turnip-2",
+        "file": "frames/turnip-2.png"
+      },
+      {
+        "index": 3,
+        "name": "turnip-3",
+        "file": "frames/turnip-3.png"
+      },
+      {
+        "index": 4,
+        "name": "potato-0",
+        "file": "frames/potato-0.png"
+      },
+      {
+        "index": 5,
+        "name": "potato-1",
+        "file": "frames/potato-1.png"
+      },
+      {
+        "index": 6,
+        "name": "potato-2",
+        "file": "frames/potato-2.png"
+      },
+      {
+        "index": 7,
+        "name": "potato-3",
+        "file": "frames/potato-3.png"
+      },
+      {
+        "index": 8,
+        "name": "strawberry-0",
+        "file": "frames/strawberry-0.png"
+      },
+      {
+        "index": 9,
+        "name": "strawberry-1",
+        "file": "frames/strawberry-1.png"
+      },
+      {
+        "index": 10,
+        "name": "strawberry-2",
+        "file": "frames/strawberry-2.png"
+      },
+      {
+        "index": 11,
+        "name": "strawberry-3",
+        "file": "frames/strawberry-3.png"
+      },
+      {
+        "index": 12,
+        "name": "corn-0",
+        "file": "frames/corn-0.png"
+      },
+      {
+        "index": 13,
+        "name": "corn-1",
+        "file": "frames/corn-1.png"
+      },
+      {
+        "index": 14,
+        "name": "corn-2",
+        "file": "frames/corn-2.png"
+      },
+      {
+        "index": 15,
+        "name": "corn-3",
+        "file": "frames/corn-3.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

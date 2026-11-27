@@ -1,0 +1,169 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "chicken",
+  "canvas": [
+    16,
+    16
+  ],
+  "anchor_px": [
+    8,
+    15
+  ],
+  "palette": {
+    "k": "#1c1420",
+    "E": "#453d4d",
+    "M": "#69191c",
+    "D": "#543416",
+    "r": "#f0463c",
+    "R": "#b82525",
+    "w": "#fffcf2",
+    "c": "#e3dcd3",
+    "C": "#b5acbf",
+    "y": "#f2b83a",
+    "Y": "#bf7e21",
+    "x": "#221826"
+  },
+  "variants": {
+    "white_hen": {},
+    "brown_hen": {
+      "w": "#d68d49",
+      "c": "#ab632e",
+      "C": "#783f1c",
+      "E": "#3d2214"
+    }
+  },
+  "outline": {
+    "mode": "selout",
+    "color": "k",
+    "map": {
+      "r": "M",
+      "R": "M",
+      "w": "E",
+      "c": "E",
+      "C": "k",
+      "y": "D",
+      "Y": "D"
+    }
+  },
+  "poses": {
+    "stand": [
+      ".....rr.....",
+      "....rRRr....",
+      "....wwww....",
+      "...wwwxwy...",
+      ".wwwwwwrY...",
+      "wwwwccww....",
+      "wccCCcwc....",
+      ".CCCCCCC....",
+      "..y...y.....",
+      "..yY..yY...."
+    ],
+    "peck": [
+      "............",
+      "......rr....",
+      ".....rRRr...",
+      ".ww..wwww...",
+      "wwwcwwwxwy..",
+      ".cCCcwwwrY..",
+      "..cccccc....",
+      "..CCCCCC....",
+      "...y...y....",
+      "..yY..yY...."
+    ],
+    "walk_a": [
+      ".....rr.....",
+      "....rRRr....",
+      "....wwww....",
+      "...wwwxwy...",
+      ".wwwwwwrY...",
+      "wwwwccww....",
+      "wccCCcwc....",
+      ".CCCCCCC....",
+      ".y.....y....",
+      "yY....yY...."
+    ],
+    "walk_b": [
+      ".....rr.....",
+      "....rRRr....",
+      "....wwww....",
+      "...wwwxwy...",
+      ".wwwwwwrY...",
+      "wwwwccww....",
+      "wccCCcwc....",
+      ".CCCCCCC....",
+      "...y.y......",
+      "..yY.yY....."
+    ]
+  },
+  "layers": [
+    {
+      "name": "body",
+      "z": 0,
+      "origin": [
+        2,
+        4
+      ],
+      "rows": "stand"
+    }
+  ],
+  "frames": [
+    {
+      "name": "hen-right-idle-a"
+    },
+    {
+      "name": "hen-right-idle-b",
+      "layers": {
+        "body": {
+          "rows": "peck"
+        }
+      }
+    },
+    {
+      "name": "hen-right-walk-a",
+      "layers": {
+        "body": {
+          "rows": "walk_a"
+        }
+      }
+    },
+    {
+      "name": "hen-right-walk-b",
+      "layers": {
+        "body": {
+          "rows": "walk_b"
+        }
+      }
+    },
+    {
+      "name": "hen-left-idle-a",
+      "flip_x": true
+    },
+    {
+      "name": "hen-left-idle-b",
+      "layers": {
+        "body": {
+          "rows": "peck"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "hen-left-walk-a",
+      "layers": {
+        "body": {
+          "rows": "walk_a"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "hen-left-walk-b",
+      "layers": {
+        "body": {
+          "rows": "walk_b"
+        }
+      },
+      "flip_x": true
+    }
+  ]
+}

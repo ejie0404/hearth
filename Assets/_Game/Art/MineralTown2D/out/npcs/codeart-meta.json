@@ -1,0 +1,790 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "46aa335b973d0f5ed2348316ad4173a31cd885ab1ad1ff1ebeaba6a7052b4ddb",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1c1420",
+      "K": "#592c22",
+      "D": "#2e1918",
+      "E": "#3a3626",
+      "M": "#5e1915",
+      "q": "#ffe2bf",
+      "s": "#f5c698",
+      "S": "#c98863",
+      "u": "#f08d8d",
+      "w": "#fffaf0",
+      "x": "#221826",
+      "e": "#5e8c3a",
+      "v": "#734ba8",
+      "1": "#7d4f49",
+      "h": "#523030",
+      "d": "#361d22",
+      "2": "#edd077",
+      "j": "#c99a44",
+      "J": "#8f6528",
+      "p": "#f28598",
+      "P": "#c44f6b",
+      "m": "#8a2944",
+      "c": "#faf4e6",
+      "C": "#d6ccb8",
+      "t": "#9e9280",
+      "g": "#628f42",
+      "G": "#3a5e29",
+      "l": "#b57441",
+      "o": "#7d4623",
+      "O": "#4a2715",
+      "y": "#f2c44e",
+      "b": "#475978",
+      "B": "#2b364d"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/mei-down-idle-a.png",
+      "sha256": "3cf6bc1c86357d47740e576c7321902c7169985768383fa9257573b42427a90d",
+      "bytes": 738
+    },
+    {
+      "path": "base/frames/mei-down-idle-b.png",
+      "sha256": "7ea289a14fee7b0737fa90330aeeb0168f174823663da1c9dfe0f921a5b9880a",
+      "bytes": 727
+    },
+    {
+      "path": "base/frames/mei-down-walk-a.png",
+      "sha256": "24c1672db216186362e465db475da241508e6cb5b8ec0336fc0857e375e37ac0",
+      "bytes": 733
+    },
+    {
+      "path": "base/frames/mei-down-walk-b.png",
+      "sha256": "1fa90c6793a6ade02fd3addb25b787d4804a37057fab65b51818413abd80308f",
+      "bytes": 737
+    },
+    {
+      "path": "base/frames/mei-right-idle.png",
+      "sha256": "2972e85371d587f7728ea113deab8f85b19a8f30b228b5f9e23c4e53fdbeb0a1",
+      "bytes": 649
+    },
+    {
+      "path": "base/frames/mei-right-walk-a.png",
+      "sha256": "a80348dac40ec39b1bf68fcf1e23a04952d8aebcca6828a8129be3b4ea913ade",
+      "bytes": 677
+    },
+    {
+      "path": "base/frames/mei-right-walk-b.png",
+      "sha256": "e78571d663bdb579c6982d1c57e4ac491c17fd8b044c20b9384db5a94cc7ab08",
+      "bytes": 691
+    },
+    {
+      "path": "base/frames/mei-left-idle.png",
+      "sha256": "d37658c8ab2b67c5c5c0e38b767db7bd7aaf06a4cc2969fe14d3fa6aed01afa7",
+      "bytes": 659
+    },
+    {
+      "path": "base/frames/mei-left-walk-a.png",
+      "sha256": "9e4a0002532098078f510bbe5d23ea2b64256cfca7343edb0128b349ce9adaa3",
+      "bytes": 687
+    },
+    {
+      "path": "base/frames/mei-left-walk-b.png",
+      "sha256": "c3bbeed9d5e16d2660665aa41ac80bce756ef9929edff9e8f6ebf415138fff6d",
+      "bytes": 691
+    },
+    {
+      "path": "base/frames/bram-down-idle-a.png",
+      "sha256": "bd078667f43a880a1b37cdbd1395ebbaba1e3b45328adf138f992bee0679b699",
+      "bytes": 738
+    },
+    {
+      "path": "base/frames/bram-down-idle-b.png",
+      "sha256": "28056125a25ca3ec746edbc243f6ce11a8025e433d200a4f1cadfe9b0c210b4b",
+      "bytes": 735
+    },
+    {
+      "path": "base/frames/bram-down-walk-a.png",
+      "sha256": "42078d3ee99a6dbefacbf0a5ad9bf8a206bcab7b64625553af06c197775400d5",
+      "bytes": 713
+    },
+    {
+      "path": "base/frames/bram-down-walk-b.png",
+      "sha256": "2343303594c643f20cfdde107091ffd1d65358e23e2b5d0a2178ae5ddbfe1e31",
+      "bytes": 725
+    },
+    {
+      "path": "base/frames/bram-right-idle.png",
+      "sha256": "a0912c4fe2a6b022eb0bc71965ad3dcd4f2ae844f52a27a4ccff42b42dbf5c5c",
+      "bytes": 635
+    },
+    {
+      "path": "base/frames/bram-right-walk-a.png",
+      "sha256": "39f19fab9403d4b047d76f9f3f2b109ac2d811b8f5aa8abbbf80a2e36399b03f",
+      "bytes": 692
+    },
+    {
+      "path": "base/frames/bram-right-walk-b.png",
+      "sha256": "e9b5dc0b18e672b2f31cc7a830710d2671c66631eb0984aaa6517a9b04f5fdca",
+      "bytes": 676
+    },
+    {
+      "path": "base/frames/bram-left-idle.png",
+      "sha256": "3bfc3c307d1b8844aaa0c36e05a40c56bd2f2fa8b15d160359b8aeb10d4f54e4",
+      "bytes": 658
+    },
+    {
+      "path": "base/frames/bram-left-walk-a.png",
+      "sha256": "a333cffdb948290a416f94ee0fc9767b821a6a5e788eb3b256cf4a92e36a1a3f",
+      "bytes": 698
+    },
+    {
+      "path": "base/frames/bram-left-walk-b.png",
+      "sha256": "9f32d75656e6b23a88d0c8cfaa03a2d5fc8e4d33bb420f8449c28d9ec080269f",
+      "bytes": 682
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "c3f876f44989185604166580cb664ee08974bfad50fb5859a945f84e5fe024e5",
+      "bytes": 6932
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 10,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/npcs.pixelspec.json",
+        "sha256": "46aa335b973d0f5ed2348316ad4173a31cd885ab1ad1ff1ebeaba6a7052b4ddb",
+        "bytes": 13508
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/mei-down-idle-a.png",
+        "sha256": "3cf6bc1c86357d47740e576c7321902c7169985768383fa9257573b42427a90d",
+        "bytes": 738
+      },
+      {
+        "path": "base/frames/mei-down-idle-b.png",
+        "sha256": "7ea289a14fee7b0737fa90330aeeb0168f174823663da1c9dfe0f921a5b9880a",
+        "bytes": 727
+      },
+      {
+        "path": "base/frames/mei-down-walk-a.png",
+        "sha256": "24c1672db216186362e465db475da241508e6cb5b8ec0336fc0857e375e37ac0",
+        "bytes": 733
+      },
+      {
+        "path": "base/frames/mei-down-walk-b.png",
+        "sha256": "1fa90c6793a6ade02fd3addb25b787d4804a37057fab65b51818413abd80308f",
+        "bytes": 737
+      },
+      {
+        "path": "base/frames/mei-right-idle.png",
+        "sha256": "2972e85371d587f7728ea113deab8f85b19a8f30b228b5f9e23c4e53fdbeb0a1",
+        "bytes": 649
+      },
+      {
+        "path": "base/frames/mei-right-walk-a.png",
+        "sha256": "a80348dac40ec39b1bf68fcf1e23a04952d8aebcca6828a8129be3b4ea913ade",
+        "bytes": 677
+      },
+      {
+        "path": "base/frames/mei-right-walk-b.png",
+        "sha256": "e78571d663bdb579c6982d1c57e4ac491c17fd8b044c20b9384db5a94cc7ab08",
+        "bytes": 691
+      },
+      {
+        "path": "base/frames/mei-left-idle.png",
+        "sha256": "d37658c8ab2b67c5c5c0e38b767db7bd7aaf06a4cc2969fe14d3fa6aed01afa7",
+        "bytes": 659
+      },
+      {
+        "path": "base/frames/mei-left-walk-a.png",
+        "sha256": "9e4a0002532098078f510bbe5d23ea2b64256cfca7343edb0128b349ce9adaa3",
+        "bytes": 687
+      },
+      {
+        "path": "base/frames/mei-left-walk-b.png",
+        "sha256": "c3bbeed9d5e16d2660665aa41ac80bce756ef9929edff9e8f6ebf415138fff6d",
+        "bytes": 691
+      },
+      {
+        "path": "base/frames/bram-down-idle-a.png",
+        "sha256": "bd078667f43a880a1b37cdbd1395ebbaba1e3b45328adf138f992bee0679b699",
+        "bytes": 738
+      },
+      {
+        "path": "base/frames/bram-down-idle-b.png",
+        "sha256": "28056125a25ca3ec746edbc243f6ce11a8025e433d200a4f1cadfe9b0c210b4b",
+        "bytes": 735
+      },
+      {
+        "path": "base/frames/bram-down-walk-a.png",
+        "sha256": "42078d3ee99a6dbefacbf0a5ad9bf8a206bcab7b64625553af06c197775400d5",
+        "bytes": 713
+      },
+      {
+        "path": "base/frames/bram-down-walk-b.png",
+        "sha256": "2343303594c643f20cfdde107091ffd1d65358e23e2b5d0a2178ae5ddbfe1e31",
+        "bytes": 725
+      },
+      {
+        "path": "base/frames/bram-right-idle.png",
+        "sha256": "a0912c4fe2a6b022eb0bc71965ad3dcd4f2ae844f52a27a4ccff42b42dbf5c5c",
+        "bytes": 635
+      },
+      {
+        "path": "base/frames/bram-right-walk-a.png",
+        "sha256": "39f19fab9403d4b047d76f9f3f2b109ac2d811b8f5aa8abbbf80a2e36399b03f",
+        "bytes": 692
+      },
+      {
+        "path": "base/frames/bram-right-walk-b.png",
+        "sha256": "e9b5dc0b18e672b2f31cc7a830710d2671c66631eb0984aaa6517a9b04f5fdca",
+        "bytes": 676
+      },
+      {
+        "path": "base/frames/bram-left-idle.png",
+        "sha256": "3bfc3c307d1b8844aaa0c36e05a40c56bd2f2fa8b15d160359b8aeb10d4f54e4",
+        "bytes": 658
+      },
+      {
+        "path": "base/frames/bram-left-walk-a.png",
+        "sha256": "a333cffdb948290a416f94ee0fc9767b821a6a5e788eb3b256cf4a92e36a1a3f",
+        "bytes": 698
+      },
+      {
+        "path": "base/frames/bram-left-walk-b.png",
+        "sha256": "9f32d75656e6b23a88d0c8cfaa03a2d5fc8e4d33bb420f8449c28d9ec080269f",
+        "bytes": 682
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/mei-down-idle-a.png",
+        "variant": "base",
+        "frame": "mei-down-idle-a",
+        "visible": 392,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 53,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-down-idle-b.png",
+        "variant": "base",
+        "frame": "mei-down-idle-b",
+        "visible": 382,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 51,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-down-walk-a.png",
+        "variant": "base",
+        "frame": "mei-down-walk-a",
+        "visible": 375,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 46,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-down-walk-b.png",
+        "variant": "base",
+        "frame": "mei-down-walk-b",
+        "visible": 375,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 47,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-right-idle.png",
+        "variant": "base",
+        "frame": "mei-right-idle",
+        "visible": 324,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 23,
+        "orphans": 36,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-right-walk-a.png",
+        "variant": "base",
+        "frame": "mei-right-walk-a",
+        "visible": 338,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 23,
+        "orphans": 50,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-right-walk-b.png",
+        "variant": "base",
+        "frame": "mei-right-walk-b",
+        "visible": 334,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 23,
+        "orphans": 49,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-left-idle.png",
+        "variant": "base",
+        "frame": "mei-left-idle",
+        "visible": 324,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 23,
+        "orphans": 36,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-left-walk-a.png",
+        "variant": "base",
+        "frame": "mei-left-walk-a",
+        "visible": 338,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 23,
+        "orphans": 50,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mei-left-walk-b.png",
+        "variant": "base",
+        "frame": "mei-left-walk-b",
+        "visible": 334,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 23,
+        "orphans": 49,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-down-idle-a.png",
+        "variant": "base",
+        "frame": "bram-down-idle-a",
+        "visible": 387,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 54,
+        "l_corners": 6,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-down-idle-b.png",
+        "variant": "base",
+        "frame": "bram-down-idle-b",
+        "visible": 377,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 54,
+        "l_corners": 6,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-down-walk-a.png",
+        "variant": "base",
+        "frame": "bram-down-walk-a",
+        "visible": 365,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 50,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-down-walk-b.png",
+        "variant": "base",
+        "frame": "bram-down-walk-b",
+        "visible": 365,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 50,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-right-idle.png",
+        "variant": "base",
+        "frame": "bram-right-idle",
+        "visible": 325,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 44,
+        "l_corners": 10,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-right-walk-a.png",
+        "variant": "base",
+        "frame": "bram-right-walk-a",
+        "visible": 337,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 54,
+        "l_corners": 10,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-right-walk-b.png",
+        "variant": "base",
+        "frame": "bram-right-walk-b",
+        "visible": 332,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 55,
+        "l_corners": 10,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-left-idle.png",
+        "variant": "base",
+        "frame": "bram-left-idle",
+        "visible": 325,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 44,
+        "l_corners": 10,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-left-walk-a.png",
+        "variant": "base",
+        "frame": "bram-left-walk-a",
+        "visible": 337,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 54,
+        "l_corners": 10,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/bram-left-walk-b.png",
+        "variant": "base",
+        "frame": "bram-left-walk-b",
+        "visible": 332,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 24,
+        "orphans": 55,
+        "l_corners": 10,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "npcs",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      24,
+      32
+    ],
+    "anchor_px": [
+      12,
+      31
+    ],
+    "outline": "selout",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "mei-down-idle-a",
+        "file": "frames/mei-down-idle-a.png"
+      },
+      {
+        "index": 1,
+        "name": "mei-down-idle-b",
+        "file": "frames/mei-down-idle-b.png"
+      },
+      {
+        "index": 2,
+        "name": "mei-down-walk-a",
+        "file": "frames/mei-down-walk-a.png"
+      },
+      {
+        "index": 3,
+        "name": "mei-down-walk-b",
+        "file": "frames/mei-down-walk-b.png"
+      },
+      {
+        "index": 4,
+        "name": "mei-right-idle",
+        "file": "frames/mei-right-idle.png"
+      },
+      {
+        "index": 5,
+        "name": "mei-right-walk-a",
+        "file": "frames/mei-right-walk-a.png"
+      },
+      {
+        "index": 6,
+        "name": "mei-right-walk-b",
+        "file": "frames/mei-right-walk-b.png"
+      },
+      {
+        "index": 7,
+        "name": "mei-left-idle",
+        "file": "frames/mei-left-idle.png"
+      },
+      {
+        "index": 8,
+        "name": "mei-left-walk-a",
+        "file": "frames/mei-left-walk-a.png"
+      },
+      {
+        "index": 9,
+        "name": "mei-left-walk-b",
+        "file": "frames/mei-left-walk-b.png"
+      },
+      {
+        "index": 10,
+        "name": "bram-down-idle-a",
+        "file": "frames/bram-down-idle-a.png"
+      },
+      {
+        "index": 11,
+        "name": "bram-down-idle-b",
+        "file": "frames/bram-down-idle-b.png"
+      },
+      {
+        "index": 12,
+        "name": "bram-down-walk-a",
+        "file": "frames/bram-down-walk-a.png"
+      },
+      {
+        "index": 13,
+        "name": "bram-down-walk-b",
+        "file": "frames/bram-down-walk-b.png"
+      },
+      {
+        "index": 14,
+        "name": "bram-right-idle",
+        "file": "frames/bram-right-idle.png"
+      },
+      {
+        "index": 15,
+        "name": "bram-right-walk-a",
+        "file": "frames/bram-right-walk-a.png"
+      },
+      {
+        "index": 16,
+        "name": "bram-right-walk-b",
+        "file": "frames/bram-right-walk-b.png"
+      },
+      {
+        "index": 17,
+        "name": "bram-left-idle",
+        "file": "frames/bram-left-idle.png"
+      },
+      {
+        "index": 18,
+        "name": "bram-left-walk-a",
+        "file": "frames/bram-left-walk-a.png"
+      },
+      {
+        "index": 19,
+        "name": "bram-left-walk-b",
+        "file": "frames/bram-left-walk-b.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

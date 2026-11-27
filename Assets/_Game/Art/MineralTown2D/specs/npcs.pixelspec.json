@@ -1,0 +1,632 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "npcs",
+  "canvas": [
+    24,
+    32
+  ],
+  "anchor_px": [
+    12,
+    31
+  ],
+  "palette": {
+    "k": "#1c1420",
+    "K": "#592c22",
+    "D": "#2e1918",
+    "E": "#3a3626",
+    "M": "#5e1915",
+    "q": "#ffe2bf",
+    "s": "#f5c698",
+    "S": "#c98863",
+    "u": "#f08d8d",
+    "w": "#fffaf0",
+    "x": "#221826",
+    "e": "#5e8c3a",
+    "v": "#734ba8",
+    "1": "#7d4f49",
+    "h": "#523030",
+    "d": "#361d22",
+    "2": "#edd077",
+    "j": "#c99a44",
+    "J": "#8f6528",
+    "p": "#f28598",
+    "P": "#c44f6b",
+    "m": "#8a2944",
+    "c": "#faf4e6",
+    "C": "#d6ccb8",
+    "t": "#9e9280",
+    "g": "#628f42",
+    "G": "#3a5e29",
+    "l": "#b57441",
+    "o": "#7d4623",
+    "O": "#4a2715",
+    "y": "#f2c44e",
+    "b": "#475978",
+    "B": "#2b364d"
+  },
+  "outline": {
+    "mode": "selout",
+    "color": "k",
+    "map": {
+      "q": "K",
+      "s": "K",
+      "S": "K",
+      "u": "K",
+      "1": "D",
+      "h": "D",
+      "d": "D",
+      "2": "J",
+      "j": "J",
+      "J": "D",
+      "p": "M",
+      "P": "M",
+      "m": "M",
+      "c": "E",
+      "C": "E",
+      "t": "E",
+      "g": "E",
+      "G": "E",
+      "l": "D",
+      "o": "k",
+      "O": "k",
+      "b": "k",
+      "B": "k",
+      "y": "D"
+    }
+  },
+  "poses": {
+    "mei_head_front": [
+      ".....1111111h.....",
+      "...11hhhhhhppPd...",
+      "..11hhhpPPppPhhd..",
+      ".11hhhppPPppPhhhd.",
+      ".dhhhhhhhhhhhhhhd.",
+      ".dhhhddddddddhhhd.",
+      ".dhhSShSSShSShhhd.",
+      ".dhSqssssssssqShd.",
+      ".dSsswxsssswxssSd.",
+      ".dSssxxssssxxssSd.",
+      "..dsuvxssssxvusd..",
+      "..dsuussssssuusd..",
+      "...dSSSSSSSSSSd...",
+      "....pPPPPPPPPm....",
+      "...pPPppppppPPm...",
+      "....mmPPPPPPmm...."
+    ],
+    "mei_head_side": [
+      "....1111111h......",
+      "...11hhhhhhhd.....",
+      "..11hhhhhhpPppd...",
+      ".11hhhhhhhpPPphd..",
+      ".dhhhhhhhhhhhhhhd.",
+      ".dhhhhhdddSSShhhd.",
+      ".dhhhhddhhsqSSss..",
+      ".dhhhdsshsswxss...",
+      ".dhhhdsshssxxss...",
+      "..dhhdsshssxvsss..",
+      "..dhhdssuusssss...",
+      "...ddSsssssSSS....",
+      "....ddSSssSSd.....",
+      "...pPPPPPPmm......",
+      "..ppPPPPPPmm......",
+      "...mmPPPPmm......."
+    ],
+    "mei_body_front": [
+      "..ppmmPPPPmmpp..",
+      ".ppCCccccccCCpp.",
+      ".qsCccPyyPccCqs.",
+      ".S..cccccccc..S.",
+      "....ccCttCcc....",
+      "....ppPPPPpp...."
+    ],
+    "mei_body_walk": [
+      "..ppmmPPPPmmpp..",
+      ".qsCCccccccCCpp.",
+      ".SS.ccPyyPccCqs.",
+      "....cccccccc..S.",
+      "....ccCttCcc....",
+      "....ppPPPPpp...."
+    ],
+    "mei_body_side": [
+      ".....ppmmPp.....",
+      "....pCCccccC....",
+      "....pCqscccC....",
+      ".....cccccc.....",
+      ".....ccCtcC.....",
+      ".....ppPPpp....."
+    ],
+    "mei_body_side_walk_a": [
+      ".....ppmmPp.....",
+      "...pCCccccCS....",
+      "..qsCcccccc.....",
+      "..S..cccccc.....",
+      ".....ccCtcC.....",
+      ".....ppPPpp....."
+    ],
+    "mei_body_side_walk_b": [
+      ".....ppmmPp.....",
+      "...pScccccCC....",
+      ".....cccccqs....",
+      ".....ccccccS....",
+      ".....ccCtcC.....",
+      ".....ppPPpp....."
+    ],
+    "mei_legs_front": [
+      "....pppppppp....",
+      "....ppP..Ppp....",
+      "....ssS..Sss....",
+      "....ooO..ooO....",
+      "...OOOO..OOOO..."
+    ],
+    "mei_legs_front_step": [
+      "....pppppppp....",
+      "....ssS..PPP....",
+      "....ooO..SSS....",
+      "...OOOO..ooO....",
+      "........OOOO...."
+    ],
+    "mei_legs_side": [
+      ".....pppppp.....",
+      ".....pppPPP.....",
+      ".....ssSSs......",
+      ".....oooOO......",
+      ".....OOOOO......"
+    ],
+    "mei_legs_side_walk_a": [
+      ".....pppppp.....",
+      "....PPP..ppp....",
+      "...SSS....ssS...",
+      "..OOOO....ooO...",
+      "..OOOO....OOOO.."
+    ],
+    "mei_legs_side_walk_b": [
+      ".....pppppp.....",
+      "....ppp..PPP....",
+      "...ssS....SSS...",
+      "..ooO.....OOOO..",
+      "..OOOO....OOOO.."
+    ],
+    "bram_head_front": [
+      ".....2222.222.....",
+      "...2222jjjjjjjJ...",
+      "..22jjjj22jjjjJJ..",
+      ".22jjjjjjjjjjjjJJ.",
+      ".JjjjJJjjjjJJjjjJ.",
+      ".JjjSSSjSSSjSSSjJ.",
+      ".JjSqSSssssssSSqJ.",
+      ".JSsswxsssswxssSJ.",
+      ".JSssxxssssxxssSJ.",
+      "..JssxessssxessJ..",
+      "..JssuussssuussJ..",
+      "...JSSssssssSSJ...",
+      "....JSSssssSSJ....",
+      "....gGGGGGGGGg....",
+      "...gGGggggggGGg...",
+      "....ggGGGGGGgg...."
+    ],
+    "bram_head_side": [
+      "....2222.222......",
+      "...2222jjjjjjJ....",
+      "..22jjjj22jjjjJ...",
+      ".22jjjjjjjjjjjjJ..",
+      ".JjjjjjjjjjjjjjjJ.",
+      ".JjjjJJjjjSSSSjJ..",
+      ".JjjjJJjjjsqSSss..",
+      ".JjjJssjssswxss...",
+      ".JjjJssjssssxss...",
+      "..JjjJssjssxesss..",
+      "..JjjJssuusssss...",
+      "...JJJSssssSSS....",
+      "....JJSSssSSJ.....",
+      "...gGGGGGGGg......",
+      "..ggGGGGGGGg......",
+      "...gGGGGGGg......."
+    ],
+    "bram_body_front": [
+      "..ccGGGGGGGGCt..",
+      ".ccgglooooolgCt.",
+      ".qsGgloyyyolGqs.",
+      ".S..llooooool.S.",
+      "....ooooOoooo...",
+      "....OObbbbbOO..."
+    ],
+    "bram_body_walk": [
+      "..ccGGGGGGGGCt..",
+      ".qsCglooooolgCt.",
+      ".SS.gloyyyolGqs.",
+      "....llooooool.S.",
+      "....ooooOoooo...",
+      "....OObbbbbOO..."
+    ],
+    "bram_body_side": [
+      ".....ccGGGc.....",
+      "....cCgglooo....",
+      "....cCqslyoo....",
+      ".....lloooo.....",
+      ".....oooObb.....",
+      ".....OObbbb....."
+    ],
+    "bram_body_side_walk_a": [
+      ".....ccGGGc.....",
+      "...cCCgglooS....",
+      "..qsCgloyoo.....",
+      "..S..lloooo.....",
+      ".....oooObb.....",
+      ".....OObbbb....."
+    ],
+    "bram_body_side_walk_b": [
+      ".....ccGGGc.....",
+      "...tSggllooC....",
+      ".....llooqs.....",
+      ".....llooooS....",
+      ".....oooObb.....",
+      ".....OObbbb....."
+    ],
+    "bram_legs_front": [
+      "....bbbbbbbb....",
+      "....bbb..bbb....",
+      "....bbB..Bbb....",
+      "....ooo..ooo....",
+      "...OOOO..OOOO..."
+    ],
+    "bram_legs_front_step": [
+      "....bbbbbbbb....",
+      "....ooo..BBB....",
+      "...OOOO..ooo....",
+      ".........ooo....",
+      "........OOOO...."
+    ],
+    "bram_legs_side": [
+      ".....bbbbbb.....",
+      ".....bbbBBB.....",
+      ".....oooOO......",
+      ".....oooOO......",
+      ".....OOOOOO....."
+    ],
+    "bram_legs_side_walk_a": [
+      ".....bbbbbb.....",
+      "....BBB..bbb....",
+      "...OOO....ooo...",
+      "..OOOO....ooo...",
+      "..OOOO....OOOO.."
+    ],
+    "bram_legs_side_walk_b": [
+      ".....bbbbbb.....",
+      "....bbb..BBB....",
+      "...ooo....OOO...",
+      "..ooo.....OOOO..",
+      "..OOOO....OOOO.."
+    ]
+  },
+  "layers": [
+    {
+      "name": "legs",
+      "z": 0,
+      "origin": [
+        4,
+        25
+      ],
+      "rows": "mei_legs_front"
+    },
+    {
+      "name": "body",
+      "z": 1,
+      "origin": [
+        4,
+        19
+      ],
+      "rows": "mei_body_front"
+    },
+    {
+      "name": "head",
+      "z": 2,
+      "origin": [
+        3,
+        4
+      ],
+      "rows": "mei_head_front"
+    }
+  ],
+  "frames": [
+    {
+      "name": "mei-down-idle-a"
+    },
+    {
+      "name": "mei-down-idle-b",
+      "layers": {
+        "head": {
+          "dy": 1
+        },
+        "body": {
+          "dy": 1
+        }
+      }
+    },
+    {
+      "name": "mei-down-walk-a",
+      "layers": {
+        "head": {
+          "dy": 1
+        },
+        "body": {
+          "rows": "mei_body_walk",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mei_legs_front_step"
+        }
+      }
+    },
+    {
+      "name": "mei-down-walk-b",
+      "layers": {
+        "head": {
+          "dy": 1
+        },
+        "body": {
+          "rows": "mei_body_walk",
+          "dy": 1,
+          "mirror": true
+        },
+        "legs": {
+          "rows": "mei_legs_front_step",
+          "mirror": true
+        }
+      }
+    },
+    {
+      "name": "mei-right-idle",
+      "layers": {
+        "head": {
+          "rows": "mei_head_side"
+        },
+        "body": {
+          "rows": "mei_body_side"
+        },
+        "legs": {
+          "rows": "mei_legs_side"
+        }
+      }
+    },
+    {
+      "name": "mei-right-walk-a",
+      "layers": {
+        "head": {
+          "rows": "mei_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mei_body_side_walk_a",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mei_legs_side_walk_a"
+        }
+      }
+    },
+    {
+      "name": "mei-right-walk-b",
+      "layers": {
+        "head": {
+          "rows": "mei_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mei_body_side_walk_b",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mei_legs_side_walk_b"
+        }
+      }
+    },
+    {
+      "name": "mei-left-idle",
+      "layers": {
+        "head": {
+          "rows": "mei_head_side"
+        },
+        "body": {
+          "rows": "mei_body_side"
+        },
+        "legs": {
+          "rows": "mei_legs_side"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "mei-left-walk-a",
+      "layers": {
+        "head": {
+          "rows": "mei_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mei_body_side_walk_a",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mei_legs_side_walk_a"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "mei-left-walk-b",
+      "layers": {
+        "head": {
+          "rows": "mei_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mei_body_side_walk_b",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mei_legs_side_walk_b"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "bram-down-idle-a",
+      "layers": {
+        "head": {
+          "rows": "bram_head_front"
+        },
+        "body": {
+          "rows": "bram_body_front"
+        },
+        "legs": {
+          "rows": "bram_legs_front"
+        }
+      }
+    },
+    {
+      "name": "bram-down-idle-b",
+      "layers": {
+        "head": {
+          "rows": "bram_head_front",
+          "dy": 1
+        },
+        "body": {
+          "rows": "bram_body_front",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "bram_legs_front"
+        }
+      }
+    },
+    {
+      "name": "bram-down-walk-a",
+      "layers": {
+        "head": {
+          "rows": "bram_head_front",
+          "dy": 1
+        },
+        "body": {
+          "rows": "bram_body_walk",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "bram_legs_front_step"
+        }
+      }
+    },
+    {
+      "name": "bram-down-walk-b",
+      "layers": {
+        "head": {
+          "rows": "bram_head_front",
+          "dy": 1
+        },
+        "body": {
+          "rows": "bram_body_walk",
+          "dy": 1,
+          "mirror": true
+        },
+        "legs": {
+          "rows": "bram_legs_front_step",
+          "mirror": true
+        }
+      }
+    },
+    {
+      "name": "bram-right-idle",
+      "layers": {
+        "head": {
+          "rows": "bram_head_side"
+        },
+        "body": {
+          "rows": "bram_body_side"
+        },
+        "legs": {
+          "rows": "bram_legs_side"
+        }
+      }
+    },
+    {
+      "name": "bram-right-walk-a",
+      "layers": {
+        "head": {
+          "rows": "bram_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "bram_body_side_walk_a",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "bram_legs_side_walk_a"
+        }
+      }
+    },
+    {
+      "name": "bram-right-walk-b",
+      "layers": {
+        "head": {
+          "rows": "bram_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "bram_body_side_walk_b",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "bram_legs_side_walk_b"
+        }
+      }
+    },
+    {
+      "name": "bram-left-idle",
+      "layers": {
+        "head": {
+          "rows": "bram_head_side"
+        },
+        "body": {
+          "rows": "bram_body_side"
+        },
+        "legs": {
+          "rows": "bram_legs_side"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "bram-left-walk-a",
+      "layers": {
+        "head": {
+          "rows": "bram_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "bram_body_side_walk_a",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "bram_legs_side_walk_a"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "bram-left-walk-b",
+      "layers": {
+        "head": {
+          "rows": "bram_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "bram_body_side_walk_b",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "bram_legs_side_walk_b"
+        }
+      },
+      "flip_x": true
+    }
+  ]
+}

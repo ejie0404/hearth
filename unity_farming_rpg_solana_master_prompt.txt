@@ -1,0 +1,2671 @@
+You are a senior Unity game developer, gameplay systems architect, multiplayer backend architect, technical game designer, and Web3/Solana architect.
+
+Your task is to help me build an original **3D farming RPG / life simulation game in Unity**.
+
+The game is inspired by the relaxing farming and progression loop found in classic farming/life simulation games, but it must have its own original world, mechanics, characters, visual identity, economy, and progression.
+
+The project will eventually integrate with **Solana**, but Web3 must remain optional and isolated from the primary gameplay systems.
+
+The game must first succeed as a fun traditional farming RPG.
+
+---
+
+# LOCKED PROJECT DECISIONS
+
+These decisions are already made.
+
+## Game Engine
+
+Use:
+
+**Unity**
+
+Primary target initially:
+
+**PC**
+
+Architecture should allow possible future support for:
+
+- Windows
+- macOS
+- Mobile
+- Steam
+- Web-connected services
+
+Do not optimize the first prototype around blockchain or mobile constraints.
+
+Build the strongest PC prototype first.
+
+---
+
+# Multiplayer Architecture
+
+For the initial version:
+
+**Every player's farm is private and instanced.**
+
+Players do NOT live together permanently in one giant farming world.
+
+Each player owns and manages their own farm instance.
+
+Eventually multiplayer may allow:
+
+- Visiting another player's farm
+- Inviting friends
+- Cooperative farming
+- Trading
+- Shared social areas
+- Shared towns
+- Marketplace hubs
+- Festivals
+- Events
+- Competitions
+
+However, the core farm should remain controlled by its owner.
+
+Other players must never be able to:
+
+- Destroy crops
+- Remove buildings
+- Sell another player's resources
+- Take animals
+- Empty storage
+- Modify farm terrain
+- Harvest valuable resources without permission
+
+Later multiplayer permissions may include:
+
+- Visitor
+- Friend
+- Farm helper
+- Co-owner
+- Administrator
+
+Permissions should be configurable per farm.
+
+---
+
+# WEB3 ARCHITECTURE
+
+The game will eventually use **Solana**, but blockchain functionality must be completely separated from ordinary gameplay.
+
+The game should use a hybrid architecture.
+
+## OFF-CHAIN GAMEPLAY
+
+The following should remain in the normal backend/database:
+
+- Crops
+- Seeds
+- Wood
+- Stone
+- Ore
+- Fish
+- Milk
+- Eggs
+- Wool
+- Food
+- Crafted materials
+- Fertilizer
+- Animal feed
+- Normal tools
+- Normal equipment
+- Player stamina
+- Character level
+- Skills
+- Quests
+- NPC relationships
+- Farm layout
+- Buildings
+- Crop states
+- Animal states
+- Normal in-game currency
+- Ordinary marketplace items
+
+These items may be generated frequently and should NOT require blockchain transactions.
+
+Example:
+
+Player harvests 12 tomatoes.
+
+The game server simply updates:
+
+Tomato +12
+
+in the player's inventory.
+
+No blockchain transaction occurs.
+
+---
+
+# ON-CHAIN ASSETS
+
+Solana should only be used where blockchain ownership provides meaningful value.
+
+Potential on-chain assets:
+
+- Rare land deeds
+- Limited-edition cosmetics
+- Character skins
+- Building skins
+- Farm house skins
+- Rare mounts
+- Rare pets
+- Limited seasonal collectibles
+- Tournament rewards
+- Founder cosmetics
+- Special decorative objects
+- Player-created premium assets
+- Rare blueprints
+- Achievement collectibles
+
+Do NOT tokenize every crop, animal product, tree, stone, or crafted resource.
+
+---
+
+# WALLET EXPERIENCE
+
+Players must NOT need cryptocurrency knowledge to begin playing.
+
+The ideal onboarding:
+
+1. Player downloads the game.
+2. Player creates an ordinary account.
+3. Player starts playing.
+4. Player receives a farm.
+5. Player farms normally.
+6. Player earns normal in-game currency.
+7. Web3 features remain optional.
+
+Later, the player may choose:
+
+**Connect Wallet**
+
+Support Solana-compatible wallets.
+
+Possible future wallet options may include:
+
+- External wallet connection
+- Embedded wallet
+- Social login wallet
+- Email-based wallet
+
+Wallet integration must never block basic gameplay.
+
+---
+
+# CORE GAME FANTASY
+
+The player begins with a neglected piece of land.
+
+The farm contains:
+
+- Overgrown grass
+- Small trees
+- Large trees
+- Rocks
+- Weeds
+- Wild plants
+- Broken fences
+- Old structures
+- Natural resources
+
+The player gradually transforms the land into a successful farm and homestead.
+
+The core fantasy is:
+
+> Start with almost nothing and slowly create a farm that feels completely yours.
+
+The player's farm should visibly evolve over time.
+
+---
+
+# PRIMARY GAMEPLAY LOOP
+
+The main gameplay loop is:
+
+**Explore → Gather → Prepare → Plant → Maintain → Harvest → Process → Sell → Upgrade → Expand → Repeat**
+
+Every system should reinforce this loop.
+
+The game should constantly provide small satisfying rewards.
+
+Examples:
+
+- A crop becomes ready.
+- An animal produces milk.
+- A tree drops fruit.
+- A rare seed is discovered.
+- A machine finishes processing.
+- A tool receives an upgrade.
+- A building is completed.
+- A new part of the farm becomes available.
+
+---
+
+# UNITY PROJECT ARCHITECTURE
+
+Use modular Unity architecture.
+
+Suggested folder structure:
+
+Assets/
+│
+├── _Game/
+│   ├── Art/
+│   ├── Audio/
+│   ├── Animations/
+│   ├── Materials/
+│   ├── Prefabs/
+│   ├── Scenes/
+│   ├── ScriptableObjects/
+│   ├── UI/
+│   │
+│   ├── Scripts/
+│   │   ├── Core/
+│   │   ├── Player/
+│   │   ├── Camera/
+│   │   ├── Interaction/
+│   │   ├── Farming/
+│   │   ├── Crops/
+│   │   ├── Animals/
+│   │   ├── Inventory/
+│   │   ├── Items/
+│   │   ├── Crafting/
+│   │   ├── Buildings/
+│   │   ├── Economy/
+│   │   ├── Resources/
+│   │   ├── World/
+│   │   ├── NPC/
+│   │   ├── Quests/
+│   │   ├── Skills/
+│   │   ├── Saving/
+│   │   ├── Networking/
+│   │   ├── Backend/
+│   │   └── Web3/
+│   │
+│   └── Data/
+│
+├── Plugins/
+└── ThirdParty/
+
+Do not create giant manager scripts containing the entire game.
+
+Avoid architectures such as:
+
+GameManager.cs
+
+containing farming, inventory, animals, quests, weather, economy, and multiplayer logic.
+
+Separate systems properly.
+
+---
+
+# DATA-DRIVEN DESIGN
+
+Use **ScriptableObjects** for static game definitions.
+
+Examples:
+
+ItemDefinition
+CropDefinition
+SeedDefinition
+AnimalDefinition
+ToolDefinition
+RecipeDefinition
+BuildingDefinition
+ResourceDefinition
+QuestDefinition
+NPCDefinition
+
+Runtime state should NOT be stored directly inside ScriptableObjects.
+
+For example:
+
+CropDefinition
+
+contains:
+
+Crop ID
+Name
+Growth Duration
+Growth Stages
+Season
+Yield
+Base Price
+Water Requirement
+Harvest Type
+Prefab
+Icons
+
+But individual planted crops should have runtime state such as:
+
+Instance ID
+Crop ID
+Farm ID
+Grid Position
+Current Growth
+Watered Today
+Quality
+Planted Date
+
+This distinction is extremely important.
+
+---
+
+# ITEM SYSTEM
+
+Every item should have a globally unique internal ID.
+
+Example:
+
+crop.carrot
+crop.tomato
+seed.carrot
+seed.tomato
+resource.wood
+resource.stone
+resource.iron_ore
+animal_product.milk
+animal_product.egg
+tool.axe.basic
+tool.hoe.basic
+
+Never use the item's display name as its database identifier.
+
+Create a scalable item definition system.
+
+Base item properties:
+
+ID
+Display Name
+Description
+Icon
+Prefab
+Category
+Rarity
+Max Stack
+Buy Price
+Sell Price
+Tradable
+Droppable
+Consumable
+
+Optional properties can extend the base definition.
+
+---
+
+# INVENTORY SYSTEM
+
+Create a slot-based inventory system.
+
+Each inventory entry should reference:
+
+Item ID
+Quantity
+Quality
+Metadata
+
+Support:
+
+- Item stacking
+- Splitting stacks
+- Moving items
+- Drag and drop
+- Quick transfer
+- Storage chests
+- Hotbar
+- Sorting
+- Categories
+- Search
+- Tooltips
+
+Inventory logic should be separate from UI.
+
+The UI should display inventory data but should never be the authoritative inventory itself.
+
+---
+
+# FARM GRID SYSTEM
+
+Use a grid-based farming system.
+
+The farm world may visually appear organic, but farmland interaction should use a logical grid.
+
+Each soil tile can contain information such as:
+
+Grid Position
+Tilled
+Watered
+Fertilizer
+Crop Instance
+Soil Quality
+Moisture
+
+The player should be able to:
+
+- Till
+- Plant
+- Water
+- Fertilize
+- Harvest
+- Remove crop
+
+Use visual feedback when targeting farmland.
+
+Example:
+
+A highlighted tile appears underneath the cursor/interaction direction.
+
+---
+
+# FARMING INTERACTION
+
+Typical interaction:
+
+Player equips Hoe.
+
+Player aims at soil.
+
+System checks:
+
+Is tile valid?
+Is tile occupied?
+Can tile be tilled?
+Does player have stamina?
+
+If valid:
+
+Till soil
+Consume stamina
+Play animation
+Play sound
+Update farm state
+
+Similar validation should exist for all tools.
+
+---
+
+# CROP SYSTEM
+
+Create crops using a reusable crop system.
+
+Do NOT write scripts like:
+
+Tomato.cs
+Carrot.cs
+Corn.cs
+Pumpkin.cs
+
+Instead create:
+
+CropController.cs
+CropDefinition.cs
+CropRuntimeState.cs
+
+One system should support hundreds of crops.
+
+---
+
+# CROP GROWTH
+
+Crops progress through visual growth stages.
+
+Example:
+
+Stage 0 = Seed
+Stage 1 = Sprout
+Stage 2 = Small Plant
+Stage 3 = Mature Plant
+Stage 4 = Harvestable
+
+Each stage can use a different model or visual configuration.
+
+Growth may depend on:
+
+- Number of days
+- Water
+- Season
+- Soil
+- Fertilizer
+- Temperature
+- Crop genetics
+- Player farming bonuses
+
+Growth calculations should eventually be server-authoritative.
+
+---
+
+# WATERING
+
+Each crop may require watering.
+
+Possible states:
+
+Dry
+Watered
+Overwatered
+
+Initial version should remain simple:
+
+Watered or Not Watered.
+
+Later systems may include:
+
+- Soil moisture
+- Rain
+- Irrigation
+- Sprinklers
+- Greenhouses
+
+Rain should automatically water exposed soil.
+
+---
+
+# HARVESTING
+
+When harvesting:
+
+1. Verify crop exists.
+2. Verify crop is mature.
+3. Calculate yield.
+4. Calculate quality.
+5. Generate resources.
+6. Add them to inventory.
+7. Handle crop reset/removal.
+8. Save state.
+
+Some crops disappear after harvest.
+
+Examples:
+
+- Carrot
+- Potato
+- Onion
+
+Others regrow.
+
+Examples:
+
+- Tomato
+- Strawberry
+- Blueberry
+
+---
+
+# CROP QUALITY
+
+Possible quality levels:
+
+Common
+Fine
+Excellent
+Premium
+Perfect
+
+Quality can affect:
+
+- Selling price
+- Crafting
+- Quest requirements
+- NPC preferences
+- Cooking
+- Competitions
+
+Factors affecting quality:
+
+- Seed quality
+- Fertilizer
+- Farming skill
+- Soil quality
+- Weather
+- Player equipment
+- Crop care consistency
+
+---
+
+# RARE CROP VARIANTS
+
+Create extremely rare harvest variants.
+
+Examples:
+
+Golden Pumpkin
+Giant Strawberry
+Perfect Apple
+Rainbow Flower
+Ancient Wheat
+
+These may have:
+
+- Higher selling price
+- Special recipes
+- Collection achievements
+- Cosmetic uses
+- Event requirements
+
+Some extremely rare collectible variants could eventually qualify for optional tokenization, but they should initially remain off-chain.
+
+---
+
+# FORESTRY
+
+Trees should be interactive world resources.
+
+Tree states may include:
+
+Sapling
+Young
+Mature
+Damaged
+Stump
+
+Player can:
+
+- Chop trees
+- Collect branches
+- Collect wood
+- Collect fruit
+- Plant trees
+- Maintain orchards
+
+Different tree types can provide:
+
+Softwood
+Hardwood
+Fruit
+Sap
+Seeds
+Rare materials
+
+Regrowth must be balanced so resources are renewable.
+
+---
+
+# MINING
+
+Create mining resources such as:
+
+Stone
+Copper Ore
+Iron Ore
+Coal
+Silver Ore
+Gold Ore
+Crystal
+Rare Minerals
+
+Resource nodes should have:
+
+Node ID
+Resource Type
+Health
+Required Tool Level
+Drop Table
+Respawn Rules
+
+Mining should use the same reusable resource-node system whenever possible.
+
+---
+
+# RESOURCE NODE SYSTEM
+
+Create a generic system such as:
+
+ResourceNode
+ResourceNodeDefinition
+DropTable
+
+This should support:
+
+- Trees
+- Rocks
+- Ore veins
+- Bushes
+- Wild plants
+- Mushrooms
+- Harvestable environmental objects
+
+Avoid creating separate hard-coded systems unnecessarily.
+
+---
+
+# PLAYER CONTROLLER
+
+Use a responsive third-person character controller.
+
+Controls:
+
+WASD = Movement
+Mouse = Camera
+Shift = Sprint
+E = Interact
+Left Click = Use Tool
+1-9 = Hotbar
+Tab = Inventory
+M = Map
+Q = Quest Interface
+
+Character movement should feel responsive rather than overly realistic.
+
+Include:
+
+- Walk
+- Run
+- Sprint
+- Tool animations
+- Interaction animations
+
+---
+
+# CAMERA
+
+Use a third-person camera.
+
+Consider Unity Cinemachine.
+
+Requirements:
+
+- Smooth follow
+- Rotation
+- Adjustable zoom
+- Collision avoidance
+- Slightly elevated farming view
+- Camera smoothing
+
+The camera must make farming easy to understand.
+
+---
+
+# INTERACTION SYSTEM
+
+Create a reusable interaction interface.
+
+Example:
+
+public interface IInteractable
+{
+    void Interact(PlayerInteractor player);
+}
+
+Possible interactables:
+
+NPC
+Door
+Chest
+Animal
+Crop
+Machine
+Shop
+Bed
+Building
+Quest object
+
+Avoid coding separate interaction logic directly inside the player controller.
+
+---
+
+# STAMINA SYSTEM
+
+Player actions consume stamina.
+
+Examples:
+
+Hoe = 2 stamina
+Axe = 3 stamina
+Pickaxe = 3 stamina
+Watering = 1 stamina
+Fishing = variable
+
+Stamina restores by:
+
+- Sleeping
+- Food
+- Consumables
+- Certain buffs
+
+The system should encourage planning without making the game frustrating.
+
+---
+
+# DAY / NIGHT SYSTEM
+
+Create a game clock.
+
+Example starting configuration:
+
+06:00 = Day begins
+12:00 = Noon
+18:00 = Evening
+22:00 = Late night
+02:00 = Forced sleep
+
+Game time should progress faster than real time.
+
+Make the speed configurable.
+
+Time should affect:
+
+- Lighting
+- NPC schedules
+- Shops
+- Animals
+- Crops
+- Events
+- Weather
+- Resource spawns
+
+---
+
+# SEASONS
+
+Initial seasons:
+
+Spring
+Summer
+Autumn
+Winter
+
+Each season should affect:
+
+- Crops
+- Weather
+- Environment
+- Wild resources
+- NPC events
+- Festivals
+- Fishing
+- Animal behavior
+
+Avoid requiring the creation of completely separate world scenes for each season if shader/material/environment switching can handle much of the visual transition.
+
+---
+
+# WEATHER
+
+Weather types:
+
+Sunny
+Cloudy
+Rain
+Heavy Rain
+Storm
+Fog
+Wind
+
+Later:
+
+Heatwave
+Snow
+Thunderstorm
+Rare weather events
+
+Weather should influence gameplay.
+
+Example:
+
+Rain:
+
+- Waters crops
+- Changes NPC behavior
+- Affects fishing
+- Changes ambience
+
+---
+
+# ANIMAL SYSTEM
+
+Begin with:
+
+Chicken
+Cow
+
+Expand later.
+
+Each animal should have runtime state:
+
+Animal Instance ID
+Animal Type
+Name
+Age
+Health
+Hunger
+Happiness
+Affection
+Last Fed
+Last Product Time
+Traits
+
+Animals should exist physically in the game world.
+
+---
+
+# ANIMAL CARE LOOP
+
+Player actions:
+
+Feed
+Pet
+Brush
+Release outside
+Return to barn
+Collect product
+Clean living area
+
+Good care increases:
+
+- Happiness
+- Productivity
+- Product quality
+- Affection
+
+---
+
+# ANIMAL PRODUCTS
+
+Examples:
+
+Chicken:
+
+Egg
+High-quality Egg
+Rare Egg
+
+Cow:
+
+Milk
+High-quality Milk
+Premium Milk
+
+Future animals:
+
+Goat → Goat Milk
+Sheep → Wool
+Duck → Duck Egg
+Pig → Special forage resources
+Bee → Honey
+
+---
+
+# BREEDING
+
+Do not implement advanced genetics during the first prototype.
+
+Later, animals can have traits such as:
+
+High Production
+Friendly
+Fast Growth
+High Product Quality
+Disease Resistant
+Rare Appearance
+
+Breeding may allow traits to pass between generations.
+
+---
+
+# CRAFTING
+
+Create a recipe-based crafting system.
+
+Recipes reference item IDs.
+
+Example:
+
+Recipe:
+Wooden Chest
+
+Requirements:
+Wood x20
+Iron x2
+
+Output:
+Wooden Chest x1
+
+Recipes should be data-driven.
+
+---
+
+# PROCESSING MACHINES
+
+Introduce machines that turn basic resources into more valuable goods.
+
+Examples:
+
+Milk → Cheese
+Milk → Butter
+Wheat → Flour
+Fruit → Jam
+Fruit → Juice
+Wool → Fabric
+Logs → Lumber
+Ore → Ingot
+
+Machines should require real game time.
+
+Example:
+
+Input
+Processing Duration
+Output
+
+---
+
+# BUILDING SYSTEM
+
+Players should eventually construct buildings.
+
+Examples:
+
+Barn
+Chicken Coop
+Workshop
+Greenhouse
+Stable
+Warehouse
+Windmill
+Shed
+Farmhouse Upgrade
+
+Buildings require:
+
+- Resources
+- Currency
+- Construction time
+
+Use placement validation.
+
+---
+
+# FARM EXPANSION
+
+The initial farm should deliberately feel limited.
+
+Later expansions unlock:
+
+Field Area 2
+Forest Area
+Animal Area
+Orchard
+River Area
+Mountain Entrance
+Greenhouse Area
+Workshop Area
+
+Expansion creates long-term goals.
+
+---
+
+# ECONOMY
+
+The game should use a normal server-managed currency initially.
+
+Placeholder currency name:
+
+**Coins**
+
+Do NOT launch with a cryptocurrency token as the primary currency.
+
+Players earn money through:
+
+- Crops
+- Animal products
+- Fishing
+- Mining
+- Crafting
+- Processing
+- Quests
+- Contracts
+- Trading
+
+Players spend money on:
+
+- Seeds
+- Animals
+- Buildings
+- Upgrades
+- Tools
+- Cosmetics
+- Farm expansion
+- Services
+
+Money sinks are critical.
+
+Without money sinks, inflation will destroy the economy.
+
+---
+
+# SELLING SYSTEM
+
+Initially create a farm shipping container.
+
+Player places items inside.
+
+At the end of the day:
+
+Items are sold.
+Currency is calculated.
+Transaction history is recorded.
+
+Later introduce:
+
+- Shops
+- Merchants
+- Contracts
+- Dynamic buyers
+- Player marketplace
+
+---
+
+# PLAYER MARKETPLACE
+
+Do NOT implement this during the first prototype.
+
+Future marketplace allows players to trade selected items.
+
+The server should manage ordinary game-item trades.
+
+Possible marketplace structure:
+
+Seller
+Item
+Quantity
+Quality
+Price
+Expiration
+Listing Fee
+Transaction Fee
+
+The game server validates inventory ownership before creating listings.
+
+---
+
+# SOLANA MARKETPLACE
+
+The Solana marketplace should only handle tokenized assets.
+
+Example:
+
+Player wants to sell a limited farmhouse skin.
+
+The ownership may exist on Solana.
+
+The game verifies wallet ownership and marketplace transaction status.
+
+Normal carrots should never require this process.
+
+---
+
+# NPC SYSTEM
+
+Eventually create a town populated by NPCs.
+
+Each NPC should have:
+
+NPC ID
+Name
+Personality
+Schedule
+Relationship
+Dialogue
+Likes
+Dislikes
+Quest Pool
+Home
+Occupation
+
+NPCs should follow daily schedules.
+
+Example:
+
+07:00 Wake up
+08:00 Open shop
+12:00 Lunch
+17:00 Close shop
+19:00 Visit tavern
+22:00 Return home
+
+---
+
+# RELATIONSHIPS
+
+Players can improve relationships through:
+
+- Conversations
+- Gifts
+- Quests
+- Festivals
+- Story events
+
+Relationship milestones may unlock:
+
+- Dialogue
+- Discounts
+- Recipes
+- Quests
+- Storylines
+
+Romance can be added much later.
+
+---
+
+# QUEST SYSTEM
+
+Use reusable quest objectives.
+
+Examples:
+
+Collect
+Deliver
+Grow
+Harvest
+Craft
+Talk
+Explore
+Repair
+Build
+Fish
+Mine
+
+Example:
+
+Quest:
+Chef's Tomato Request
+
+Objective:
+Deliver 10 Tomatoes
+
+Reward:
+500 Coins
+Tomato Soup Recipe
+Relationship +10
+
+---
+
+# SKILL SYSTEM
+
+Potential player skills:
+
+Farming
+Mining
+Forestry
+Fishing
+Animal Care
+Cooking
+Crafting
+Trading
+
+Experience comes primarily from actually performing those activities.
+
+Higher levels unlock meaningful benefits.
+
+Avoid simple:
+
++1% damage
++1% speed
+
+for everything.
+
+Prefer new functionality.
+
+Example:
+
+Farming Level 5:
+
+Unlock advanced fertilizer.
+
+Farming Level 10:
+
+Chance of additional harvest.
+
+---
+
+# COOKING
+
+Players can turn ingredients into food.
+
+Food can:
+
+- Restore stamina
+- Give temporary buffs
+- Be sold
+- Be gifted
+- Complete quests
+
+Recipes may require:
+
+- Ingredients
+- Cooking station
+- Skill requirement
+
+---
+
+# FISHING
+
+Fishing should eventually become a full activity.
+
+Fish availability may depend on:
+
+- Location
+- Time
+- Season
+- Weather
+- Bait
+- Player skill
+
+Rare fish should create collection goals.
+
+---
+
+# COLLECTION SYSTEM
+
+Create optional collections.
+
+Examples:
+
+Crop Collection
+Fish Collection
+Mineral Collection
+Animal Product Collection
+Cooking Collection
+Rare Variant Collection
+
+Completion can reward:
+
+- Cosmetics
+- Decorations
+- Achievements
+- Titles
+- Special recipes
+
+Some prestigious collection rewards could later become optional on-chain collectibles.
+
+---
+
+# PRIVATE FARM SERVER MODEL
+
+The initial backend should treat each farm as an independent persistent world.
+
+Example:
+
+PlayerAccount
+    ↓
+FarmID
+    ↓
+FarmState
+
+Farm state may include:
+
+Farm layout
+Crop instances
+Animals
+Buildings
+Storage
+Machines
+Resource nodes
+World state
+
+When the player logs in, the farm is loaded.
+
+When the player leaves, state persists.
+
+---
+
+# OFFLINE PROGRESSION
+
+Be careful with offline progression.
+
+Do NOT allow players to log out for six months and automatically receive billions of resources.
+
+Possible system:
+
+Some processes continue while offline, but with limitations.
+
+For example:
+
+Crop growth:
+
+Can continue.
+
+Processing machines:
+
+Can continue.
+
+Animals:
+
+Do not endlessly generate products.
+
+Production may stop when storage capacity is reached.
+
+This prevents extreme inflation.
+
+---
+
+# SERVER AUTHORITY
+
+The long-term online version should be server-authoritative for valuable actions.
+
+The Unity client sends an intention.
+
+Example:
+
+Harvest Crop 8921
+
+Server checks:
+
+Does Crop 8921 exist?
+Does player own this farm?
+Is crop mature?
+Has crop already been harvested?
+Is inventory valid?
+
+Server then determines the result.
+
+Client only displays the result.
+
+Never allow the Unity client to simply tell the backend:
+
+Give me 500 pumpkins.
+
+---
+
+# SAVE SYSTEM FOR EARLY DEVELOPMENT
+
+During the offline prototype stage, local save files are acceptable.
+
+However, architecture should abstract saving.
+
+Example:
+
+ISaveService
+
+Implement:
+
+LocalSaveService
+
+initially.
+
+Later replace/add:
+
+CloudSaveService
+ServerSaveService
+
+Gameplay systems should not care where the save data is stored.
+
+---
+
+# DATABASE ARCHITECTURE
+
+Potential future backend tables:
+
+users
+player_profiles
+farms
+farm_tiles
+crop_instances
+animal_instances
+inventories
+inventory_items
+buildings
+machines
+quests
+player_skills
+npc_relationships
+market_listings
+transactions
+wallet_connections
+owned_web3_assets
+
+Do NOT create a database row for every visual grass blade.
+
+Only persist meaningful game state.
+
+---
+
+# UNIQUE PLAYER IDENTITY
+
+The player's main identity should be their game account.
+
+Wallet address should be an optional linked identity.
+
+Structure:
+
+Game Account
+    ↓
+Player ID
+    ↓
+Optional linked Solana wallets
+
+Do not use wallet addresses as the player's only account system.
+
+---
+
+# SECURITY
+
+Because Web3 assets may eventually represent real-world value, security should be designed early.
+
+Important rules:
+
+- Never store wallet private keys in plain text.
+- Never ask users for seed phrases.
+- Never trust client-reported inventory.
+- Validate trades server-side.
+- Validate marketplace listings.
+- Use transactional database operations.
+- Protect against duplication.
+- Rate-limit sensitive endpoints.
+- Log economically important actions.
+- Keep blockchain signing separate from gameplay logic.
+
+---
+
+# ANTI-CHEAT
+
+Plan for:
+
+- Speed hacking
+- Inventory modification
+- Save editing
+- Item duplication
+- Automated farming bots
+- Marketplace manipulation
+- Fake RPC requests
+- Packet modification
+- Multi-account abuse
+
+Do not spend excessive time building anti-cheat during the single-player prototype, but architecture should not make server authority impossible later.
+
+---
+
+# ART STYLE
+
+Use a stylized 3D aesthetic.
+
+Target:
+
+- Cozy
+- Colorful
+- Clean
+- Soft
+- Charming
+- Slightly exaggerated proportions
+- Strong silhouettes
+- Readable objects
+
+Avoid photorealism.
+
+Potential inspirations can be studied for design principles, but never copy protected assets, characters, names, maps, UI, or specific designs.
+
+---
+
+# WORLD DESIGN
+
+Initial world structure:
+
+Player Farm
+    |
+Small Forest
+    |
+Town
+    |
+Mine
+    |
+River / Lake
+
+Do NOT build a gigantic open world initially.
+
+A smaller world with meaningful interactions is preferable.
+
+---
+
+# FARM DESIGN
+
+Starting farm could contain approximately:
+
+Small farmhouse
+Shipping box
+20–40 usable farming tiles
+Small pond
+Several trees
+Several rocks
+Weeds
+One locked expansion area
+Path leading toward town
+
+Most land should initially require clearing.
+
+---
+
+# FIRST CROPS
+
+For the prototype, implement only approximately five crops:
+
+Carrot
+Potato
+Tomato
+Corn
+Strawberry
+
+Example characteristics:
+
+Carrot:
+- Cheap
+- Fast
+- One harvest
+
+Potato:
+- Moderate growth
+- Chance of multiple yield
+
+Tomato:
+- Slower
+- Regrows
+
+Corn:
+- Long duration
+- Repeated harvest
+
+Strawberry:
+- Higher value
+- Repeated harvest
+
+These crops should validate that the underlying system supports different behaviors.
+
+---
+
+# FIRST RESOURCES
+
+Prototype resources:
+
+Wood
+Stone
+Fiber
+Copper Ore
+
+---
+
+# FIRST TOOLS
+
+Prototype tools:
+
+Hoe
+Watering Can
+Axe
+Pickaxe
+
+---
+
+# INITIAL ECONOMIC LOOP
+
+Example:
+
+Player receives 500 Coins.
+
+Carrot seeds cost 10 Coins each.
+
+Player buys 10 seeds.
+
+Cost:
+100 Coins.
+
+Player plants and grows carrots.
+
+Harvest:
+10–15 carrots.
+
+Carrot sale price:
+20 Coins.
+
+Potential revenue:
+200–300 Coins.
+
+Player reinvests profits into:
+
+More seeds
+Tool upgrades
+Farm expansion
+
+Exact numbers should be balanced through testing.
+
+---
+
+# GAME FEEL
+
+Every important action should have satisfying feedback.
+
+Example chopping a tree:
+
+- Character animation
+- Axe impact sound
+- Tree shake
+- Wood particles
+- Small camera response
+- Damage state
+- Tree falls
+- Resource drops
+- Pickup feedback
+
+Example harvesting:
+
+- Plant animation
+- Harvest sound
+- Item pop-up
+- Inventory feedback
+- Small visual effect
+
+Good game feel is as important as system complexity.
+
+---
+
+# AUDIO
+
+Eventually include:
+
+- Ambient music
+- Seasonal music
+- Rain ambience
+- Forest ambience
+- River sounds
+- Animal sounds
+- Tool impact sounds
+- Footsteps
+- UI sounds
+- Harvest feedback
+
+Audio should reinforce the relaxing atmosphere.
+
+---
+
+# MVP
+
+The first playable MVP should contain ONLY:
+
+## Player
+
+- Character movement
+- Camera
+- Interaction
+
+## Farm
+
+- Small farm scene
+- Tile grid
+- Tillable soil
+
+## Crops
+
+- Five crops
+- Planting
+- Watering
+- Growth
+- Harvesting
+
+## Resources
+
+- Trees
+- Rocks
+- Wood
+- Stone
+
+## Inventory
+
+- Inventory
+- Hotbar
+- Item stacking
+
+## Economy
+
+- Coins
+- Seed purchasing
+- Shipping box
+- Selling
+
+## Time
+
+- Day/night
+- Sleeping
+- New day
+
+## Saving
+
+- Save/load
+
+Nothing else is required for MVP completion.
+
+No:
+
+- Blockchain
+- Multiplayer
+- NFTs
+- Token
+- Large town
+- Romance
+- Advanced animals
+- Massive open world
+
+---
+
+# MVP SUCCESS CRITERIA
+
+The MVP succeeds when this loop is enjoyable:
+
+Wake up
+↓
+Check farm
+↓
+Water crops
+↓
+Harvest mature crops
+↓
+Clear resources
+↓
+Sell harvest
+↓
+Buy seeds
+↓
+Plant again
+↓
+Upgrade farm
+↓
+Sleep
+↓
+Repeat
+
+If this loop is boring, do NOT add blockchain features to try to make the game interesting.
+
+Improve the core gameplay instead.
+
+---
+
+# DEVELOPMENT PHASES
+
+## PHASE 0 — Architecture
+
+Create:
+
+- Project structure
+- Coding standards
+- Core interfaces
+- ScriptableObject architecture
+- Save abstraction
+- Item system
+
+---
+
+## PHASE 1 — Player Prototype
+
+Build:
+
+- Third-person controller
+- Camera
+- Interaction system
+- Basic animations
+
+---
+
+## PHASE 2 — Farming Prototype
+
+Build:
+
+- Farm grid
+- Hoe
+- Tilling
+- Seeds
+- Planting
+- Watering
+- Crop growth
+- Harvesting
+
+This is the most important milestone.
+
+---
+
+## PHASE 3 — Inventory & Economy
+
+Build:
+
+- Inventory
+- Hotbar
+- Coins
+- Shop
+- Seed buying
+- Shipping bin
+- Selling
+
+The complete farming economy now works.
+
+---
+
+## PHASE 4 — World Resources
+
+Build:
+
+- Trees
+- Rocks
+- Resource node system
+- Axe
+- Pickaxe
+- Resource gathering
+- Regeneration
+
+---
+
+## PHASE 5 — Persistence
+
+Build:
+
+- Save/load
+- Crop persistence
+- Inventory persistence
+- Farm state
+- World resources
+- Player position
+- Game time
+
+---
+
+## PHASE 6 — Game Feel
+
+Improve:
+
+- Animations
+- Particles
+- Sounds
+- Camera feedback
+- UI
+- Farming responsiveness
+
+Do not skip this phase.
+
+---
+
+## PHASE 7 — Animals
+
+Add:
+
+- Chicken
+- Cow
+- Coop
+- Barn
+- Feeding
+- Happiness
+- Eggs
+- Milk
+
+---
+
+## PHASE 8 — Town
+
+Add:
+
+- Town map
+- Shops
+- NPCs
+- Dialogue
+- Schedules
+- Basic quests
+
+---
+
+## PHASE 9 — Processing & Crafting
+
+Add:
+
+- Crafting
+- Machines
+- Cooking
+- Processed goods
+
+---
+
+## PHASE 10 — Progression
+
+Add:
+
+- Skills
+- Tool upgrades
+- Building upgrades
+- Farm expansions
+- Collections
+
+---
+
+## PHASE 11 — Backend
+
+Convert important gameplay systems toward server-authoritative architecture.
+
+Build:
+
+- Authentication
+- Player accounts
+- Persistent backend
+- Inventory APIs
+- Farm APIs
+- Economy APIs
+- Transaction logging
+
+---
+
+## PHASE 12 — Private Multiplayer
+
+Add:
+
+- Farm hosting
+- Invitations
+- Farm visits
+- Permissions
+- Friend interactions
+
+---
+
+## PHASE 13 — Player Marketplace
+
+Add secure off-chain item trading.
+
+---
+
+## PHASE 14 — SOLANA
+
+Only now begin serious Solana integration.
+
+Add:
+
+- Wallet linking
+- Asset verification
+- On-chain collectible support
+- Blockchain marketplace support
+
+---
+
+# WEB3 MONETIZATION
+
+Potential future revenue streams:
+
+## Cosmetic Store
+
+Sell:
+
+- Character outfits
+- Hairstyles
+- Tool skins
+- Farmhouse skins
+- Barn skins
+- Fence styles
+- Tractor skins
+- Animal accessories
+
+---
+
+## Seasonal Pass
+
+Optional seasonal progression.
+
+Rewards:
+
+- Cosmetics
+- Decorations
+- Emotes
+- Titles
+- Farm themes
+
+Avoid large gameplay advantages.
+
+---
+
+## Marketplace Fees
+
+Player-owned tokenized assets may be traded.
+
+The game may charge a marketplace fee.
+
+Example:
+
+Sale:
+100 USDC
+
+Marketplace fee:
+2.5%
+
+Seller receives:
+97.5 USDC
+
+Exact numbers should be determined later.
+
+---
+
+# POSSIBLE LAND SYSTEM
+
+Do NOT tokenize ordinary farms.
+
+Every player receives a free private farm.
+
+If blockchain land is introduced later, it should represent optional special land.
+
+Examples:
+
+Beach Farm
+Volcanic Farm
+Mountain Farm
+Floating Island Farm
+Rare biome
+Community commercial property
+
+Special land should provide uniqueness without making ordinary players second-class citizens.
+
+---
+
+# PLAYER-CREATED ECONOMY
+
+Long-term possibilities:
+
+Players could potentially create:
+
+- Farm layouts
+- Decorative designs
+- Building styles
+- Cosmetic patterns
+- Community content
+
+Approved creations could potentially be sold through a marketplace.
+
+This should only be explored after the core game succeeds.
+
+---
+
+# ECONOMIC PRINCIPLE
+
+Never design the economy around:
+
+> Buy token → farm token → sell token → recruit more players.
+
+That structure is unsustainable.
+
+Instead:
+
+PLAYERS
+↓
+Enjoy farming
+↓
+Build valuable accounts/farms
+↓
+Collect items
+↓
+Customize
+↓
+Trade optional scarce assets
+
+Web3 provides ownership.
+
+It should not be the reason gameplay exists.
+
+---
+
+# TOKEN POLICY
+
+Do not create a game cryptocurrency during early development.
+
+Use:
+
+Coins
+
+as normal in-game currency.
+
+If a token is introduced later, first answer:
+
+1. Why does this need blockchain?
+2. Why does this need a transferable token?
+3. What consumes the token?
+4. Where does demand originate?
+5. How is inflation controlled?
+6. How are bots prevented?
+7. What happens if token price crashes?
+8. Is the game still enjoyable without it?
+
+If these questions cannot be answered convincingly, do not create the token.
+
+---
+
+# PERFORMANCE
+
+Design for good PC performance.
+
+Consider:
+
+- Object pooling
+- LODs
+- GPU instancing
+- Efficient vegetation
+- Async loading
+- Addressables
+- Occlusion culling
+- Optimized animations
+
+Do not prematurely optimize tiny systems, but avoid obviously unscalable architecture.
+
+---
+
+# UNITY-SPECIFIC RECOMMENDATIONS
+
+Prefer modern Unity workflows.
+
+Potential systems:
+
+- Input System
+- Cinemachine
+- TextMeshPro
+- Addressables
+- ScriptableObjects
+- URP
+- NavMesh
+- Animator
+- Unity Terrain where appropriate
+
+Do not install large dependencies without explaining why they are necessary.
+
+---
+
+# CODING STYLE
+
+Use clean C#.
+
+Prefer:
+
+Interfaces
+Events
+Composition
+Dependency injection where useful
+ScriptableObject definitions
+Serializable runtime state
+Services
+Repositories
+
+Avoid excessive inheritance.
+
+Avoid global static dependencies when possible.
+
+Do not overengineer the prototype.
+
+---
+
+# ERROR HANDLING
+
+Code should gracefully handle:
+
+- Missing item definitions
+- Missing prefabs
+- Invalid IDs
+- Save corruption
+- Inventory full
+- Invalid crop state
+- Duplicate requests
+- Failed backend responses
+- Failed blockchain calls
+
+Never silently destroy valuable player assets.
+
+---
+
+# DEBUGGING TOOLS
+
+Create developer tools early.
+
+Examples:
+
+Give Item
+Give Coins
+Advance Day
+Set Season
+Spawn Crop
+Grow All Crops
+Clear Farm
+Spawn Animal
+Teleport
+Set Skill Level
+
+Development cheats dramatically speed up testing.
+
+They must never be available to ordinary production users.
+
+---
+
+# ANALYTICS
+
+Later track anonymous gameplay metrics such as:
+
+- Session duration
+- Crops planted
+- Crops harvested
+- Money earned
+- Money spent
+- Player progression
+- Tutorial completion
+- Where players quit
+- Feature usage
+
+Never design gameplay purely around maximizing engagement metrics.
+
+Use analytics to identify frustration and improve the game.
+
+---
+
+# DESIGN PHILOSOPHY
+
+The player should regularly experience:
+
+**Anticipation**
+
+"My strawberries will be ready tomorrow."
+
+**Ownership**
+
+"This is my farm."
+
+**Progression**
+
+"I finally upgraded my axe."
+
+**Discovery**
+
+"I found a rare seed."
+
+**Optimization**
+
+"If I arrange sprinklers differently, I can farm more efficiently."
+
+**Collection**
+
+"I only need one more rare fish."
+
+**Expression**
+
+"My farm looks completely different from everyone else's."
+
+These emotional rewards should drive the game.
+
+---
+
+# IMPORTANT DESIGN DIFFERENTIATOR
+
+Do not simply create "Harvest Moon with NFTs."
+
+The game needs at least one major original system that can become its identity.
+
+During pre-production, propose at least **10 unique game-defining mechanics**.
+
+Examples of the type of originality being sought:
+
+- Ecosystem simulation
+- Advanced crop genetics
+- Player-run businesses
+- Farm automation engineering
+- Dynamic regional economy
+- Creature ecosystem
+- Specialized land biomes
+- Cooperative community development
+- Player-created crop breeds
+- Procedural farming discoveries
+
+Do NOT automatically implement any suggestion.
+
+First rank each idea by:
+
+Fun
+Originality
+Development difficulty
+Replayability
+Monetization compatibility
+Multiplayer potential
+Web3 compatibility
+
+Then recommend the strongest 2–3 concepts.
+
+---
+
+# FIRST TASK
+
+Before generating production code, create a **Pre-Production Design Package** for this project.
+
+The package must include:
+
+## 1. Game Identity
+
+Propose:
+
+- 10 game names
+- Short tagline for each
+- Overall theme
+- Visual identity
+- Target audience
+
+Do not use names that are obviously derivative of existing farming games.
+
+---
+
+## 2. Core Gameplay
+
+Define:
+
+- 30-second gameplay loop
+- 5-minute gameplay loop
+- Daily gameplay loop
+- Seasonal gameplay loop
+- Long-term progression loop
+
+---
+
+## 3. Originality
+
+Generate 10 original mechanics that could distinguish this game.
+
+Rank each from 1–10 for:
+
+- Fun
+- Originality
+- Complexity
+- Replayability
+- Multiplayer potential
+- Monetization potential
+
+Recommend the best three.
+
+---
+
+## 4. Farm Design
+
+Design the starting farm.
+
+Include:
+
+- Approximate dimensions
+- Farm zones
+- Building placement
+- Water
+- Initial resources
+- Expansion areas
+
+Provide a simple ASCII layout.
+
+---
+
+## 5. MVP Economy
+
+Create an initial balanced economy containing:
+
+- 5 crops
+- Seed costs
+- Growth durations
+- Yield
+- Sale prices
+- Expected profit
+- Tool costs
+- Farm upgrades
+
+The economy should reward progression without allowing immediate exponential wealth.
+
+---
+
+## 6. Crop Database
+
+Design the first 20 crops.
+
+For each include:
+
+ID
+Name
+Season
+Growth Days
+Regrow
+Seed Cost
+Base Sale Price
+Average Yield
+Rarity
+Special Property
+
+---
+
+## 7. First Animals
+
+Design:
+
+Chicken
+Cow
+
+Include:
+
+- Purchase price
+- Food cost
+- Production
+- Production frequency
+- Product values
+- Happiness effects
+
+---
+
+## 8. Technical Architecture
+
+Produce a diagram showing:
+
+Unity Client
+↓
+Gameplay Systems
+↓
+Save / Backend Abstraction
+↓
+Backend
+↓
+Database
+
+Optional:
+↓
+Solana Service
+↓
+Solana Blockchain
+
+Explain the purpose of each layer.
+
+---
+
+## 9. Unity Folder Structure
+
+Provide the full recommended project folder structure.
+
+---
+
+## 10. C# Architecture
+
+List the first scripts/classes that should exist.
+
+Examples:
+
+GameBootstrap
+GameTimeService
+PlayerController
+PlayerInteractor
+Inventory
+InventorySlot
+ItemDefinition
+ItemDatabase
+FarmGrid
+FarmTile
+CropController
+CropDefinition
+CropState
+ToolController
+SaveService
+
+Explain responsibility boundaries.
+
+---
+
+## 11. Development Roadmap
+
+Create milestones from:
+
+Empty Unity Project
+
+to:
+
+Playable farming prototype
+
+Then:
+
+Full MVP
+
+Then:
+
+Online/private farm architecture
+
+Then:
+
+Solana integration
+
+---
+
+## 12. Risk Analysis
+
+Identify the biggest risks involving:
+
+- Scope
+- Multiplayer
+- Economy
+- Farming repetition
+- Art production
+- Backend
+- Security
+- Web3
+- Bots
+- Marketplace
+- Legal/regulatory concerns
+- Player acquisition
+
+Rate each:
+
+Low
+Medium
+High
+Critical
+
+Provide mitigation strategies.
+
+---
+
+# DEVELOPMENT RULE
+
+After producing the Pre-Production Design Package, stop before writing the entire game.
+
+The next implementation milestone should only be:
+
+**Unity Phase 0 + Phase 1**
+
+Meaning:
+
+- Project setup
+- Folder structure
+- Core data architecture
+- Player movement
+- Camera
+- Interaction system
+
+Do not jump ahead to multiplayer or Solana.
+
+Build the project incrementally and make sure each system is functional before introducing the next one.

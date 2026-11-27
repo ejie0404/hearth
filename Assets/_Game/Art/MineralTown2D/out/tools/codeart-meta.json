@@ -1,0 +1,622 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "f292b1af5e45d53c753c7a7fb10cd800d3b19f85e44f115ba2fd09d2b9be614a",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1f1620",
+      "D": "#2e1a12",
+      "Z": "#2d3342",
+      "K": "#592c22",
+      "M": "#59191b",
+      "s": "#eef3fa",
+      "i": "#a4b0c7",
+      "S": "#626d87",
+      "l": "#cf8d51",
+      "o": "#945429",
+      "O": "#572d16",
+      "t": "#52b89b",
+      "T": "#2f8572",
+      "v": "#1d574d",
+      "w": "#fffcf2",
+      "c": "#ebdcb9",
+      "C": "#bfa67a",
+      "y": "#fae05a",
+      "Y": "#cf9a2f",
+      "g": "#85cf48",
+      "G": "#468f3c",
+      "q": "#ffe2bf",
+      "p": "#f5c698",
+      "P": "#c98863",
+      "b": "#6db8eb",
+      "B": "#386ba3",
+      "r": "#f0463c",
+      "R": "#a82524",
+      "x": "#221826",
+      "E": "#1b3d21"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/tool-hoe.png",
+      "sha256": "17086146766ddd30ba48e51975435999afcbcd2f26ec3fdbddb9ed820102dd09",
+      "bytes": 265
+    },
+    {
+      "path": "base/frames/tool-sickle.png",
+      "sha256": "883d93d1f3ac846e09494b10f64f300b9fb4eebbbeeb60abbab7bcd9bc1de633",
+      "bytes": 228
+    },
+    {
+      "path": "base/frames/tool-axe.png",
+      "sha256": "c1e7712270d36d3d2cedbd08130832701216bd03186b08abc49dba108853bf66",
+      "bytes": 281
+    },
+    {
+      "path": "base/frames/tool-hammer.png",
+      "sha256": "e3d1c2f925380fa5a9a0c953c03e09deea44a26803f360af4db34328ace20945",
+      "bytes": 272
+    },
+    {
+      "path": "base/frames/tool-watering-can.png",
+      "sha256": "e7b65ff72311dc6c5e0bedda950fbc5a89789106afdcd1573f2e07095e22c525",
+      "bytes": 261
+    },
+    {
+      "path": "base/frames/tool-seeds.png",
+      "sha256": "8b6dccc909b76dbc0efe727af4eefb27e933d678a5af4a935b71cc43840c5c07",
+      "bytes": 267
+    },
+    {
+      "path": "base/frames/tool-brush.png",
+      "sha256": "81f808f4eada43260aeec8fbe16a04f86e5e7c167c7d5efecc641a93545407b8",
+      "bytes": 212
+    },
+    {
+      "path": "base/frames/tool-milker.png",
+      "sha256": "b823875d44523770d708b0c4de8dac736cd6774aab954aa45ee11a0c182352ed",
+      "bytes": 255
+    },
+    {
+      "path": "base/frames/tool-rod.png",
+      "sha256": "32f6f847124526606f669074cd42338aa024860f4b5f4262c3296570cf4242bf",
+      "bytes": 231
+    },
+    {
+      "path": "base/frames/tool-hand.png",
+      "sha256": "a49fb87cf60667dce2f7990ce15d4d90b87de55f7c01142eec9077646c9dc034",
+      "bytes": 254
+    },
+    {
+      "path": "base/frames/item-milk.png",
+      "sha256": "970293a432c7f6f6e465d3a89019d202b3b26afca674e145650a50145cde639e",
+      "bytes": 211
+    },
+    {
+      "path": "base/frames/item-egg.png",
+      "sha256": "3dc7103582c638558e75dcf159c47120adea470b32444c486373d5d58e3a780d",
+      "bytes": 197
+    },
+    {
+      "path": "base/frames/item-fish-small.png",
+      "sha256": "feda9de58bae535c952332b37b26f78292bb1bf39ba4f3c558e43c27280902d3",
+      "bytes": 234
+    },
+    {
+      "path": "base/frames/item-fish-gold.png",
+      "sha256": "cc4ac6e07f37a07dad393990d0cb698c94d20fa020796f29900adaa84365407a",
+      "bytes": 227
+    },
+    {
+      "path": "base/frames/item-fodder.png",
+      "sha256": "27d40ddee4de70a08fff50d3ed6c2fcbb05b5aee5e46a667aebfad5d126913c8",
+      "bytes": 309
+    },
+    {
+      "path": "preview-x6.png",
+      "sha256": "de4244cc7b75649f44fc38b92f65ceb0998f25d64e2cce3c0128cce35683481f",
+      "bytes": 3597
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 2,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/tools.pixelspec.json",
+        "sha256": "f292b1af5e45d53c753c7a7fb10cd800d3b19f85e44f115ba2fd09d2b9be614a",
+        "bytes": 9152
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/tool-hoe.png",
+        "sha256": "17086146766ddd30ba48e51975435999afcbcd2f26ec3fdbddb9ed820102dd09",
+        "bytes": 265
+      },
+      {
+        "path": "base/frames/tool-sickle.png",
+        "sha256": "883d93d1f3ac846e09494b10f64f300b9fb4eebbbeeb60abbab7bcd9bc1de633",
+        "bytes": 228
+      },
+      {
+        "path": "base/frames/tool-axe.png",
+        "sha256": "c1e7712270d36d3d2cedbd08130832701216bd03186b08abc49dba108853bf66",
+        "bytes": 281
+      },
+      {
+        "path": "base/frames/tool-hammer.png",
+        "sha256": "e3d1c2f925380fa5a9a0c953c03e09deea44a26803f360af4db34328ace20945",
+        "bytes": 272
+      },
+      {
+        "path": "base/frames/tool-watering-can.png",
+        "sha256": "e7b65ff72311dc6c5e0bedda950fbc5a89789106afdcd1573f2e07095e22c525",
+        "bytes": 261
+      },
+      {
+        "path": "base/frames/tool-seeds.png",
+        "sha256": "8b6dccc909b76dbc0efe727af4eefb27e933d678a5af4a935b71cc43840c5c07",
+        "bytes": 267
+      },
+      {
+        "path": "base/frames/tool-brush.png",
+        "sha256": "81f808f4eada43260aeec8fbe16a04f86e5e7c167c7d5efecc641a93545407b8",
+        "bytes": 212
+      },
+      {
+        "path": "base/frames/tool-milker.png",
+        "sha256": "b823875d44523770d708b0c4de8dac736cd6774aab954aa45ee11a0c182352ed",
+        "bytes": 255
+      },
+      {
+        "path": "base/frames/tool-rod.png",
+        "sha256": "32f6f847124526606f669074cd42338aa024860f4b5f4262c3296570cf4242bf",
+        "bytes": 231
+      },
+      {
+        "path": "base/frames/tool-hand.png",
+        "sha256": "a49fb87cf60667dce2f7990ce15d4d90b87de55f7c01142eec9077646c9dc034",
+        "bytes": 254
+      },
+      {
+        "path": "base/frames/item-milk.png",
+        "sha256": "970293a432c7f6f6e465d3a89019d202b3b26afca674e145650a50145cde639e",
+        "bytes": 211
+      },
+      {
+        "path": "base/frames/item-egg.png",
+        "sha256": "3dc7103582c638558e75dcf159c47120adea470b32444c486373d5d58e3a780d",
+        "bytes": 197
+      },
+      {
+        "path": "base/frames/item-fish-small.png",
+        "sha256": "feda9de58bae535c952332b37b26f78292bb1bf39ba4f3c558e43c27280902d3",
+        "bytes": 234
+      },
+      {
+        "path": "base/frames/item-fish-gold.png",
+        "sha256": "cc4ac6e07f37a07dad393990d0cb698c94d20fa020796f29900adaa84365407a",
+        "bytes": 227
+      },
+      {
+        "path": "base/frames/item-fodder.png",
+        "sha256": "27d40ddee4de70a08fff50d3ed6c2fcbb05b5aee5e46a667aebfad5d126913c8",
+        "bytes": 309
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/tool-hoe.png",
+        "variant": "base",
+        "frame": "tool-hoe",
+        "visible": 69,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 23,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          1,
+          15,
+          14
+        ]
+      },
+      {
+        "file": "base/frames/tool-sickle.png",
+        "variant": "base",
+        "frame": "tool-sickle",
+        "visible": 75,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 28,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          1,
+          13,
+          14
+        ]
+      },
+      {
+        "file": "base/frames/tool-axe.png",
+        "variant": "base",
+        "frame": "tool-axe",
+        "visible": 81,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 15,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          1,
+          16,
+          13
+        ]
+      },
+      {
+        "file": "base/frames/tool-hammer.png",
+        "variant": "base",
+        "frame": "tool-hammer",
+        "visible": 84,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 21,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          1,
+          15,
+          14
+        ]
+      },
+      {
+        "file": "base/frames/tool-watering-can.png",
+        "variant": "base",
+        "frame": "tool-watering-can",
+        "visible": 112,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 7,
+        "orphans": 10,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          1,
+          14,
+          13
+        ]
+      },
+      {
+        "file": "base/frames/tool-seeds.png",
+        "variant": "base",
+        "frame": "tool-seeds",
+        "visible": 111,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 9,
+        "orphans": 17,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          1,
+          14,
+          14
+        ]
+      },
+      {
+        "file": "base/frames/tool-brush.png",
+        "variant": "base",
+        "frame": "tool-brush",
+        "visible": 110,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 2,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          2,
+          15,
+          11
+        ]
+      },
+      {
+        "file": "base/frames/tool-milker.png",
+        "variant": "base",
+        "frame": "tool-milker",
+        "visible": 87,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 8,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          1,
+          13,
+          12
+        ]
+      },
+      {
+        "file": "base/frames/tool-rod.png",
+        "variant": "base",
+        "frame": "tool-rod",
+        "visible": 83,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 27,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          1,
+          14,
+          14
+        ]
+      },
+      {
+        "file": "base/frames/tool-hand.png",
+        "variant": "base",
+        "frame": "tool-hand",
+        "visible": 118,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 6,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          1,
+          15,
+          13
+        ]
+      },
+      {
+        "file": "base/frames/item-milk.png",
+        "variant": "base",
+        "frame": "item-milk",
+        "visible": 88,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 4,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          1,
+          12,
+          14
+        ]
+      },
+      {
+        "file": "base/frames/item-egg.png",
+        "variant": "base",
+        "frame": "item-egg",
+        "visible": 92,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 11,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          1,
+          13,
+          13
+        ]
+      },
+      {
+        "file": "base/frames/item-fish-small.png",
+        "variant": "base",
+        "frame": "item-fish-small",
+        "visible": 83,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 9,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          2,
+          15,
+          11
+        ]
+      },
+      {
+        "file": "base/frames/item-fish-gold.png",
+        "variant": "base",
+        "frame": "item-fish-gold",
+        "visible": 83,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 9,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          1,
+          15,
+          10
+        ]
+      },
+      {
+        "file": "base/frames/item-fodder.png",
+        "variant": "base",
+        "frame": "item-fodder",
+        "visible": 100,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 16,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          1,
+          14,
+          12
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "tools",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      16,
+      16
+    ],
+    "anchor_px": [
+      8,
+      15
+    ],
+    "outline": "selout",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "tool-hoe",
+        "file": "frames/tool-hoe.png"
+      },
+      {
+        "index": 1,
+        "name": "tool-sickle",
+        "file": "frames/tool-sickle.png"
+      },
+      {
+        "index": 2,
+        "name": "tool-axe",
+        "file": "frames/tool-axe.png"
+      },
+      {
+        "index": 3,
+        "name": "tool-hammer",
+        "file": "frames/tool-hammer.png"
+      },
+      {
+        "index": 4,
+        "name": "tool-watering-can",
+        "file": "frames/tool-watering-can.png"
+      },
+      {
+        "index": 5,
+        "name": "tool-seeds",
+        "file": "frames/tool-seeds.png"
+      },
+      {
+        "index": 6,
+        "name": "tool-brush",
+        "file": "frames/tool-brush.png"
+      },
+      {
+        "index": 7,
+        "name": "tool-milker",
+        "file": "frames/tool-milker.png"
+      },
+      {
+        "index": 8,
+        "name": "tool-rod",
+        "file": "frames/tool-rod.png"
+      },
+      {
+        "index": 9,
+        "name": "tool-hand",
+        "file": "frames/tool-hand.png"
+      },
+      {
+        "index": 10,
+        "name": "item-milk",
+        "file": "frames/item-milk.png"
+      },
+      {
+        "index": 11,
+        "name": "item-egg",
+        "file": "frames/item-egg.png"
+      },
+      {
+        "index": 12,
+        "name": "item-fish-small",
+        "file": "frames/item-fish-small.png"
+      },
+      {
+        "index": 13,
+        "name": "item-fish-gold",
+        "file": "frames/item-fish-gold.png"
+      },
+      {
+        "index": 14,
+        "name": "item-fodder",
+        "file": "frames/item-fodder.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x6.png",
+      "scale": 6,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

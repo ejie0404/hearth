@@ -1,0 +1,1115 @@
+{
+  "status": "pass",
+  "method": "pixel_qa.py: every input PNG is loaded as 8-bit RGBA and measured with codeart_core.qa_pixels (alpha census, exact palette lookup, 4-neighbour outline gaps and L-corners against codeart_core.QA_PIXEL_GATES); optional codeart_core.detect_grid, an anchor bounds check and forge_core.seam_report on the frame loop; each check is valued at the worst frame",
+  "notProven": [
+    "Readability, silhouette and appeal at game scale; look at the review sheet.",
+    "Motion quality, timing and spacing; the onion row and loop seam only flag symptoms.",
+    "That the frames share a registered root; the anchor is only checked to lie inside each canvas."
+  ],
+  "checks": [
+    {
+      "id": "partial_alpha",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "off_palette",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "outline_gaps",
+      "status": "pass",
+      "value": 0,
+      "threshold": 0
+    },
+    {
+      "id": "l_corners",
+      "status": "pass",
+      "value": 7,
+      "threshold": 10
+    },
+    {
+      "id": "anchor",
+      "status": "pass",
+      "value": [
+        12.0,
+        31.0
+      ],
+      "threshold": "inside [0, width] x [0, height]"
+    },
+    {
+      "id": "same_size",
+      "status": "pass",
+      "value": [
+        [
+          24,
+          32
+        ]
+      ],
+      "threshold": "one canvas size"
+    },
+    {
+      "id": "loop_seam",
+      "status": "pass",
+      "value": 0.67,
+      "threshold": 2.0,
+      "detail": {
+        "seam": 14.0674,
+        "adjacent_median": 20.9821
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "path": "../out/hearthroot/frames/down-idle-a.png",
+      "sha256": "b40548b599654f3893030c85e3f85ab9ac2584605b3445c8843280f3ac63c27a",
+      "bytes": 835
+    },
+    {
+      "path": "../out/hearthroot/frames/down-idle-b.png",
+      "sha256": "be4cea10758f485d3743f874916a00487a6ad6ec9cc4d503e462189e24b6ade2",
+      "bytes": 836
+    },
+    {
+      "path": "../out/hearthroot/frames/down-run-a.png",
+      "sha256": "adc9525d1be7ff020010c143f7e6e6b342f0f4d5ed18257258b233253c8925a8",
+      "bytes": 810
+    },
+    {
+      "path": "../out/hearthroot/frames/down-run-b.png",
+      "sha256": "aaa182c9a384c43eb829f431c9809a329c03266ed7317fd789b46fed1840d697",
+      "bytes": 844
+    },
+    {
+      "path": "../out/hearthroot/frames/down-run-c.png",
+      "sha256": "8f813d1fbccf006c86b5405521341e92c22875f24ead9596813295d665367f53",
+      "bytes": 793
+    },
+    {
+      "path": "../out/hearthroot/frames/down-run-d.png",
+      "sha256": "6777f5c4198f16b4fb4ff97a76f374649ab081fd0ef4a994b87f52591199d695",
+      "bytes": 834
+    },
+    {
+      "path": "../out/hearthroot/frames/down-walk-a.png",
+      "sha256": "051968d8f8a9c3024646e61d09cd8f9389c087f7594fb478bfd7c1b2c94da8ba",
+      "bytes": 810
+    },
+    {
+      "path": "../out/hearthroot/frames/down-walk-b.png",
+      "sha256": "c7d01d745bdfbda646bd353683858e1fc85fe9f48bb70d06546c0ecfe16fb571",
+      "bytes": 806
+    },
+    {
+      "path": "../out/hearthroot/frames/down-walk-pass-b.png",
+      "sha256": "16ec1f110868d685fe71436d34983fc05a8d816fec64903d6e7167ffc5b163c1",
+      "bytes": 835
+    },
+    {
+      "path": "../out/hearthroot/frames/left-idle-a.png",
+      "sha256": "9c01a6f90f43aa40c7ec3bf9919bab4c1f1f222bf8db7edf06a496fab8d4e884",
+      "bytes": 702
+    },
+    {
+      "path": "../out/hearthroot/frames/left-idle-b.png",
+      "sha256": "667899535c13c8d2816306bc1c5c607280f6c73ae20ba39eb822bf658b11f836",
+      "bytes": 703
+    },
+    {
+      "path": "../out/hearthroot/frames/left-run-a.png",
+      "sha256": "5dde6059fd4b73e72e94002e5527a813b27276a9453f5eac9b4be7d8a0112981",
+      "bytes": 733
+    },
+    {
+      "path": "../out/hearthroot/frames/left-run-b.png",
+      "sha256": "b8dfd8c0d64d3bd60d8af62b1cc888eff97d1e103523c7d73b86ecaf3a0d53ee",
+      "bytes": 748
+    },
+    {
+      "path": "../out/hearthroot/frames/left-run-c.png",
+      "sha256": "2197548077231fbd68a987a4b6c7bf8897f90bc40b318d595cbec6b0ec711446",
+      "bytes": 704
+    },
+    {
+      "path": "../out/hearthroot/frames/left-run-d.png",
+      "sha256": "fda7a1a3d07d24293084606938c973d3c89ae1ec8d58b3ae99314bcaa7823d80",
+      "bytes": 746
+    },
+    {
+      "path": "../out/hearthroot/frames/left-walk-a.png",
+      "sha256": "c18ccf2c82b403f35b34279c5c16a1d8fca993a699d00157a911d00503185f81",
+      "bytes": 772
+    },
+    {
+      "path": "../out/hearthroot/frames/left-walk-b.png",
+      "sha256": "5ff8f9c1949ee54449c8ec2782ddb17283a5da973023cff9f5e8571690e0e7ea",
+      "bytes": 750
+    },
+    {
+      "path": "../out/hearthroot/frames/left-walk-pass-a.png",
+      "sha256": "8bd2376a940544c78be0d7554f72846c71e19761f0c7e15c92fa92ae04622e97",
+      "bytes": 689
+    },
+    {
+      "path": "../out/hearthroot/frames/left-walk-pass-b.png",
+      "sha256": "01eb1c6a810557dfa17b0e8dd892385602698041ce13c029fb3fb54e1e6a2b09",
+      "bytes": 705
+    },
+    {
+      "path": "../out/hearthroot/frames/right-idle-a.png",
+      "sha256": "2c5f286207937977b868aea4de7bd0083fed1963a481029f21089a262105e7c7",
+      "bytes": 716
+    },
+    {
+      "path": "../out/hearthroot/frames/right-idle-b.png",
+      "sha256": "fab69ae416f13232feb5c9c9bfd378f4333b7b754ac7f52cd5aadbd9d09e10f2",
+      "bytes": 716
+    },
+    {
+      "path": "../out/hearthroot/frames/right-run-a.png",
+      "sha256": "a431cbdd52dce72d876bbb467b29748cea1442c5f676fe4ef01689c9f2b2e53d",
+      "bytes": 734
+    },
+    {
+      "path": "../out/hearthroot/frames/right-run-b.png",
+      "sha256": "b160432a8fc08c73f070abe7edaf22d60595f67942d4c6b61b4dfbd434cb568f",
+      "bytes": 746
+    },
+    {
+      "path": "../out/hearthroot/frames/right-run-c.png",
+      "sha256": "bd58908544ad327dfe91fbd8370af8f566c49820a7258f95c8b69f0b50b29e17",
+      "bytes": 708
+    },
+    {
+      "path": "../out/hearthroot/frames/right-run-d.png",
+      "sha256": "ec32f4741da45ea18333b3ca88c157ae8338d9586de02547363b9c78a10afcf8",
+      "bytes": 728
+    },
+    {
+      "path": "../out/hearthroot/frames/right-walk-a.png",
+      "sha256": "724028a85f620a13538de8af56c6be7cb91ef85cb18397ce993fedfad93bb72a",
+      "bytes": 806
+    },
+    {
+      "path": "../out/hearthroot/frames/right-walk-b.png",
+      "sha256": "bf77606c61f6221bfe88c93ec7e956126e029076a352bb684beb295d5f39b8a2",
+      "bytes": 753
+    },
+    {
+      "path": "../out/hearthroot/frames/right-walk-pass-a.png",
+      "sha256": "9ec24d84b9f585b736ccab7c4c0df7971629f69ea25351ac676dea58b749064e",
+      "bytes": 711
+    },
+    {
+      "path": "../out/hearthroot/frames/right-walk-pass-b.png",
+      "sha256": "6b6a7f3bca344ff131276b2dd08f64e014586d09195f41894c759585123fabdd",
+      "bytes": 733
+    },
+    {
+      "path": "../out/hearthroot/frames/up-idle-a.png",
+      "sha256": "b3b7cb44922e02e1c2b514ed2094e333fa93d2d1b182f16dbdda414d0b9289d6",
+      "bytes": 710
+    },
+    {
+      "path": "../out/hearthroot/frames/up-idle-b.png",
+      "sha256": "0768a869032264f4ed172df2716f650261b82d8a02e0437001bd5fc64f9b7cdd",
+      "bytes": 703
+    },
+    {
+      "path": "../out/hearthroot/frames/up-run-a.png",
+      "sha256": "401420815089bb5cebac362ddaee5ac4bff5f0028437db562da6d31cbca040b5",
+      "bytes": 685
+    },
+    {
+      "path": "../out/hearthroot/frames/up-run-b.png",
+      "sha256": "254b77516999ff015d999c22d079acdf2f8fcc879f8971cf23a609fcd990b0e9",
+      "bytes": 707
+    },
+    {
+      "path": "../out/hearthroot/frames/up-run-c.png",
+      "sha256": "9c25cce185ae82ca16fce4abfdfe919b64ad6264a3e3b4ddf38a9d0b9cf476cf",
+      "bytes": 687
+    },
+    {
+      "path": "../out/hearthroot/frames/up-run-d.png",
+      "sha256": "5bd94fec3d58ade0bf974f71ca4e065d365ce5cfd45a588707544478cfb8f01d",
+      "bytes": 702
+    },
+    {
+      "path": "../out/hearthroot/frames/up-walk-a.png",
+      "sha256": "f99163159b86dd1e20e1d1f921fe15043e4743f16c6a8aedf14679fe3bc1e68e",
+      "bytes": 703
+    },
+    {
+      "path": "../out/hearthroot/frames/up-walk-b.png",
+      "sha256": "0c47054de5774cd62e3da707ea0d3fc77132a3c09e396a3c76bb4284a719d012",
+      "bytes": 700
+    },
+    {
+      "path": "../out/hearthroot/frames/up-walk-pass-b.png",
+      "sha256": "f560c8f0c8f12690fb9ea4f3e9523eef5b154ae5adbbf1a11144de1977405de6",
+      "bytes": 721
+    },
+    {
+      "path": "../out/codeart-meta.json",
+      "sha256": "0421b8870ef646ae8b60c02df22f6768cc42467466922d15ebed36c63e6f450e",
+      "bytes": 96912
+    }
+  ],
+  "outputs": [
+    {
+      "path": "farmer-review.png",
+      "sha256": "8eb55b8aefed9e82e59ee99b8b016a07e437f7e45c168dfb87e6d50bcef44880",
+      "bytes": 244076
+    }
+  ],
+  "tool": {
+    "name": "pixel_qa.py",
+    "version": "0.6.0"
+  },
+  "frames": [
+    {
+      "file": "../out/hearthroot/frames/down-idle-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 418,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 30,
+      "orphans": 71,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/down-idle-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 406,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 30,
+      "orphans": 72,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/down-run-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 375,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 29,
+      "orphans": 63,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        30
+      ],
+      "ground_gap_px": 1.0
+    },
+    {
+      "file": "../out/hearthroot/frames/down-run-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 406,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 30,
+      "orphans": 71,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/down-run-c.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 375,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 29,
+      "orphans": 63,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        30
+      ],
+      "ground_gap_px": 1.0
+    },
+    {
+      "file": "../out/hearthroot/frames/down-run-d.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 406,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 30,
+      "orphans": 70,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/down-walk-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 394,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 30,
+      "orphans": 70,
+      "l_corners": 2,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/down-walk-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 394,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 30,
+      "orphans": 70,
+      "l_corners": 2,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/down-walk-pass-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 418,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 30,
+      "orphans": 71,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-idle-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 349,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 41,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-idle-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 340,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 41,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-run-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 357,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 27,
+      "orphans": 40,
+      "l_corners": 5,
+      "outline_gaps": 0,
+      "bbox": [
+        2,
+        2,
+        21,
+        29
+      ],
+      "ground_gap_px": 2.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-run-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 358,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 36,
+      "l_corners": 4,
+      "outline_gaps": 0,
+      "bbox": [
+        2,
+        1,
+        20,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-run-c.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 355,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 41,
+      "l_corners": 7,
+      "outline_gaps": 0,
+      "bbox": [
+        2,
+        2,
+        21,
+        30
+      ],
+      "ground_gap_px": 1.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-run-d.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 348,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 40,
+      "l_corners": 3,
+      "outline_gaps": 0,
+      "bbox": [
+        2,
+        1,
+        20,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-walk-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 375,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 49,
+      "l_corners": 3,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-walk-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 368,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 54,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-walk-pass-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 346,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 40,
+      "l_corners": 2,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/left-walk-pass-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 344,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 41,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-idle-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 349,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 41,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-idle-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 340,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 41,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-run-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 357,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 27,
+      "orphans": 40,
+      "l_corners": 5,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        22,
+        29
+      ],
+      "ground_gap_px": 2.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-run-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 358,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 36,
+      "l_corners": 4,
+      "outline_gaps": 0,
+      "bbox": [
+        4,
+        1,
+        22,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-run-c.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 355,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 41,
+      "l_corners": 7,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        22,
+        30
+      ],
+      "ground_gap_px": 1.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-run-d.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 348,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 40,
+      "l_corners": 3,
+      "outline_gaps": 0,
+      "bbox": [
+        4,
+        1,
+        22,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-walk-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 375,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 49,
+      "l_corners": 3,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-walk-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 368,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 54,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-walk-pass-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 346,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 40,
+      "l_corners": 2,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/right-walk-pass-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 344,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 28,
+      "orphans": 41,
+      "l_corners": 1,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-idle-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 415,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 24,
+      "orphans": 42,
+      "l_corners": 0,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-idle-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 403,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 24,
+      "orphans": 43,
+      "l_corners": 0,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-run-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 373,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 22,
+      "orphans": 42,
+      "l_corners": 2,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        30
+      ],
+      "ground_gap_px": 1.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-run-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 403,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 24,
+      "orphans": 42,
+      "l_corners": 0,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-run-c.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 373,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 22,
+      "orphans": 42,
+      "l_corners": 2,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        30
+      ],
+      "ground_gap_px": 1.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-run-d.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 403,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 24,
+      "orphans": 41,
+      "l_corners": 0,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-walk-a.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 391,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 23,
+      "orphans": 42,
+      "l_corners": 0,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-walk-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 391,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 23,
+      "orphans": 42,
+      "l_corners": 0,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        2,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    },
+    {
+      "file": "../out/hearthroot/frames/up-walk-pass-b.png",
+      "size": [
+        24,
+        32
+      ],
+      "source_mode": "RGBA",
+      "visible": 415,
+      "partial_alpha": 0,
+      "off_palette": 0,
+      "colors": 24,
+      "orphans": 42,
+      "l_corners": 0,
+      "outline_gaps": 0,
+      "bbox": [
+        3,
+        1,
+        21,
+        31
+      ],
+      "ground_gap_px": 0.0
+    }
+  ],
+  "palette": {
+    "file": "../out/codeart-meta.json",
+    "variant": "hearthroot"
+  }
+}

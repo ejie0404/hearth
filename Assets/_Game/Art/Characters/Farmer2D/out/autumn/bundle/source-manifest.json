@@ -1,0 +1,539 @@
+{
+  "schema": "generate2dsprite.animation_clips.v2",
+  "frames": [
+    {
+      "name": "down-idle-a",
+      "file": "frames/down-idle-a.png"
+    },
+    {
+      "name": "down-idle-b",
+      "file": "frames/down-idle-b.png"
+    },
+    {
+      "name": "down-walk-a",
+      "file": "frames/down-walk-a.png"
+    },
+    {
+      "name": "down-walk-b",
+      "file": "frames/down-walk-b.png"
+    },
+    {
+      "name": "down-walk-pass-b",
+      "file": "frames/down-walk-pass-b.png"
+    },
+    {
+      "name": "down-run-a",
+      "file": "frames/down-run-a.png"
+    },
+    {
+      "name": "down-run-b",
+      "file": "frames/down-run-b.png"
+    },
+    {
+      "name": "down-run-c",
+      "file": "frames/down-run-c.png"
+    },
+    {
+      "name": "down-run-d",
+      "file": "frames/down-run-d.png"
+    },
+    {
+      "name": "up-idle-a",
+      "file": "frames/up-idle-a.png"
+    },
+    {
+      "name": "up-idle-b",
+      "file": "frames/up-idle-b.png"
+    },
+    {
+      "name": "up-walk-a",
+      "file": "frames/up-walk-a.png"
+    },
+    {
+      "name": "up-walk-b",
+      "file": "frames/up-walk-b.png"
+    },
+    {
+      "name": "up-walk-pass-b",
+      "file": "frames/up-walk-pass-b.png"
+    },
+    {
+      "name": "up-run-a",
+      "file": "frames/up-run-a.png"
+    },
+    {
+      "name": "up-run-b",
+      "file": "frames/up-run-b.png"
+    },
+    {
+      "name": "up-run-c",
+      "file": "frames/up-run-c.png"
+    },
+    {
+      "name": "up-run-d",
+      "file": "frames/up-run-d.png"
+    },
+    {
+      "name": "right-idle-a",
+      "file": "frames/right-idle-a.png"
+    },
+    {
+      "name": "right-idle-b",
+      "file": "frames/right-idle-b.png"
+    },
+    {
+      "name": "right-walk-a",
+      "file": "frames/right-walk-a.png"
+    },
+    {
+      "name": "right-walk-pass-a",
+      "file": "frames/right-walk-pass-a.png"
+    },
+    {
+      "name": "right-walk-b",
+      "file": "frames/right-walk-b.png"
+    },
+    {
+      "name": "right-walk-pass-b",
+      "file": "frames/right-walk-pass-b.png"
+    },
+    {
+      "name": "right-run-a",
+      "file": "frames/right-run-a.png"
+    },
+    {
+      "name": "right-run-b",
+      "file": "frames/right-run-b.png"
+    },
+    {
+      "name": "right-run-c",
+      "file": "frames/right-run-c.png"
+    },
+    {
+      "name": "right-run-d",
+      "file": "frames/right-run-d.png"
+    },
+    {
+      "name": "left-idle-a",
+      "file": "frames/left-idle-a.png"
+    },
+    {
+      "name": "left-idle-b",
+      "file": "frames/left-idle-b.png"
+    },
+    {
+      "name": "left-walk-a",
+      "file": "frames/left-walk-a.png"
+    },
+    {
+      "name": "left-walk-pass-a",
+      "file": "frames/left-walk-pass-a.png"
+    },
+    {
+      "name": "left-walk-b",
+      "file": "frames/left-walk-b.png"
+    },
+    {
+      "name": "left-walk-pass-b",
+      "file": "frames/left-walk-pass-b.png"
+    },
+    {
+      "name": "left-run-a",
+      "file": "frames/left-run-a.png"
+    },
+    {
+      "name": "left-run-b",
+      "file": "frames/left-run-b.png"
+    },
+    {
+      "name": "left-run-c",
+      "file": "frames/left-run-c.png"
+    },
+    {
+      "name": "left-run-d",
+      "file": "frames/left-run-d.png"
+    },
+    {
+      "name": "down-carry-idle-a",
+      "file": "frames/down-carry-idle-a.png"
+    },
+    {
+      "name": "down-carry-idle-b",
+      "file": "frames/down-carry-idle-b.png"
+    },
+    {
+      "name": "up-carry-idle-a",
+      "file": "frames/up-carry-idle-a.png"
+    },
+    {
+      "name": "up-carry-idle-b",
+      "file": "frames/up-carry-idle-b.png"
+    },
+    {
+      "name": "right-carry-idle-a",
+      "file": "frames/right-carry-idle-a.png"
+    },
+    {
+      "name": "right-carry-idle-b",
+      "file": "frames/right-carry-idle-b.png"
+    },
+    {
+      "name": "left-carry-idle-a",
+      "file": "frames/left-carry-idle-a.png"
+    },
+    {
+      "name": "left-carry-idle-b",
+      "file": "frames/left-carry-idle-b.png"
+    },
+    {
+      "name": "down-carry-walk-a",
+      "file": "frames/down-carry-walk-a.png"
+    },
+    {
+      "name": "down-carry-walk-b",
+      "file": "frames/down-carry-walk-b.png"
+    },
+    {
+      "name": "down-carry-walk-pass-b",
+      "file": "frames/down-carry-walk-pass-b.png"
+    },
+    {
+      "name": "up-carry-walk-a",
+      "file": "frames/up-carry-walk-a.png"
+    },
+    {
+      "name": "up-carry-walk-b",
+      "file": "frames/up-carry-walk-b.png"
+    },
+    {
+      "name": "up-carry-walk-pass-b",
+      "file": "frames/up-carry-walk-pass-b.png"
+    },
+    {
+      "name": "right-carry-walk-a",
+      "file": "frames/right-carry-walk-a.png"
+    },
+    {
+      "name": "right-carry-walk-pass-a",
+      "file": "frames/right-carry-walk-pass-a.png"
+    },
+    {
+      "name": "right-carry-walk-b",
+      "file": "frames/right-carry-walk-b.png"
+    },
+    {
+      "name": "right-carry-walk-pass-b",
+      "file": "frames/right-carry-walk-pass-b.png"
+    },
+    {
+      "name": "left-carry-walk-a",
+      "file": "frames/left-carry-walk-a.png"
+    },
+    {
+      "name": "left-carry-walk-pass-a",
+      "file": "frames/left-carry-walk-pass-a.png"
+    },
+    {
+      "name": "left-carry-walk-b",
+      "file": "frames/left-carry-walk-b.png"
+    },
+    {
+      "name": "left-carry-walk-pass-b",
+      "file": "frames/left-carry-walk-pass-b.png"
+    },
+    {
+      "name": "down-swing-0",
+      "file": "frames/down-swing-0.png"
+    },
+    {
+      "name": "down-swing-1",
+      "file": "frames/down-swing-1.png"
+    },
+    {
+      "name": "down-swing-2",
+      "file": "frames/down-swing-2.png"
+    },
+    {
+      "name": "down-swing-3",
+      "file": "frames/down-swing-3.png"
+    },
+    {
+      "name": "up-swing-0",
+      "file": "frames/up-swing-0.png"
+    },
+    {
+      "name": "up-swing-1",
+      "file": "frames/up-swing-1.png"
+    },
+    {
+      "name": "up-swing-2",
+      "file": "frames/up-swing-2.png"
+    },
+    {
+      "name": "right-swing-0",
+      "file": "frames/right-swing-0.png"
+    },
+    {
+      "name": "right-swing-1",
+      "file": "frames/right-swing-1.png"
+    },
+    {
+      "name": "right-swing-2",
+      "file": "frames/right-swing-2.png"
+    },
+    {
+      "name": "right-swing-3",
+      "file": "frames/right-swing-3.png"
+    },
+    {
+      "name": "left-swing-0",
+      "file": "frames/left-swing-0.png"
+    },
+    {
+      "name": "left-swing-1",
+      "file": "frames/left-swing-1.png"
+    },
+    {
+      "name": "left-swing-2",
+      "file": "frames/left-swing-2.png"
+    },
+    {
+      "name": "left-swing-3",
+      "file": "frames/left-swing-3.png"
+    }
+  ],
+  "anchor_px": [
+    12,
+    31
+  ],
+  "clips": {
+    "idle_down": {
+      "frames": [
+        0,
+        1
+      ],
+      "duration_ms": 420,
+      "loop": true
+    },
+    "idle_up": {
+      "frames": [
+        9,
+        10
+      ],
+      "duration_ms": 420,
+      "loop": true
+    },
+    "idle_right": {
+      "frames": [
+        18,
+        19
+      ],
+      "duration_ms": 420,
+      "loop": true
+    },
+    "idle_left": {
+      "frames": [
+        28,
+        29
+      ],
+      "duration_ms": 420,
+      "loop": true
+    },
+    "walk_down": {
+      "frames": [
+        2,
+        0,
+        3,
+        4
+      ],
+      "duration_ms": 140,
+      "loop": true
+    },
+    "walk_up": {
+      "frames": [
+        11,
+        9,
+        12,
+        13
+      ],
+      "duration_ms": 140,
+      "loop": true
+    },
+    "walk_right": {
+      "frames": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "duration_ms": 140,
+      "loop": true
+    },
+    "walk_left": {
+      "frames": [
+        30,
+        31,
+        32,
+        33
+      ],
+      "duration_ms": 140,
+      "loop": true
+    },
+    "run_down": {
+      "frames": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "duration_ms": 90,
+      "loop": true
+    },
+    "run_up": {
+      "frames": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "duration_ms": 90,
+      "loop": true
+    },
+    "run_right": {
+      "frames": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "duration_ms": 90,
+      "loop": true
+    },
+    "run_left": {
+      "frames": [
+        34,
+        35,
+        36,
+        37
+      ],
+      "duration_ms": 90,
+      "loop": true
+    },
+    "carry_idle_down": {
+      "frames": [
+        38,
+        39
+      ],
+      "duration_ms": 420,
+      "loop": true
+    },
+    "carry_idle_up": {
+      "frames": [
+        40,
+        41
+      ],
+      "duration_ms": 420,
+      "loop": true
+    },
+    "carry_idle_right": {
+      "frames": [
+        42,
+        43
+      ],
+      "duration_ms": 420,
+      "loop": true
+    },
+    "carry_idle_left": {
+      "frames": [
+        44,
+        45
+      ],
+      "duration_ms": 420,
+      "loop": true
+    },
+    "carry_walk_down": {
+      "frames": [
+        46,
+        38,
+        47,
+        48
+      ],
+      "duration_ms": 140,
+      "loop": true
+    },
+    "carry_walk_up": {
+      "frames": [
+        49,
+        40,
+        50,
+        51
+      ],
+      "duration_ms": 140,
+      "loop": true
+    },
+    "carry_walk_right": {
+      "frames": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "duration_ms": 140,
+      "loop": true
+    },
+    "carry_walk_left": {
+      "frames": [
+        56,
+        57,
+        58,
+        59
+      ],
+      "duration_ms": 140,
+      "loop": true
+    },
+    "swing_down": {
+      "frames": [
+        60,
+        61,
+        62,
+        63
+      ],
+      "duration_ms": 75,
+      "loop": false
+    },
+    "swing_up": {
+      "frames": [
+        64,
+        65,
+        66,
+        9
+      ],
+      "duration_ms": 75,
+      "loop": false
+    },
+    "swing_right": {
+      "frames": [
+        67,
+        68,
+        69,
+        70
+      ],
+      "duration_ms": 75,
+      "loop": false
+    },
+    "swing_left": {
+      "frames": [
+        71,
+        72,
+        73,
+        74
+      ],
+      "duration_ms": 75,
+      "loop": false
+    }
+  },
+  "art_source": "code",
+  "placeholder": false,
+  "pixel_art": true,
+  "sampling": "nearest"
+}

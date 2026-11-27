@@ -1,0 +1,315 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "50a86727836c51dadd01c4cfeeaa8a12a5ec67d36b02ecdb389e48e0fb8ce264",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1f1620",
+      "D": "#2e1a12",
+      "Z": "#333745",
+      "E": "#1e4225",
+      "M": "#5e1928",
+      "s": "#ccd2e0",
+      "S": "#838a9e",
+      "z": "#52576b",
+      "b": "#4b98dc",
+      "w": "#d9f6ff",
+      "h": "#deb078",
+      "l": "#cc8b4e",
+      "o": "#945429",
+      "O": "#572d16",
+      "y": "#fae05a",
+      "g": "#5eb042",
+      "G": "#367330",
+      "p": "#ff8fb1",
+      "r": "#f0463c",
+      "i": "#8c96ab"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/fountain.png",
+      "sha256": "cc7366bbbea800f803525188ab95bade99dc1ba5255306322666939c2b61ce4c",
+      "bytes": 393
+    },
+    {
+      "path": "base/frames/lamp-post.png",
+      "sha256": "0997335389a922c80ae87d5b5d807a52f436b12d68fc1dfabce1639a0b51b264",
+      "bytes": 251
+    },
+    {
+      "path": "base/frames/bench.png",
+      "sha256": "28334f4fb410dea1418448a874e45616aaf3b44df8bdfa87b5983a6659126076",
+      "bytes": 266
+    },
+    {
+      "path": "base/frames/crate-fish.png",
+      "sha256": "83796740ee1aeb84a8ceace9f94a29c357b9a58c2bf7a526aa8dee400a80c43a",
+      "bytes": 275
+    },
+    {
+      "path": "base/frames/hotspring-sign.png",
+      "sha256": "ea7d1258ce537beb38b240b7195e18bd7cb93f1a7a09e60e7369d20c628c72f4",
+      "bytes": 223
+    },
+    {
+      "path": "base/frames/flower-bed.png",
+      "sha256": "048c62c3be1423eba7c4e11fe4bbb2dd68a08a9038410140e4e6c2e441fd1f06",
+      "bytes": 252
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "346f6d48c63854648fcb958e112e57bd423b298ced78951d6445628fe3a5baaf",
+      "bytes": 1730
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 6,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/town_props.pixelspec.json",
+        "sha256": "50a86727836c51dadd01c4cfeeaa8a12a5ec67d36b02ecdb389e48e0fb8ce264",
+        "bytes": 7118
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/fountain.png",
+        "sha256": "cc7366bbbea800f803525188ab95bade99dc1ba5255306322666939c2b61ce4c",
+        "bytes": 393
+      },
+      {
+        "path": "base/frames/lamp-post.png",
+        "sha256": "0997335389a922c80ae87d5b5d807a52f436b12d68fc1dfabce1639a0b51b264",
+        "bytes": 251
+      },
+      {
+        "path": "base/frames/bench.png",
+        "sha256": "28334f4fb410dea1418448a874e45616aaf3b44df8bdfa87b5983a6659126076",
+        "bytes": 266
+      },
+      {
+        "path": "base/frames/crate-fish.png",
+        "sha256": "83796740ee1aeb84a8ceace9f94a29c357b9a58c2bf7a526aa8dee400a80c43a",
+        "bytes": 275
+      },
+      {
+        "path": "base/frames/hotspring-sign.png",
+        "sha256": "ea7d1258ce537beb38b240b7195e18bd7cb93f1a7a09e60e7369d20c628c72f4",
+        "bytes": 223
+      },
+      {
+        "path": "base/frames/flower-bed.png",
+        "sha256": "048c62c3be1423eba7c4e11fe4bbb2dd68a08a9038410140e4e6c2e441fd1f06",
+        "bytes": 252
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/fountain.png",
+        "variant": "base",
+        "frame": "fountain",
+        "visible": 250,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 7,
+        "l_corners": 6,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          1,
+          21,
+          23
+        ]
+      },
+      {
+        "file": "base/frames/lamp-post.png",
+        "variant": "base",
+        "frame": "lamp-post",
+        "visible": 166,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 7,
+        "orphans": 2,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          7,
+          1,
+          17,
+          23
+        ]
+      },
+      {
+        "file": "base/frames/bench.png",
+        "variant": "base",
+        "frame": "bench",
+        "visible": 252,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 4,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          22,
+          22
+        ]
+      },
+      {
+        "file": "base/frames/crate-fish.png",
+        "variant": "base",
+        "frame": "crate-fish",
+        "visible": 280,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 10,
+        "orphans": 1,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          22,
+          22
+        ]
+      },
+      {
+        "file": "base/frames/hotspring-sign.png",
+        "variant": "base",
+        "frame": "hotspring-sign",
+        "visible": 218,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 3,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          4,
+          20,
+          23
+        ]
+      },
+      {
+        "file": "base/frames/flower-bed.png",
+        "variant": "base",
+        "frame": "flower-bed",
+        "visible": 256,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 9,
+        "orphans": 6,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          9,
+          22,
+          22
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "town_props",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      24,
+      24
+    ],
+    "anchor_px": [
+      12,
+      23
+    ],
+    "outline": "selout",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "fountain",
+        "file": "frames/fountain.png"
+      },
+      {
+        "index": 1,
+        "name": "lamp-post",
+        "file": "frames/lamp-post.png"
+      },
+      {
+        "index": 2,
+        "name": "bench",
+        "file": "frames/bench.png"
+      },
+      {
+        "index": 3,
+        "name": "crate-fish",
+        "file": "frames/crate-fish.png"
+      },
+      {
+        "index": 4,
+        "name": "hotspring-sign",
+        "file": "frames/hotspring-sign.png"
+      },
+      {
+        "index": 5,
+        "name": "flower-bed",
+        "file": "frames/flower-bed.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

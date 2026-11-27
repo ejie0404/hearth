@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Farm Boy Gardener — img2threejs</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: Segoe UI, sans-serif; }
+    canvas { display: block; }
+    #hud {
+      position: fixed; left: 12px; bottom: 12px; color: #eee; font-size: 12px;
+      background: rgba(0,0,0,0.45); padding: 8px 10px; border-radius: 8px; line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">Farm Boy Gardener · drag to orbit · scroll to zoom</div>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { createFarmBoyModel } from '../src/createFarmBoyModel.js';
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x000000, 1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 40);
+    camera.position.set(0.68, 0.84, 3.20);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0.02, 0.78, 0.0);
+    controls.enableDamping = true;
+
+    const key = new THREE.DirectionalLight(0xffe0b8, 2.2);
+    key.position.set(2.4, 4.2, 3.0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.near = 0.5;
+    key.shadow.camera.far = 12;
+    key.shadow.camera.left = -2;
+    key.shadow.camera.right = 2;
+    key.shadow.camera.top = 3;
+    key.shadow.camera.bottom = -1;
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xb8c8e8, 0.45);
+    fill.position.set(-2.2, 1.8, 2.0);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xffd8a0, 0.9);
+    rim.position.set(-1.4, 2.6, -2.8);
+    scene.add(rim);
+    scene.add(new THREE.HemisphereLight(0xc8d8f0, 0x6a5438, 0.35));
+
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(1.6, 48),
+      new THREE.ShadowMaterial({ opacity: 0.35 }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const model = createFarmBoyModel();
+    scene.add(model);
+
+    const views = {
+      hero: { position: [0.68, 0.84, 3.20], target: [0.02, 0.78, 0.0] },
+      front: { position: [0.04, 0.82, 3.20], target: [0.0, 0.78, 0.0] },
+      orbit35: { position: [1.90, 0.88, 2.70], target: [0.02, 0.78, 0.0] },
+      orbitNeg35: { position: [-1.80, 0.88, 2.75], target: [0.02, 0.78, 0.0] },
+      profile: { position: [3.15, 0.82, 0.30], target: [0.0, 0.78, 0.0] },
+      rear: { position: [0.08, 0.86, -3.20], target: [0.0, 0.78, 0.0] },
+      head: { position: [0.18, 1.42, 0.78], target: [0.02, 1.38, 0.04] },
+      hands: { position: [0.95, 0.94, 1.35], target: [0.06, 0.70, 0.03] },
+      hoeHand: { position: [-0.52, 0.78, 0.48], target: [-0.20, 0.68, 0.02] },
+      canHand: { position: [0.56, 0.81, 0.31], target: [0.35, 0.74, 0.00] },
+    };
+
+    function setCamera(name) {
+      const view = views[name] || views.hero;
+      camera.position.set(...view.position);
+      controls.target.set(...view.target);
+      camera.lookAt(controls.target);
+      controls.update();
+    }
+
+    window.__IMG2THREEJS_READY__ = true;
+    window.__IMG2THREEJS_CAPTURE__ = {
+      setCamera(spec) {
+        if (typeof spec === 'string') setCamera(spec);
+        else if (spec && spec.position) {
+          camera.position.fromArray(spec.position);
+          if (spec.target) controls.target.fromArray(spec.target);
+          camera.lookAt(controls.target);
+          controls.update();
+        }
+      },
+      capturePass() {
+        renderer.render(scene, camera);
+        return { ok: true, selector: 'canvas' };
+      },
+    };
+    window.__FARMBOY__ = { scene, camera, renderer, model, setCamera, views };
+
+    function onResize() {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    }
+    window.addEventListener('resize', onResize);
+
+    function tick() {
+      controls.update();
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    }
+    const params = new URLSearchParams(location.search);
+    if (params.get('view')) setCamera(params.get('view'));
+    if (params.get('hud') === '0') document.getElementById('hud').style.display = 'none';
+    tick();
+  </script>
+</body>
+</html>

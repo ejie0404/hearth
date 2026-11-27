@@ -1,0 +1,7 @@
+[
+  {"id": "anatomy-proportion", "score": 0.68, "notes": "Stylized 5.4-head figure. Big spherical skull, capsule limbs, readable humanoid stance. Not the illustration's slimmer youth proportions."},
+  {"id": "face-landmark-placement", "score": 0.62, "notes": "Round green irises with pupils and catchlights; thin smile reads as a smile; small nose. Still a sphere-head, not the reference face."},
+  {"id": "pose-silhouette", "score": 0.78, "notes": "Hoe in right hand, can in left. Can bail is a clear fingerless wrap. Hoe is stacked C-tubes around the shaft — readable from mid-shot, still primitive in extreme close-up."},
+  {"id": "outfit-and-palette", "score": 0.80, "notes": "Open cream jacket (thin side hems, shirt V visible), green shirt + metal buttons, orange scarf, belt/buckle, satchel+lantern+plant, teal can, olive pants, tan zigzag boots."},
+  {"id": "hair-silhouette", "score": 0.58, "notes": "Brown scalp mound + short locks/tuft. Reads as hair, not the reference's messy swept volume."}
+]

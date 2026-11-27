@@ -1,0 +1,606 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "f0f1d3e3f23faa407634ca937486f6c9bc7d4df2d35e3245731fee873b75a740",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1c1420",
+      "E": "#453d4d",
+      "M": "#69191c",
+      "D": "#543416",
+      "r": "#f0463c",
+      "R": "#b82525",
+      "w": "#fffcf2",
+      "c": "#e3dcd3",
+      "C": "#b5acbf",
+      "y": "#f2b83a",
+      "Y": "#bf7e21",
+      "x": "#221826"
+    },
+    "variants": {
+      "white_hen": {},
+      "brown_hen": {
+        "w": "#d68d49",
+        "c": "#ab632e",
+        "C": "#783f1c",
+        "E": "#3d2214"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "path": "white_hen/frames/hen-right-idle-a.png",
+      "sha256": "5f3dbdf36aea39515b765539d62fe9d547cec3412404d70f83088f4a99bb8a8c",
+      "bytes": 287
+    },
+    {
+      "path": "white_hen/frames/hen-right-idle-b.png",
+      "sha256": "55127f4ab6f13c9e548e593b18efbb2856b433a6afcf4d7112b73a0b808bb3ce",
+      "bytes": 311
+    },
+    {
+      "path": "white_hen/frames/hen-right-walk-a.png",
+      "sha256": "9dec662a6aac41c66fa270424d548514c75297bca187daab7d6ea074f1c484aa",
+      "bytes": 315
+    },
+    {
+      "path": "white_hen/frames/hen-right-walk-b.png",
+      "sha256": "31be29b00f7c8479246907d9da8f02b384bc296f2b496f12caa7896ecfc6c69e",
+      "bytes": 292
+    },
+    {
+      "path": "white_hen/frames/hen-left-idle-a.png",
+      "sha256": "50b8e1e00678d08e48d110b9ef0db4e5d5b4412855a74dd045f7f81d06f4f8ba",
+      "bytes": 280
+    },
+    {
+      "path": "white_hen/frames/hen-left-idle-b.png",
+      "sha256": "4a3c0dcd619deba8cae4ff2207567c35ce123c16ce38f46aff4c2f78a76a6e82",
+      "bytes": 304
+    },
+    {
+      "path": "white_hen/frames/hen-left-walk-a.png",
+      "sha256": "8d3a1ffcc159a2ffb33a1e500bfd3e9e1880c70535d8332a5467dc8cbf1ae96a",
+      "bytes": 296
+    },
+    {
+      "path": "white_hen/frames/hen-left-walk-b.png",
+      "sha256": "143be48a51c8d367291b1b00e53c22cf685005ab127a3fa6f92912b48dcd8db6",
+      "bytes": 286
+    },
+    {
+      "path": "brown_hen/frames/hen-right-idle-a.png",
+      "sha256": "acdc44788b40c90a47cc5eb047799080959f8d9b8e08f91b1b8f91c408dde4e2",
+      "bytes": 312
+    },
+    {
+      "path": "brown_hen/frames/hen-right-idle-b.png",
+      "sha256": "6c5669db697110ef6627a2ea39e135ea94a350990a8f1015107fefbb85d78dad",
+      "bytes": 328
+    },
+    {
+      "path": "brown_hen/frames/hen-right-walk-a.png",
+      "sha256": "27cdd64cbf6b074ee04d074f1fff3352cb91cf294fa3b08ad6154848d577efaf",
+      "bytes": 332
+    },
+    {
+      "path": "brown_hen/frames/hen-right-walk-b.png",
+      "sha256": "4f7b354a1cb8212f75dc7750b64ce4254a3f92916cc0f9aed7b70f2846dc7c2b",
+      "bytes": 319
+    },
+    {
+      "path": "brown_hen/frames/hen-left-idle-a.png",
+      "sha256": "a9ad39f2664bfb4ea34a0d78e0be224faa572f297d7d497ebe4d4c7f65d825a6",
+      "bytes": 326
+    },
+    {
+      "path": "brown_hen/frames/hen-left-idle-b.png",
+      "sha256": "56d25821e64afc659ee4a973e650c91e2205f40c15b4e6f74fc22a6792ebf4b6",
+      "bytes": 339
+    },
+    {
+      "path": "brown_hen/frames/hen-left-walk-a.png",
+      "sha256": "c076249b8881b6b385a2ac0349fa50aecdf124a8e047f17899070d5a921b4794",
+      "bytes": 345
+    },
+    {
+      "path": "brown_hen/frames/hen-left-walk-b.png",
+      "sha256": "337eda576bdae966c079f2e00e905b533fca2c78aaf713b9d8b4488413986a05",
+      "bytes": 331
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "0361c415b68af4f1600dc9b9ede842c237cf86a033068a82bac80ad2a7444fec",
+      "bytes": 2123
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 2,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/chicken.pixelspec.json",
+        "sha256": "f0f1d3e3f23faa407634ca937486f6c9bc7d4df2d35e3245731fee873b75a740",
+        "bytes": 2981
+      }
+    ],
+    "outputs": [
+      {
+        "path": "white_hen/frames/hen-right-idle-a.png",
+        "sha256": "5f3dbdf36aea39515b765539d62fe9d547cec3412404d70f83088f4a99bb8a8c",
+        "bytes": 287
+      },
+      {
+        "path": "white_hen/frames/hen-right-idle-b.png",
+        "sha256": "55127f4ab6f13c9e548e593b18efbb2856b433a6afcf4d7112b73a0b808bb3ce",
+        "bytes": 311
+      },
+      {
+        "path": "white_hen/frames/hen-right-walk-a.png",
+        "sha256": "9dec662a6aac41c66fa270424d548514c75297bca187daab7d6ea074f1c484aa",
+        "bytes": 315
+      },
+      {
+        "path": "white_hen/frames/hen-right-walk-b.png",
+        "sha256": "31be29b00f7c8479246907d9da8f02b384bc296f2b496f12caa7896ecfc6c69e",
+        "bytes": 292
+      },
+      {
+        "path": "white_hen/frames/hen-left-idle-a.png",
+        "sha256": "50b8e1e00678d08e48d110b9ef0db4e5d5b4412855a74dd045f7f81d06f4f8ba",
+        "bytes": 280
+      },
+      {
+        "path": "white_hen/frames/hen-left-idle-b.png",
+        "sha256": "4a3c0dcd619deba8cae4ff2207567c35ce123c16ce38f46aff4c2f78a76a6e82",
+        "bytes": 304
+      },
+      {
+        "path": "white_hen/frames/hen-left-walk-a.png",
+        "sha256": "8d3a1ffcc159a2ffb33a1e500bfd3e9e1880c70535d8332a5467dc8cbf1ae96a",
+        "bytes": 296
+      },
+      {
+        "path": "white_hen/frames/hen-left-walk-b.png",
+        "sha256": "143be48a51c8d367291b1b00e53c22cf685005ab127a3fa6f92912b48dcd8db6",
+        "bytes": 286
+      },
+      {
+        "path": "brown_hen/frames/hen-right-idle-a.png",
+        "sha256": "acdc44788b40c90a47cc5eb047799080959f8d9b8e08f91b1b8f91c408dde4e2",
+        "bytes": 312
+      },
+      {
+        "path": "brown_hen/frames/hen-right-idle-b.png",
+        "sha256": "6c5669db697110ef6627a2ea39e135ea94a350990a8f1015107fefbb85d78dad",
+        "bytes": 328
+      },
+      {
+        "path": "brown_hen/frames/hen-right-walk-a.png",
+        "sha256": "27cdd64cbf6b074ee04d074f1fff3352cb91cf294fa3b08ad6154848d577efaf",
+        "bytes": 332
+      },
+      {
+        "path": "brown_hen/frames/hen-right-walk-b.png",
+        "sha256": "4f7b354a1cb8212f75dc7750b64ce4254a3f92916cc0f9aed7b70f2846dc7c2b",
+        "bytes": 319
+      },
+      {
+        "path": "brown_hen/frames/hen-left-idle-a.png",
+        "sha256": "a9ad39f2664bfb4ea34a0d78e0be224faa572f297d7d497ebe4d4c7f65d825a6",
+        "bytes": 326
+      },
+      {
+        "path": "brown_hen/frames/hen-left-idle-b.png",
+        "sha256": "56d25821e64afc659ee4a973e650c91e2205f40c15b4e6f74fc22a6792ebf4b6",
+        "bytes": 339
+      },
+      {
+        "path": "brown_hen/frames/hen-left-walk-a.png",
+        "sha256": "c076249b8881b6b385a2ac0349fa50aecdf124a8e047f17899070d5a921b4794",
+        "bytes": 345
+      },
+      {
+        "path": "brown_hen/frames/hen-left-walk-b.png",
+        "sha256": "337eda576bdae966c079f2e00e905b533fca2c78aaf713b9d8b4488413986a05",
+        "bytes": 331
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "white_hen/frames/hen-right-idle-a.png",
+        "variant": "white_hen",
+        "frame": "hen-right-idle-a",
+        "visible": 85,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 24,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          3,
+          12,
+          15
+        ]
+      },
+      {
+        "file": "white_hen/frames/hen-right-idle-b.png",
+        "variant": "white_hen",
+        "frame": "hen-right-idle-b",
+        "visible": 83,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 29,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          4,
+          13,
+          15
+        ]
+      },
+      {
+        "file": "white_hen/frames/hen-right-walk-a.png",
+        "variant": "white_hen",
+        "frame": "hen-right-walk-a",
+        "visible": 87,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 28,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          3,
+          12,
+          15
+        ]
+      },
+      {
+        "file": "white_hen/frames/hen-right-walk-b.png",
+        "variant": "white_hen",
+        "frame": "hen-right-walk-b",
+        "visible": 84,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 26,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          3,
+          12,
+          15
+        ]
+      },
+      {
+        "file": "white_hen/frames/hen-left-idle-a.png",
+        "variant": "white_hen",
+        "frame": "hen-left-idle-a",
+        "visible": 85,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 24,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          15,
+          15
+        ]
+      },
+      {
+        "file": "white_hen/frames/hen-left-idle-b.png",
+        "variant": "white_hen",
+        "frame": "hen-left-idle-b",
+        "visible": 83,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 29,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          15,
+          15
+        ]
+      },
+      {
+        "file": "white_hen/frames/hen-left-walk-a.png",
+        "variant": "white_hen",
+        "frame": "hen-left-walk-a",
+        "visible": 87,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 28,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          15,
+          15
+        ]
+      },
+      {
+        "file": "white_hen/frames/hen-left-walk-b.png",
+        "variant": "white_hen",
+        "frame": "hen-left-walk-b",
+        "visible": 84,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 26,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          15,
+          15
+        ]
+      },
+      {
+        "file": "brown_hen/frames/hen-right-idle-a.png",
+        "variant": "brown_hen",
+        "frame": "hen-right-idle-a",
+        "visible": 85,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 22,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          3,
+          12,
+          15
+        ]
+      },
+      {
+        "file": "brown_hen/frames/hen-right-idle-b.png",
+        "variant": "brown_hen",
+        "frame": "hen-right-idle-b",
+        "visible": 83,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 29,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          4,
+          13,
+          15
+        ]
+      },
+      {
+        "file": "brown_hen/frames/hen-right-walk-a.png",
+        "variant": "brown_hen",
+        "frame": "hen-right-walk-a",
+        "visible": 87,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 26,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          3,
+          12,
+          15
+        ]
+      },
+      {
+        "file": "brown_hen/frames/hen-right-walk-b.png",
+        "variant": "brown_hen",
+        "frame": "hen-right-walk-b",
+        "visible": 84,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 24,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          3,
+          12,
+          15
+        ]
+      },
+      {
+        "file": "brown_hen/frames/hen-left-idle-a.png",
+        "variant": "brown_hen",
+        "frame": "hen-left-idle-a",
+        "visible": 85,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 22,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          15,
+          15
+        ]
+      },
+      {
+        "file": "brown_hen/frames/hen-left-idle-b.png",
+        "variant": "brown_hen",
+        "frame": "hen-left-idle-b",
+        "visible": 83,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 29,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          15,
+          15
+        ]
+      },
+      {
+        "file": "brown_hen/frames/hen-left-walk-a.png",
+        "variant": "brown_hen",
+        "frame": "hen-left-walk-a",
+        "visible": 87,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 26,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          15,
+          15
+        ]
+      },
+      {
+        "file": "brown_hen/frames/hen-left-walk-b.png",
+        "variant": "brown_hen",
+        "frame": "hen-left-walk-b",
+        "visible": 84,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 24,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          15,
+          15
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "chicken",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      16,
+      16
+    ],
+    "anchor_px": [
+      8,
+      15
+    ],
+    "outline": "selout",
+    "variants": {
+      "white_hen": "white_hen",
+      "brown_hen": "brown_hen"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "hen-right-idle-a",
+        "file": "frames/hen-right-idle-a.png"
+      },
+      {
+        "index": 1,
+        "name": "hen-right-idle-b",
+        "file": "frames/hen-right-idle-b.png"
+      },
+      {
+        "index": 2,
+        "name": "hen-right-walk-a",
+        "file": "frames/hen-right-walk-a.png"
+      },
+      {
+        "index": 3,
+        "name": "hen-right-walk-b",
+        "file": "frames/hen-right-walk-b.png"
+      },
+      {
+        "index": 4,
+        "name": "hen-left-idle-a",
+        "file": "frames/hen-left-idle-a.png"
+      },
+      {
+        "index": 5,
+        "name": "hen-left-idle-b",
+        "file": "frames/hen-left-idle-b.png"
+      },
+      {
+        "index": 6,
+        "name": "hen-left-walk-a",
+        "file": "frames/hen-left-walk-a.png"
+      },
+      {
+        "index": 7,
+        "name": "hen-left-walk-b",
+        "file": "frames/hen-left-walk-b.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

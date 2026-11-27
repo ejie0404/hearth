@@ -1,0 +1,485 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "codeart2d/autotile_build",
+  "spec_sha256": "77e165e8070efb559bda46d73683a40728e4e0a7ddb476b558a654d836b155a7",
+  "renderer": {
+    "name": "codeart2d/autotile_build",
+    "version": "0.6.0"
+  },
+  "palette": {
+    "colors": {
+      "water-0": "#23528c",
+      "water-1": "#3578bd",
+      "water-2": "#5baae8",
+      "water-3": "#c4eeff",
+      "grass-0": "#2c6633",
+      "grass-1": "#468f3c",
+      "grass-2": "#6db84b",
+      "grass-3": "#9ed962",
+      "dirt-0": "#7a512e",
+      "dirt-1": "#ad7b45",
+      "dirt-2": "#d6a667",
+      "dirt-3": "#edd09a",
+      "water-shadow0-0": "#4a301d",
+      "water-shadow0-1": "#734e30",
+      "dirt-edge0-0": "#4a301d",
+      "stone-0": "#383b4a",
+      "stone-1": "#595e73",
+      "stone-2": "#7e859c",
+      "stone-3": "#a9b0c7",
+      "stone-4": "#d6dce8"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "water-grass-dirt-wang81.png",
+      "sha256": "735bb4ac12d15780261a05a6cea19846fe5fa6030f0aeb476b14f43288f5656c",
+      "bytes": 18318
+    },
+    {
+      "path": "review-water-grass-dirt-wang81.png",
+      "sha256": "a819316dbdfeb9e6f198c8c61d939f420354b6af22a5b870d392d0b782c4eb2e",
+      "bytes": 38746
+    },
+    {
+      "path": "grass-dirt-blob47.png",
+      "sha256": "1cfdc50bc9750baa7314a484b64ad15683d3fe058970a51a4cc075aeb173be89",
+      "bytes": 5269
+    },
+    {
+      "path": "review-grass-dirt-blob47.png",
+      "sha256": "f56006e3008f9cb621b29aaea0217b4bc6d0aa64f82b941df628c73aad250545",
+      "bytes": 21228
+    },
+    {
+      "path": "stone-bevel16.png",
+      "sha256": "c17acdc4178d040b2b39aa5dbbf39b78eb160581a69f1a130d5f791e28eb6079",
+      "bytes": 1330
+    },
+    {
+      "path": "review-stone-bevel16.png",
+      "sha256": "cea9901e172cdce249140bfb8485847beb7e1e2db819b351450bf4d9624d0737",
+      "bytes": 10345
+    },
+    {
+      "path": "grass-flat.png",
+      "sha256": "1233be28151e3f67f86894f9efe66bb3febd37f90beb4b966f1d25a34580aa34",
+      "bytes": 255
+    },
+    {
+      "path": "review-grass-flat.png",
+      "sha256": "d4359c8646441950069be074a8e3377e667b15924aafb420087a5bb955f6ec1e",
+      "bytes": 8077
+    },
+    {
+      "path": "preview-map.png",
+      "sha256": "cd908252ec2969ce177b776e5698fcf791886db6f12a5b9485f60f8df8418658",
+      "bytes": 12726
+    },
+    {
+      "path": "review.png",
+      "sha256": "fc0a81bf04bb12b3d1bd7d18c2e908f894c7f95724653f1b5f0c2f1dcf77b8f4",
+      "bytes": 44345
+    },
+    {
+      "path": "water-grass-dirt-wang81.tileset.json",
+      "sha256": "b2f5ce2d6eb390ae2e671fdbf36666fea1f95ec34c1cc500949981d33000fa69",
+      "bytes": 144576
+    },
+    {
+      "path": "grass-dirt-blob47.tileset.json",
+      "sha256": "1978e197ccd231d6211e1c9d65fd15368a65d4c8994a0cdce634377be264fc66",
+      "bytes": 52013
+    },
+    {
+      "path": "stone-bevel16.tileset.json",
+      "sha256": "6f8a0f1cfa79effd2db2d510904b064e05eb99d3e20cb303808f7846933c084f",
+      "bytes": 26906
+    },
+    {
+      "path": "grass-flat.tileset.json",
+      "sha256": "20dbe686190a201907519216e6e7b521e7836f74a163031b4bcb7a3204658119",
+      "bytes": 1678
+    },
+    {
+      "path": "autotile-qa.json",
+      "sha256": "f1b994e45a1cad7a35301cabeb310507b74fa6aeda322bd2015d1a0e9f8adacd",
+      "bytes": 19077
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "autotile_build: per set, an exhaustive seam proof and a seeded random-map proof (tiles assembled from the atlas against an independent global render, pixel for pixel), a detuned non-periodic control that the comparison must catch, a seam metric, a repetition index, and outer-ring, distinct-tile, alpha and palette censuses",
+    "notProven": [
+      "How the tiles look at game size: open review.png and the per-set review sheets.",
+      "The global render shares the corner-weight formula, band rules and texture code with the tile renderer; the proof shows that tiles assembled by key reproduce that map exactly, including look-ups across tile edges and noise at map coordinates, not that the art is pleasant.",
+      "Image textures are sampled per tile in both renders; whether they wrap is measured (texture_wrap and the seam metric), not proven.",
+      "Variants enter the exhaustive proof in rotations (every variant at every block position), not every combination of variants per block (flat sets do enumerate them); variants only change marks inside the outer ring, which no look-up reads.",
+      "Editor behaviour (Tiled terrain brushes, Godot or LDtk import) is not exercised here; wangid values follow Tiled's documented order but were not opened in the editor.",
+      "Collision rectangles approximate blocked pixels at the collision_cell resolution.",
+      "Blob and bevel cells two cells away from a tile were tested all empty and all full, not enumerated."
+    ],
+    "checks": [
+      {
+        "id": "water-grass-dirt-wang81/seam_proof",
+        "status": "pass",
+        "value": {
+          "pixels_compared": 80621568,
+          "mismatches": 0
+        },
+        "threshold": 0,
+        "note": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 2x2 tile block (all 3x3 corner lattices) (19683 configurations, 4 variant passes); a seeded random 30x20 map."
+      },
+      {
+        "id": "water-grass-dirt-wang81/random_map",
+        "status": "pass",
+        "value": {
+          "map": "30x20",
+          "mismatches": 0
+        },
+        "threshold": 0
+      },
+      {
+        "id": "water-grass-dirt-wang81/nonperiodic_control",
+        "status": "pass",
+        "value": 10147,
+        "threshold": "> 0",
+        "note": "a copy whose noise is detuned by half a cycle per tile (so it no longer wraps) must differ from its own global render; it does"
+      },
+      {
+        "id": "water-grass-dirt-wang81/seam_metric_mask",
+        "status": "pass",
+        "value": 0.1169,
+        "threshold": 1.0,
+        "note": "material flips across seams over flips inside tiles"
+      },
+      {
+        "id": "water-grass-dirt-wang81/seam_metric_rgb",
+        "status": "pass",
+        "value": 0.1059,
+        "threshold": 1.0,
+        "note": "colour steps across seams over steps inside tiles"
+      },
+      {
+        "id": "water-grass-dirt-wang81/repetition_index",
+        "status": "pass",
+        "value": 0.3002,
+        "threshold": 0.35,
+        "note": "one-tile-shift luminance correlation of a 13x13 single-material area (larger of right and down shifts, worst material), mean of 8 arrangements with uniformly picked variants"
+      },
+      {
+        "id": "water-grass-dirt-wang81/outer_rings_identical",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "note": "keys whose variants differ on the 1 px outer ring"
+      },
+      {
+        "id": "water-grass-dirt-wang81/distinct_tiles",
+        "status": "pass",
+        "value": 81,
+        "threshold": 81
+      },
+      {
+        "id": "water-grass-dirt-wang81/partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "water-grass-dirt-wang81/off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "grass-dirt-blob47/seam_proof",
+        "status": "pass",
+        "value": {
+          "pixels_compared": 8912896,
+          "mismatches": 0
+        },
+        "threshold": 0,
+        "note": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 3x3 neighbourhood (256 configurations, 4 variant passes, cells two away all empty and all full); every horizontal pair with its neighbourhood (1024 configurations, 4 variant passes, cells two away all empty and all full); every vertical pair with its neighbourhood (1024 configurations, 4 variant passes, cells two away all empty and all full); a seeded random 30x20 map."
+      },
+      {
+        "id": "grass-dirt-blob47/random_map",
+        "status": "pass",
+        "value": {
+          "map": "30x20",
+          "mismatches": 0
+        },
+        "threshold": 0
+      },
+      {
+        "id": "grass-dirt-blob47/nonperiodic_control",
+        "status": "pass",
+        "value": 9919,
+        "threshold": "> 0",
+        "note": "a copy whose noise is detuned by half a cycle per tile (so it no longer wraps) must differ from its own global render; it does"
+      },
+      {
+        "id": "grass-dirt-blob47/seam_metric_mask",
+        "status": "pass",
+        "value": 0.5099,
+        "threshold": 1.0,
+        "note": "material flips across seams over flips inside tiles"
+      },
+      {
+        "id": "grass-dirt-blob47/seam_metric_rgb",
+        "status": "pass",
+        "value": 0.476,
+        "threshold": 1.0,
+        "note": "colour steps across seams over steps inside tiles"
+      },
+      {
+        "id": "grass-dirt-blob47/repetition_index",
+        "status": "pass",
+        "value": 0.3058,
+        "threshold": 0.35,
+        "note": "one-tile-shift luminance correlation of a 13x13 single-material area (larger of right and down shifts, worst material), mean of 8 arrangements with uniformly picked variants"
+      },
+      {
+        "id": "grass-dirt-blob47/outer_rings_identical",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "note": "keys whose variants differ on the 1 px outer ring"
+      },
+      {
+        "id": "grass-dirt-blob47/distinct_tiles",
+        "status": "pass",
+        "value": 47,
+        "threshold": 47
+      },
+      {
+        "id": "grass-dirt-blob47/partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "grass-dirt-blob47/off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "stone-bevel16/seam_proof",
+        "status": "pass",
+        "value": {
+          "pixels_compared": 8912896,
+          "mismatches": 0
+        },
+        "threshold": 0,
+        "note": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 3x3 neighbourhood (256 configurations, 4 variant passes, cells two away all empty and all full); every horizontal pair with its neighbourhood (1024 configurations, 4 variant passes, cells two away all empty and all full); every vertical pair with its neighbourhood (1024 configurations, 4 variant passes, cells two away all empty and all full); a seeded random 30x20 map."
+      },
+      {
+        "id": "stone-bevel16/random_map",
+        "status": "pass",
+        "value": {
+          "map": "30x20",
+          "mismatches": 0
+        },
+        "threshold": 0
+      },
+      {
+        "id": "stone-bevel16/nonperiodic_control",
+        "status": "skipped",
+        "value": null,
+        "threshold": "> 0",
+        "note": "the set has no periodic noise to detune (flat fills, fixed margins)"
+      },
+      {
+        "id": "stone-bevel16/seam_metric_rgb",
+        "status": "pass",
+        "value": 0.0,
+        "threshold": 1.0,
+        "note": "colour steps across seams over steps inside tiles, inside a solid area"
+      },
+      {
+        "id": "stone-bevel16/repetition_index",
+        "status": "pass",
+        "value": 0.2707,
+        "threshold": 0.35,
+        "note": "one-tile-shift luminance correlation of a 13x13 single-material area (larger of right and down shifts, worst material), mean of 8 arrangements with uniformly picked variants"
+      },
+      {
+        "id": "stone-bevel16/outer_rings_identical",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "note": "keys whose variants differ on the 1 px outer ring"
+      },
+      {
+        "id": "stone-bevel16/distinct_tiles",
+        "status": "pass",
+        "value": 16,
+        "threshold": 16
+      },
+      {
+        "id": "stone-bevel16/partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "stone-bevel16/off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "grass-flat/seam_proof",
+        "status": "pass",
+        "value": {
+          "pixels_compared": 262144,
+          "mismatches": 0
+        },
+        "threshold": 0,
+        "note": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 2x2 block of variants (256 configurations, 1 variant passes); a seeded random 30x20 map."
+      },
+      {
+        "id": "grass-flat/random_map",
+        "status": "pass",
+        "value": {
+          "map": "30x20",
+          "mismatches": 0
+        },
+        "threshold": 0
+      },
+      {
+        "id": "grass-flat/nonperiodic_control",
+        "status": "skipped",
+        "value": null,
+        "threshold": "> 0",
+        "note": "the set has no periodic noise to detune (flat fills, fixed margins)"
+      },
+      {
+        "id": "grass-flat/seam_metric_rgb",
+        "status": "pass",
+        "value": 0.0,
+        "threshold": 1.0,
+        "note": "colour steps across seams over steps inside tiles"
+      },
+      {
+        "id": "grass-flat/repetition_index",
+        "status": "pass",
+        "value": 0.2684,
+        "threshold": 0.35,
+        "note": "one-tile-shift luminance correlation of a 13x13 single-material area (larger of right and down shifts, worst material), mean of 8 arrangements with uniformly picked variants"
+      },
+      {
+        "id": "grass-flat/outer_rings_identical",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0,
+        "note": "keys whose variants differ on the 1 px outer ring"
+      },
+      {
+        "id": "grass-flat/distinct_tiles",
+        "status": "pass",
+        "value": 1,
+        "threshold": 1
+      },
+      {
+        "id": "grass-flat/partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "grass-flat/off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/terrain.material.json",
+        "sha256": "77e165e8070efb559bda46d73683a40728e4e0a7ddb476b558a654d836b155a7",
+        "bytes": 2228
+      }
+    ],
+    "outputs": [
+      {
+        "path": "water-grass-dirt-wang81.png",
+        "sha256": "735bb4ac12d15780261a05a6cea19846fe5fa6030f0aeb476b14f43288f5656c",
+        "bytes": 18318
+      },
+      {
+        "path": "review-water-grass-dirt-wang81.png",
+        "sha256": "a819316dbdfeb9e6f198c8c61d939f420354b6af22a5b870d392d0b782c4eb2e",
+        "bytes": 38746
+      },
+      {
+        "path": "grass-dirt-blob47.png",
+        "sha256": "1cfdc50bc9750baa7314a484b64ad15683d3fe058970a51a4cc075aeb173be89",
+        "bytes": 5269
+      },
+      {
+        "path": "review-grass-dirt-blob47.png",
+        "sha256": "f56006e3008f9cb621b29aaea0217b4bc6d0aa64f82b941df628c73aad250545",
+        "bytes": 21228
+      },
+      {
+        "path": "stone-bevel16.png",
+        "sha256": "c17acdc4178d040b2b39aa5dbbf39b78eb160581a69f1a130d5f791e28eb6079",
+        "bytes": 1330
+      },
+      {
+        "path": "review-stone-bevel16.png",
+        "sha256": "cea9901e172cdce249140bfb8485847beb7e1e2db819b351450bf4d9624d0737",
+        "bytes": 10345
+      },
+      {
+        "path": "grass-flat.png",
+        "sha256": "1233be28151e3f67f86894f9efe66bb3febd37f90beb4b966f1d25a34580aa34",
+        "bytes": 255
+      },
+      {
+        "path": "review-grass-flat.png",
+        "sha256": "d4359c8646441950069be074a8e3377e667b15924aafb420087a5bb955f6ec1e",
+        "bytes": 8077
+      },
+      {
+        "path": "preview-map.png",
+        "sha256": "cd908252ec2969ce177b776e5698fcf791886db6f12a5b9485f60f8df8418658",
+        "bytes": 12726
+      },
+      {
+        "path": "review.png",
+        "sha256": "fc0a81bf04bb12b3d1bd7d18c2e908f894c7f95724653f1b5f0c2f1dcf77b8f4",
+        "bytes": 44345
+      }
+    ],
+    "tool": {
+      "name": "codeart2d/autotile_build",
+      "version": "0.6.0"
+    }
+  },
+  "params": {
+    "tile_size": 16,
+    "variants": 4,
+    "seed": 17,
+    "kinds": [
+      "wang_corner",
+      "blob47",
+      "bevel",
+      "flat"
+    ],
+    "collision_cell": 4,
+    "quantize_textures": false
+  },
+  "tilesets": [
+    "water-grass-dirt-wang81.tileset.json",
+    "grass-dirt-blob47.tileset.json",
+    "stone-bevel16.tileset.json",
+    "grass-flat.tileset.json"
+  ]
+}

@@ -1,0 +1,10442 @@
+{
+  "schema": "generate2dmap.tileset.v1",
+  "id": "water-grass-dirt-wang81",
+  "image": "water-grass-dirt-wang81.png",
+  "sha256": "735bb4ac12d15780261a05a6cea19846fe5fa6030f0aeb476b14f43288f5656c",
+  "tile_size": 16,
+  "columns": 9,
+  "tilecount": 324,
+  "kind": "wang_corner",
+  "materials": [
+    "water",
+    "grass",
+    "dirt"
+  ],
+  "variants": 4,
+  "seamless_verified": true,
+  "seam_proof": {
+    "method": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 2x2 tile block (all 3x3 corner lattices) (19683 configurations, 4 variant passes); a seeded random 30x20 map.",
+    "pixels_compared": 80775168,
+    "mismatches": 0
+  },
+  "repetition_index": 0.3002,
+  "wangset": {
+    "type": "corner",
+    "colors": [
+      {
+        "name": "water",
+        "color": "#5baae8"
+      },
+      {
+        "name": "grass",
+        "color": "#6db84b"
+      },
+      {
+        "name": "dirt",
+        "color": "#d6a667"
+      }
+    ]
+  },
+  "plateau": 3,
+  "art_source": "code",
+  "generator": {
+    "name": "codeart2d/autotile_build",
+    "version": "0.6.0"
+  },
+  "spec_sha256": "77e165e8070efb559bda46d73683a40728e4e0a7ddb476b558a654d836b155a7",
+  "qa": {
+    "path": "autotile-qa.json",
+    "sha256": "f1b994e45a1cad7a35301cabeb310507b74fa6aeda322bd2015d1a0e9f8adacd",
+    "bytes": 19077
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 1,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 2,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 3,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 4,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 5,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 6,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 7,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 8,
+      "variant": 0,
+      "wang": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 9,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 10,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 11,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 12,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 13,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 14,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 15,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 16,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 17,
+      "variant": 0,
+      "wang": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 18,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 19,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 20,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 21,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 22,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 23,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 24,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 25,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 26,
+      "variant": 0,
+      "wang": [
+        0,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 27,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 28,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 29,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 30,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 31,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 32,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 33,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 34,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 35,
+      "variant": 0,
+      "wang": [
+        1,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 36,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 37,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 38,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 39,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 40,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 41,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 42,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 43,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 44,
+      "variant": 0,
+      "wang": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 45,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 46,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 47,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 48,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 49,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 50,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 51,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 52,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 53,
+      "variant": 0,
+      "wang": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 54,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 55,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 56,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 57,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 58,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 59,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 60,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 61,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 62,
+      "variant": 0,
+      "wang": [
+        2,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 63,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 64,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 65,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 66,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 67,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 68,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 69,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 70,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 71,
+      "variant": 0,
+      "wang": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 72,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 73,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 74,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 75,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 76,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 77,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 78,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 79,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 80,
+      "variant": 0,
+      "wang": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 81,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 82,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 83,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 84,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 85,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 86,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 87,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 88,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 89,
+      "variant": 1,
+      "wang": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 90,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 91,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 92,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 93,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 94,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 95,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 96,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 97,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 98,
+      "variant": 1,
+      "wang": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 99,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 100,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 101,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 102,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 103,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 104,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 105,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 106,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 107,
+      "variant": 1,
+      "wang": [
+        0,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 108,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 109,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 110,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 111,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 112,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 113,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 114,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 115,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 116,
+      "variant": 1,
+      "wang": [
+        1,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 117,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 118,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 119,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 120,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 121,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 122,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 123,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 124,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 125,
+      "variant": 1,
+      "wang": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 126,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 127,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 128,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 129,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 130,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 131,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 132,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 133,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 134,
+      "variant": 1,
+      "wang": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 135,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 136,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 137,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 138,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 139,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 140,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 141,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 142,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 143,
+      "variant": 1,
+      "wang": [
+        2,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 144,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 145,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 146,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 147,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 148,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 149,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 150,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 151,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 152,
+      "variant": 1,
+      "wang": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 153,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 154,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 155,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 156,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 157,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 158,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 159,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 160,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 161,
+      "variant": 1,
+      "wang": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 162,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 163,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 164,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 165,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 166,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 167,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 168,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 169,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 170,
+      "variant": 2,
+      "wang": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 171,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 172,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 173,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 174,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 175,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 176,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 177,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 178,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 179,
+      "variant": 2,
+      "wang": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 180,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 181,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 182,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 183,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 184,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 185,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 186,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 187,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 188,
+      "variant": 2,
+      "wang": [
+        0,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 189,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 190,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 191,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 192,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 193,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 194,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 195,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 196,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 197,
+      "variant": 2,
+      "wang": [
+        1,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 198,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 199,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 200,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 201,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 202,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 203,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 204,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 205,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 206,
+      "variant": 2,
+      "wang": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 207,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 208,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 209,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 210,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 211,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 212,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 213,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 214,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 215,
+      "variant": 2,
+      "wang": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 216,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 217,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 218,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 219,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 220,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 221,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 222,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 223,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 224,
+      "variant": 2,
+      "wang": [
+        2,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 225,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 226,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 227,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 228,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 229,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 230,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 231,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 232,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 233,
+      "variant": 2,
+      "wang": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 234,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 235,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 236,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 237,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 238,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 239,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 240,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 241,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 242,
+      "variant": 2,
+      "wang": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 243,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 244,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 245,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 246,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 247,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 248,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 249,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 250,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 251,
+      "variant": 3,
+      "wang": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 252,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 253,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 254,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 255,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 256,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 257,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 258,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 259,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 260,
+      "variant": 3,
+      "wang": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 261,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 262,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 263,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 264,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 265,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 266,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 267,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 268,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 269,
+      "variant": 3,
+      "wang": [
+        0,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        1
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 270,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 271,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 272,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 273,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 274,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 275,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 276,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 277,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 278,
+      "variant": 3,
+      "wang": [
+        1,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 279,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 280,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 281,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 282,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 283,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 284,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 285,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 286,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 287,
+      "variant": 3,
+      "wang": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 288,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 289,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 290,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 291,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 292,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 293,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 294,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 295,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 296,
+      "variant": 3,
+      "wang": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 297,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 298,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 299,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 300,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 301,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 302,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 303,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 16
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 304,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 305,
+      "variant": 3,
+      "wang": [
+        2,
+        0,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        1,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 0,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 306,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": false
+      }
+    },
+    {
+      "index": 307,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 308,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 309,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 310,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 311,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 312,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 313,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 314,
+      "variant": 3,
+      "wang": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        2,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 315,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 16,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 316,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        0,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 317,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        0,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        1,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 0,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 318,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        1,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 8,
+          "w": 8,
+          "h": 8
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 319,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 320,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        2,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 321,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        2,
+        0
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [
+        {
+          "shape": "rect",
+          "x": 12,
+          "y": 8,
+          "w": 4,
+          "h": 8
+        },
+        {
+          "shape": "rect",
+          "x": 8,
+          "y": 12,
+          "w": 4,
+          "h": 4
+        }
+      ],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 322,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        2,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 323,
+      "variant": 3,
+      "wang": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "wangid": [
+        0,
+        3,
+        0,
+        3,
+        0,
+        3,
+        0,
+        3
+      ],
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    }
+  ]
+}

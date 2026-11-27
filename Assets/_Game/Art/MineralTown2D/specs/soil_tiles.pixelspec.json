@@ -1,0 +1,202 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "soil_tiles",
+  "canvas": [
+    16,
+    16
+  ],
+  "anchor_px": [
+    8,
+    15
+  ],
+  "palette": {
+    "a": "#704726",
+    "b": "#99663a",
+    "c": "#bf8950",
+    "d": "#deb078",
+    "A": "#361f13",
+    "B": "#52311e",
+    "C": "#6b432b",
+    "D": "#8a5c3d",
+    "w": "#6b4324",
+    "W": "#9c6638",
+    "L": "#cc9358",
+    "k": "#382114",
+    "n": "#d6dce8",
+    "p": "#f28ca3",
+    "y": "#f2cf52",
+    "u": "#6ba6eb",
+    "g": "#468f3c",
+    "G": "#9ed962"
+  },
+  "outline": {
+    "mode": "none",
+    "color": "k"
+  },
+  "poses": {
+    "soil_dry": [
+      "baaaabaaaabaaaab",
+      "cddddcddddcddddc",
+      "cccbcccbccccbccc",
+      "baaaabaaaabaaaab",
+      "cddddcddddcddddc",
+      "cccbccccccbccccb",
+      "baaaabaaaabaaaab",
+      "cddddcddddcddddc",
+      "cccbcccbccccbccc",
+      "baaaabaaaabaaaab",
+      "cddddcddddcddddc",
+      "cccbcccccccbcccc",
+      "baaaabaaaabaaaab",
+      "cddddcddddcddddc",
+      "ccccbccccbcccccc",
+      "baaaabaaaabaaaab"
+    ],
+    "soil_wet": [
+      "BAAAABAAAABAAAAB",
+      "CDDDDCDDDDCDDDDC",
+      "CCCBCCCBCCCCBCCC",
+      "BAAAABAAAABAAAAB",
+      "CDDDDCDDDDCDDDDC",
+      "CCCBCCCCCCBCCCCB",
+      "BAAAABAAAABAAAAB",
+      "CDDDDCDDDDCDDDDC",
+      "CCCBCCCBCCCCBCCC",
+      "BAAAABAAAABAAAAB",
+      "CDDDDCDDDDCDDDDC",
+      "CCCBCCCCCCCBCCCC",
+      "BAAAABAAAABAAAAB",
+      "CDDDDCDDDDCDDDDC",
+      "CCCCBCCCCBCCCCCC",
+      "BAAAABAAAABAAAAB"
+    ],
+    "bridge_h": [
+      "LWWwLWWwLWWwLWWw",
+      "LWWkLWWkLWWkLWWk",
+      "LWLkLWWkLWLkLWWk",
+      "LWWkLWWkLWWkLWWk",
+      "LWWkLWLkLWWkLWLk",
+      "LWWkLWWkLWWkLWWk",
+      "LWWkLWWkLWWkLWWk",
+      "LWWkLWWkLWWkLWWk",
+      "LWWkLWWkLWWkLWWk",
+      "LWWkLWWkLWWkLWWk",
+      "LWWkLWWkLWWkLWWk",
+      "LWWkLWLkLWWkLWLk",
+      "LWWkLWWkLWWkLWWk",
+      "LWLkLWWkLWLkLWWk",
+      "LWWkLWWkLWWkLWWk",
+      "wwwwwwwwwwwwwwww"
+    ],
+    "bridge_v": [
+      "LLLLLLLLLLLLLLLL",
+      "WWWWwWWWWWWwWWWW",
+      "WnWWWWWWWWWWWWnW",
+      "kkkkkkkkkkkkkkkk",
+      "LLLLLLLLLLLLLLLL",
+      "WWWWWWwWWWWwWWWW",
+      "WWWWWWWWWWWWWWWW",
+      "kkkkkkkkkkkkkkkk",
+      "LLLLLLLLLLLLLLLL",
+      "WnWWWWWWWWWWWWnW",
+      "WWWWwWWWWWWwWWWW",
+      "kkkkkkkkkkkkkkkk",
+      "LLLLLLLLLLLLLLLL",
+      "WWWWWWWWwWWWWWWW",
+      "WnWWWWWWWWWWWWnW",
+      "kkkkkkkkkkkkkkkk"
+    ],
+    "flowers_a": [
+      "................",
+      "................",
+      "...npn..........",
+      "...pyp..........",
+      "....g......nn...",
+      "...Gg.....nyn...",
+      "...........g....",
+      "................",
+      "......nn........",
+      ".....npn........",
+      "......g.........",
+      "............np..",
+      "...........pyp..",
+      "............g...",
+      "................",
+      "................"
+    ],
+    "flowers_b": [
+      "................",
+      "................",
+      "..........nu....",
+      ".........uyu....",
+      "..........g.....",
+      "...Gg...........",
+      "..gGg...........",
+      "................",
+      "......nu........",
+      ".....uyu........",
+      "......g....Gg...",
+      "..........gGg...",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  "layers": [
+    {
+      "name": "tile",
+      "z": 0,
+      "origin": [
+        0,
+        0
+      ],
+      "rows": "soil_dry"
+    }
+  ],
+  "frames": [
+    {
+      "name": "soil-dry"
+    },
+    {
+      "name": "soil-wet",
+      "layers": {
+        "tile": {
+          "rows": "soil_wet"
+        }
+      }
+    },
+    {
+      "name": "bridge-h",
+      "layers": {
+        "tile": {
+          "rows": "bridge_h"
+        }
+      }
+    },
+    {
+      "name": "bridge-v",
+      "layers": {
+        "tile": {
+          "rows": "bridge_v"
+        }
+      }
+    },
+    {
+      "name": "meadow-flowers-a",
+      "layers": {
+        "tile": {
+          "rows": "flowers_a"
+        }
+      }
+    },
+    {
+      "name": "meadow-flowers-b",
+      "layers": {
+        "tile": {
+          "rows": "flowers_b"
+        }
+      }
+    }
+  ]
+}

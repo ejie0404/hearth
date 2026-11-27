@@ -1,0 +1,267 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "animals",
+  "canvas": [
+    32,
+    28
+  ],
+  "anchor_px": [
+    16,
+    27
+  ],
+  "palette": {
+    "k": "#1c1420",
+    "E": "#3e3745",
+    "M": "#69202b",
+    "D": "#2e1c1a",
+    "w": "#fffbf5",
+    "c": "#e6e0eb",
+    "C": "#b5adbf",
+    "s": "#4b4354",
+    "S": "#332c3b",
+    "p": "#f7b2bf",
+    "P": "#d97e93",
+    "h": "#f2cd77",
+    "H": "#c28e34",
+    "r": "#e84a3c",
+    "R": "#a82424",
+    "x": "#221826",
+    "e": "#ffffff"
+  },
+  "variants": {
+    "white_cow": {},
+    "brown_cow": {
+      "w": "#c7834c",
+      "c": "#9c5e31",
+      "C": "#6e3e1e",
+      "s": "#fae6cf",
+      "S": "#d4b494",
+      "E": "#3d2214"
+    }
+  },
+  "outline": {
+    "mode": "selout",
+    "color": "k",
+    "map": {
+      "w": "E",
+      "c": "E",
+      "C": "k",
+      "s": "k",
+      "S": "k",
+      "p": "M",
+      "P": "M",
+      "r": "M",
+      "R": "M",
+      "h": "D",
+      "H": "D"
+    }
+  },
+  "poses": {
+    "torso_right": [
+      "....wwwwsswwwwwwss......",
+      "...wwwwsssswwwwssssr....",
+      "..wwwwwsssswwwwwwssR....",
+      ".swwwwwwwwwwwwwwwwww....",
+      ".cwwwwwwwsswwwwwwwwcc...",
+      "swccccccssssccccccccc...",
+      ".ccccccccsscccccccccC...",
+      ".CCCCCCCCCCCCCCCCCCC....",
+      "..CCCCCCCCCCCCCCCCCC...."
+    ],
+    "torso_tail_up": [
+      "...wwwwsswwwwwwss.......",
+      "..wwwwwsssswwwwssssr....",
+      ".swwwwwsssswwwwwwssR....",
+      "s.wwwwwwwwwwwwwwwwww....",
+      "..cwwwwwwsswwwwwwwwcc...",
+      "..ccccccssssccccccccc...",
+      "..cccccccsssccccccccC...",
+      "..CCCCCCCCCCCCCCCCCC....",
+      "...CCCCCCCCCCCCCCCCC...."
+    ],
+    "head_right": [
+      "..hh....hh..",
+      ".sHHwwwwHHs.",
+      "sswwwwwwwwww",
+      ".wwwwwwexwww",
+      ".wwsswwxxwww",
+      ".ccsswwwwwpp",
+      ".ccccccccppp",
+      "..ccccccpPpp",
+      "...rrrcPPPP."
+    ],
+    "legs_stand": [
+      "...wwwCC....wwwCC.......",
+      "...wwSC.....wwSC........",
+      "...ssSS.....ssSS........"
+    ],
+    "legs_walk_a": [
+      "..www..CC..www..CC......",
+      "..cc...SS..cc...SS......",
+      ".ss....SS..ss...SS......"
+    ],
+    "legs_walk_b": [
+      "..CC..www..CC..www......",
+      "..SS...cc..SS...cc......",
+      ".SS....ss..SS...ss......"
+    ],
+    "cow_down": [
+      ".....hh......hh.........",
+      "....sHHwwwwwwHHs........",
+      "...sswwwwwwwwwwss.......",
+      "....wwwexwwxewww........",
+      "....wwwxxwwxxwww........",
+      "....ccwwppppwwcc........",
+      "....ccsppppppcc.........",
+      "....rrrppPPpprrr........",
+      "...wwwRRhhHHRRwww.......",
+      "...wwwwsshHsswwww.......",
+      "...ccccccccccsccc.......",
+      "...CCCCCCCCCCssCC.......",
+      "....wwC......Cww........",
+      "....ssS......Sss........"
+    ],
+    "empty": [
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "............",
+      "............"
+    ]
+  },
+  "layers": [
+    {
+      "name": "legs",
+      "z": 0,
+      "origin": [
+        4,
+        21
+      ],
+      "rows": "legs_stand"
+    },
+    {
+      "name": "torso",
+      "z": 1,
+      "origin": [
+        3,
+        13
+      ],
+      "rows": "torso_right"
+    },
+    {
+      "name": "head",
+      "z": 2,
+      "origin": [
+        17,
+        7
+      ],
+      "rows": "head_right"
+    }
+  ],
+  "frames": [
+    {
+      "name": "cow-right-idle-a"
+    },
+    {
+      "name": "cow-right-idle-b",
+      "layers": {
+        "torso": {
+          "rows": "torso_tail_up"
+        },
+        "head": {
+          "dy": 1
+        }
+      }
+    },
+    {
+      "name": "cow-right-walk-a",
+      "layers": {
+        "torso": {
+          "dy": 1
+        },
+        "head": {
+          "dy": 1
+        },
+        "legs": {
+          "rows": "legs_walk_a"
+        }
+      }
+    },
+    {
+      "name": "cow-right-walk-b",
+      "layers": {
+        "torso": {
+          "rows": "torso_tail_up"
+        },
+        "legs": {
+          "rows": "legs_walk_b"
+        }
+      }
+    },
+    {
+      "name": "cow-left-idle-a",
+      "flip_x": true
+    },
+    {
+      "name": "cow-left-idle-b",
+      "layers": {
+        "torso": {
+          "rows": "torso_tail_up"
+        },
+        "head": {
+          "dy": 1
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "cow-left-walk-a",
+      "layers": {
+        "torso": {
+          "dy": 1
+        },
+        "head": {
+          "dy": 1
+        },
+        "legs": {
+          "rows": "legs_walk_a"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "cow-left-walk-b",
+      "layers": {
+        "torso": {
+          "rows": "torso_tail_up"
+        },
+        "legs": {
+          "rows": "legs_walk_b"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "cow-down-idle",
+      "layers": {
+        "legs": {
+          "hidden": true
+        },
+        "head": {
+          "hidden": true
+        },
+        "torso": {
+          "origin": [
+            4,
+            10
+          ],
+          "rows": "cow_down"
+        }
+      }
+    }
+  ]
+}

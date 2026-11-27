@@ -1,0 +1,314 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "9d959b8e384827bd8bcb366375cbddf849e7667cbe01ba9c077ff01798be6b81",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "a": "#704726",
+      "b": "#99663a",
+      "c": "#bf8950",
+      "d": "#deb078",
+      "A": "#361f13",
+      "B": "#52311e",
+      "C": "#6b432b",
+      "D": "#8a5c3d",
+      "w": "#6b4324",
+      "W": "#9c6638",
+      "L": "#cc9358",
+      "k": "#382114",
+      "n": "#d6dce8",
+      "p": "#f28ca3",
+      "y": "#f2cf52",
+      "u": "#6ba6eb",
+      "g": "#468f3c",
+      "G": "#9ed962"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/soil-dry.png",
+      "sha256": "b3ddf12ebf50f4458e4afb548500878d1b1829e4238279f97829472103f58e1d",
+      "bytes": 174
+    },
+    {
+      "path": "base/frames/soil-wet.png",
+      "sha256": "855d9945d505986e92337f68581bf665da6dd68c992a5ce8e436909fd37cd397",
+      "bytes": 173
+    },
+    {
+      "path": "base/frames/bridge-h.png",
+      "sha256": "545e3c3a55610eb4551da17c6fdc952f7ff3b8db55ecd19abe2093e060919169",
+      "bytes": 149
+    },
+    {
+      "path": "base/frames/bridge-v.png",
+      "sha256": "ddfb6acb610ef9383ae027c18f0c91af34647649853a9cf7c419d09ba694b18a",
+      "bytes": 165
+    },
+    {
+      "path": "base/frames/meadow-flowers-a.png",
+      "sha256": "ffd65fbcbd1acee37cbfc2d738039dc36efa4f7cd422a983fa54a49ca3c536b8",
+      "bytes": 156
+    },
+    {
+      "path": "base/frames/meadow-flowers-b.png",
+      "sha256": "1c550338708eb6fa3f2e591b97ae6fe4aa3677bfea4aaa363aead9b3a953e9a1",
+      "bytes": 135
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "553b18af755728575e34cf1e810e2976117d13c27b6ef6233c3ac320e537dbba",
+      "bytes": 1213
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec.",
+      "Outline continuity and L-corners: the spec has no outline, so they were not measured."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "skipped",
+        "value": null,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "skipped",
+        "value": null,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/soil_tiles.pixelspec.json",
+        "sha256": "9d959b8e384827bd8bcb366375cbddf849e7667cbe01ba9c077ff01798be6b81",
+        "bytes": 4256
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/soil-dry.png",
+        "sha256": "b3ddf12ebf50f4458e4afb548500878d1b1829e4238279f97829472103f58e1d",
+        "bytes": 174
+      },
+      {
+        "path": "base/frames/soil-wet.png",
+        "sha256": "855d9945d505986e92337f68581bf665da6dd68c992a5ce8e436909fd37cd397",
+        "bytes": 173
+      },
+      {
+        "path": "base/frames/bridge-h.png",
+        "sha256": "545e3c3a55610eb4551da17c6fdc952f7ff3b8db55ecd19abe2093e060919169",
+        "bytes": 149
+      },
+      {
+        "path": "base/frames/bridge-v.png",
+        "sha256": "ddfb6acb610ef9383ae027c18f0c91af34647649853a9cf7c419d09ba694b18a",
+        "bytes": 165
+      },
+      {
+        "path": "base/frames/meadow-flowers-a.png",
+        "sha256": "ffd65fbcbd1acee37cbfc2d738039dc36efa4f7cd422a983fa54a49ca3c536b8",
+        "bytes": 156
+      },
+      {
+        "path": "base/frames/meadow-flowers-b.png",
+        "sha256": "1c550338708eb6fa3f2e591b97ae6fe4aa3677bfea4aaa363aead9b3a953e9a1",
+        "bytes": 135
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/soil-dry.png",
+        "variant": "base",
+        "frame": "soil-dry",
+        "visible": 256,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 4,
+        "orphans": 35,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/soil-wet.png",
+        "variant": "base",
+        "frame": "soil-wet",
+        "visible": 256,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 4,
+        "orphans": 35,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/bridge-h.png",
+        "variant": "base",
+        "frame": "bridge-h",
+        "visible": 256,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 4,
+        "orphans": 12,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/bridge-v.png",
+        "variant": "base",
+        "frame": "bridge-v",
+        "visible": 256,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 13,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          0,
+          0,
+          16,
+          16
+        ]
+      },
+      {
+        "file": "base/frames/meadow-flowers-a.png",
+        "variant": "base",
+        "frame": "meadow-flowers-a",
+        "visible": 27,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 17,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          3,
+          2,
+          14,
+          14
+        ]
+      },
+      {
+        "file": "base/frames/meadow-flowers-b.png",
+        "variant": "base",
+        "frame": "meadow-flowers-b",
+        "visible": 22,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 10,
+        "l_corners": null,
+        "outline_gaps": null,
+        "bbox": [
+          2,
+          2,
+          13,
+          12
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "soil_tiles",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      16,
+      16
+    ],
+    "anchor_px": [
+      8,
+      15
+    ],
+    "outline": "none",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "soil-dry",
+        "file": "frames/soil-dry.png"
+      },
+      {
+        "index": 1,
+        "name": "soil-wet",
+        "file": "frames/soil-wet.png"
+      },
+      {
+        "index": 2,
+        "name": "bridge-h",
+        "file": "frames/bridge-h.png"
+      },
+      {
+        "index": 3,
+        "name": "bridge-v",
+        "file": "frames/bridge-v.png"
+      },
+      {
+        "index": 4,
+        "name": "meadow-flowers-a",
+        "file": "frames/meadow-flowers-a.png"
+      },
+      {
+        "index": 5,
+        "name": "meadow-flowers-b",
+        "file": "frames/meadow-flowers-b.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

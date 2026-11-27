@@ -1,0 +1,66 @@
+{
+  "schema": "generate2dmap.tileset.v1",
+  "id": "grass-flat",
+  "image": "grass-flat.png",
+  "sha256": "1233be28151e3f67f86894f9efe66bb3febd37f90beb4b966f1d25a34580aa34",
+  "tile_size": 16,
+  "columns": 4,
+  "tilecount": 4,
+  "kind": "flat",
+  "materials": [
+    "grass"
+  ],
+  "variants": 4,
+  "seamless_verified": true,
+  "seam_proof": {
+    "method": "Tiles assembled from the atlas by key, compared pixel for pixel (RGBA) with an independent global render: noise evaluated at map coordinates, every pixel classified from its own cell, band and face look-ups read at their true positions across tile edges. Cases: every 2x2 block of variants (256 configurations, 1 variant passes); a seeded random 30x20 map.",
+    "pixels_compared": 415744,
+    "mismatches": 0
+  },
+  "repetition_index": 0.2684,
+  "art_source": "code",
+  "generator": {
+    "name": "codeart2d/autotile_build",
+    "version": "0.6.0"
+  },
+  "spec_sha256": "77e165e8070efb559bda46d73683a40728e4e0a7ddb476b558a654d836b155a7",
+  "qa": {
+    "path": "autotile-qa.json",
+    "sha256": "f1b994e45a1cad7a35301cabeb310507b74fa6aeda322bd2015d1a0e9f8adacd",
+    "bytes": 19077
+  },
+  "tiles": [
+    {
+      "index": 0,
+      "variant": 0,
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 1,
+      "variant": 1,
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 2,
+      "variant": 2,
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    },
+    {
+      "index": 3,
+      "variant": 3,
+      "collision": [],
+      "properties": {
+        "walkable": true
+      }
+    }
+  ]
+}

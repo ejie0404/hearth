@@ -1,0 +1,658 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "84f6e0703d0287405bb89f0b1888488aacb91018724d8199947fd60b0f65c67a",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1c1420",
+      "K": "#592c22",
+      "D": "#2e1918",
+      "E": "#3a3626",
+      "M": "#5e1915",
+      "N": "#1c2c4f",
+      "q": "#ffe2bf",
+      "s": "#f5c698",
+      "S": "#c98863",
+      "u": "#f08d8d",
+      "w": "#fffaf0",
+      "x": "#221826",
+      "e": "#5e8c3a",
+      "1": "#e07748",
+      "h": "#a34326",
+      "d": "#612116",
+      "z": "#eff3fa",
+      "Z": "#9fa8bd",
+      "b": "#73462a",
+      "B": "#4a2a18",
+      "g": "#5eb868",
+      "G": "#367d46",
+      "c": "#faf4e6",
+      "C": "#d6ccb8",
+      "t": "#9e9280",
+      "n": "#4969a8",
+      "m": "#283c66",
+      "r": "#e84a3c",
+      "R": "#a82524",
+      "y": "#f2c44e",
+      "Y": "#c4842b",
+      "o": "#8a4f28",
+      "O": "#4f2a18"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/hana-down-idle-a.png",
+      "sha256": "26bba814654b8ed9e1cf348caacb2028e1fbfed3eee010163fcf6888009ea23c",
+      "bytes": 757
+    },
+    {
+      "path": "base/frames/hana-down-idle-b.png",
+      "sha256": "930d4e00557642fed35e429a16bd5d9fa862d99b1e7881045ee1b0ca8a426202",
+      "bytes": 750
+    },
+    {
+      "path": "base/frames/hana-right-idle.png",
+      "sha256": "feab71bd7fef40e3669bd84f482a1c31a7fe1a98d18488eab6ce779c88816cf7",
+      "bytes": 680
+    },
+    {
+      "path": "base/frames/hana-left-idle.png",
+      "sha256": "c3f206af4405e9d1827a8f440436fa3a04a0f93d6cb9fdc1febb41927ea0151d",
+      "bytes": 671
+    },
+    {
+      "path": "base/frames/mayor-down-idle-a.png",
+      "sha256": "d2dc8f4a7fa50f095bfb337b6d97329ac5ac64d6b16c353b7758df394f1c8ac3",
+      "bytes": 698
+    },
+    {
+      "path": "base/frames/mayor-down-idle-b.png",
+      "sha256": "34a2f015cd62fa7b736b1a18e167cdde4184ea14bf895d0a87844ad505c89615",
+      "bytes": 695
+    },
+    {
+      "path": "base/frames/mayor-right-idle.png",
+      "sha256": "b9dfeea7b665260959819e21069d2f1aceb7fc2b7fa19015560967bec075df28",
+      "bytes": 605
+    },
+    {
+      "path": "base/frames/mayor-left-idle.png",
+      "sha256": "fe9b2faf52ab07b975604b0c27dfa950f2a4c1d788c72b2a3994dde7487d654d",
+      "bytes": 587
+    },
+    {
+      "path": "base/frames/finn-down-idle-a.png",
+      "sha256": "12400eb464581f5c4341692f9fa0f08ac5c2664c015657a8a18e4d3981baa548",
+      "bytes": 617
+    },
+    {
+      "path": "base/frames/finn-down-idle-b.png",
+      "sha256": "b94a21b3f1aad2e1a56fe08813c75fe90bfb8cd7ba32b161178e5833709236d5",
+      "bytes": 616
+    },
+    {
+      "path": "base/frames/finn-right-idle.png",
+      "sha256": "146384a84925594486218f515c429ba6cde110a427de90b06c1e4784351840f1",
+      "bytes": 606
+    },
+    {
+      "path": "base/frames/finn-left-idle.png",
+      "sha256": "990c51c6c4321d3644177a430e6dbc4f59f0d1a438022e8fadcd58a07b4a4669",
+      "bytes": 577
+    },
+    {
+      "path": "base/frames/mayor-right-walk-a.png",
+      "sha256": "e2d83f0d05c4763b4fcd8a6a09431d009d0ba57e76fbdb797f8aaee560e3ad49",
+      "bytes": 665
+    },
+    {
+      "path": "base/frames/mayor-right-walk-b.png",
+      "sha256": "c00c8f0c0a96be036ccfdb6749440efbe340621211afaeef4ebc3fb976a63726",
+      "bytes": 655
+    },
+    {
+      "path": "base/frames/mayor-left-walk-a.png",
+      "sha256": "6500f3cb5f431b5133a44dd22975240ef81431d2f84b418c156c0a5b59bc33fb",
+      "bytes": 654
+    },
+    {
+      "path": "base/frames/mayor-left-walk-b.png",
+      "sha256": "b0a4b6b94855a2dfc18081e9ca89581f4fab41aafc082ad22d4d9303779f68e2",
+      "bytes": 638
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "2acc63f6ff3fa9d3c542ac75d6f648c24cdde133d244dda3f43228b1a3d3e651",
+      "bytes": 5755
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 4,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/town_npcs.pixelspec.json",
+        "sha256": "84f6e0703d0287405bb89f0b1888488aacb91018724d8199947fd60b0f65c67a",
+        "bytes": 12305
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/hana-down-idle-a.png",
+        "sha256": "26bba814654b8ed9e1cf348caacb2028e1fbfed3eee010163fcf6888009ea23c",
+        "bytes": 757
+      },
+      {
+        "path": "base/frames/hana-down-idle-b.png",
+        "sha256": "930d4e00557642fed35e429a16bd5d9fa862d99b1e7881045ee1b0ca8a426202",
+        "bytes": 750
+      },
+      {
+        "path": "base/frames/hana-right-idle.png",
+        "sha256": "feab71bd7fef40e3669bd84f482a1c31a7fe1a98d18488eab6ce779c88816cf7",
+        "bytes": 680
+      },
+      {
+        "path": "base/frames/hana-left-idle.png",
+        "sha256": "c3f206af4405e9d1827a8f440436fa3a04a0f93d6cb9fdc1febb41927ea0151d",
+        "bytes": 671
+      },
+      {
+        "path": "base/frames/mayor-down-idle-a.png",
+        "sha256": "d2dc8f4a7fa50f095bfb337b6d97329ac5ac64d6b16c353b7758df394f1c8ac3",
+        "bytes": 698
+      },
+      {
+        "path": "base/frames/mayor-down-idle-b.png",
+        "sha256": "34a2f015cd62fa7b736b1a18e167cdde4184ea14bf895d0a87844ad505c89615",
+        "bytes": 695
+      },
+      {
+        "path": "base/frames/mayor-right-idle.png",
+        "sha256": "b9dfeea7b665260959819e21069d2f1aceb7fc2b7fa19015560967bec075df28",
+        "bytes": 605
+      },
+      {
+        "path": "base/frames/mayor-left-idle.png",
+        "sha256": "fe9b2faf52ab07b975604b0c27dfa950f2a4c1d788c72b2a3994dde7487d654d",
+        "bytes": 587
+      },
+      {
+        "path": "base/frames/finn-down-idle-a.png",
+        "sha256": "12400eb464581f5c4341692f9fa0f08ac5c2664c015657a8a18e4d3981baa548",
+        "bytes": 617
+      },
+      {
+        "path": "base/frames/finn-down-idle-b.png",
+        "sha256": "b94a21b3f1aad2e1a56fe08813c75fe90bfb8cd7ba32b161178e5833709236d5",
+        "bytes": 616
+      },
+      {
+        "path": "base/frames/finn-right-idle.png",
+        "sha256": "146384a84925594486218f515c429ba6cde110a427de90b06c1e4784351840f1",
+        "bytes": 606
+      },
+      {
+        "path": "base/frames/finn-left-idle.png",
+        "sha256": "990c51c6c4321d3644177a430e6dbc4f59f0d1a438022e8fadcd58a07b4a4669",
+        "bytes": 577
+      },
+      {
+        "path": "base/frames/mayor-right-walk-a.png",
+        "sha256": "e2d83f0d05c4763b4fcd8a6a09431d009d0ba57e76fbdb797f8aaee560e3ad49",
+        "bytes": 665
+      },
+      {
+        "path": "base/frames/mayor-right-walk-b.png",
+        "sha256": "c00c8f0c0a96be036ccfdb6749440efbe340621211afaeef4ebc3fb976a63726",
+        "bytes": 655
+      },
+      {
+        "path": "base/frames/mayor-left-walk-a.png",
+        "sha256": "6500f3cb5f431b5133a44dd22975240ef81431d2f84b418c156c0a5b59bc33fb",
+        "bytes": 654
+      },
+      {
+        "path": "base/frames/mayor-left-walk-b.png",
+        "sha256": "b0a4b6b94855a2dfc18081e9ca89581f4fab41aafc082ad22d4d9303779f68e2",
+        "bytes": 638
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/hana-down-idle-a.png",
+        "variant": "base",
+        "frame": "hana-down-idle-a",
+        "visible": 386,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 26,
+        "orphans": 64,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/hana-down-idle-b.png",
+        "variant": "base",
+        "frame": "hana-down-idle-b",
+        "visible": 376,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 26,
+        "orphans": 62,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/hana-right-idle.png",
+        "variant": "base",
+        "frame": "hana-right-idle",
+        "visible": 328,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 26,
+        "orphans": 41,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/hana-left-idle.png",
+        "variant": "base",
+        "frame": "hana-left-idle",
+        "visible": 328,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 26,
+        "orphans": 41,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mayor-down-idle-a.png",
+        "variant": "base",
+        "frame": "mayor-down-idle-a",
+        "visible": 358,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 50,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          20,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mayor-down-idle-b.png",
+        "variant": "base",
+        "frame": "mayor-down-idle-b",
+        "visible": 348,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 50,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          4,
+          20,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mayor-right-idle.png",
+        "variant": "base",
+        "frame": "mayor-right-idle",
+        "visible": 301,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 31,
+        "l_corners": 3,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          20,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mayor-left-idle.png",
+        "variant": "base",
+        "frame": "mayor-left-idle",
+        "visible": 301,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 31,
+        "l_corners": 3,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          3,
+          20,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/finn-down-idle-a.png",
+        "variant": "base",
+        "frame": "finn-down-idle-a",
+        "visible": 376,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 22,
+        "orphans": 36,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/finn-down-idle-b.png",
+        "variant": "base",
+        "frame": "finn-down-idle-b",
+        "visible": 366,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 22,
+        "orphans": 36,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          4,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/finn-right-idle.png",
+        "variant": "base",
+        "frame": "finn-right-idle",
+        "visible": 311,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 22,
+        "orphans": 28,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/finn-left-idle.png",
+        "variant": "base",
+        "frame": "finn-left-idle",
+        "visible": 311,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 22,
+        "orphans": 28,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          3,
+          21,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mayor-right-walk-a.png",
+        "variant": "base",
+        "frame": "mayor-right-walk-a",
+        "visible": 314,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 42,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          4,
+          20,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mayor-right-walk-b.png",
+        "variant": "base",
+        "frame": "mayor-right-walk-b",
+        "visible": 309,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 46,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          4,
+          20,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mayor-left-walk-a.png",
+        "variant": "base",
+        "frame": "mayor-left-walk-a",
+        "visible": 314,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 42,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          4,
+          20,
+          31
+        ]
+      },
+      {
+        "file": "base/frames/mayor-left-walk-b.png",
+        "variant": "base",
+        "frame": "mayor-left-walk-b",
+        "visible": 309,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 25,
+        "orphans": 46,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          4,
+          20,
+          31
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "town_npcs",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      24,
+      32
+    ],
+    "anchor_px": [
+      12,
+      31
+    ],
+    "outline": "selout",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "hana-down-idle-a",
+        "file": "frames/hana-down-idle-a.png"
+      },
+      {
+        "index": 1,
+        "name": "hana-down-idle-b",
+        "file": "frames/hana-down-idle-b.png"
+      },
+      {
+        "index": 2,
+        "name": "hana-right-idle",
+        "file": "frames/hana-right-idle.png"
+      },
+      {
+        "index": 3,
+        "name": "hana-left-idle",
+        "file": "frames/hana-left-idle.png"
+      },
+      {
+        "index": 4,
+        "name": "mayor-down-idle-a",
+        "file": "frames/mayor-down-idle-a.png"
+      },
+      {
+        "index": 5,
+        "name": "mayor-down-idle-b",
+        "file": "frames/mayor-down-idle-b.png"
+      },
+      {
+        "index": 6,
+        "name": "mayor-right-idle",
+        "file": "frames/mayor-right-idle.png"
+      },
+      {
+        "index": 7,
+        "name": "mayor-left-idle",
+        "file": "frames/mayor-left-idle.png"
+      },
+      {
+        "index": 8,
+        "name": "finn-down-idle-a",
+        "file": "frames/finn-down-idle-a.png"
+      },
+      {
+        "index": 9,
+        "name": "finn-down-idle-b",
+        "file": "frames/finn-down-idle-b.png"
+      },
+      {
+        "index": 10,
+        "name": "finn-right-idle",
+        "file": "frames/finn-right-idle.png"
+      },
+      {
+        "index": 11,
+        "name": "finn-left-idle",
+        "file": "frames/finn-left-idle.png"
+      },
+      {
+        "index": 12,
+        "name": "mayor-right-walk-a",
+        "file": "frames/mayor-right-walk-a.png"
+      },
+      {
+        "index": 13,
+        "name": "mayor-right-walk-b",
+        "file": "frames/mayor-right-walk-b.png"
+      },
+      {
+        "index": 14,
+        "name": "mayor-left-walk-a",
+        "file": "frames/mayor-left-walk-a.png"
+      },
+      {
+        "index": 15,
+        "name": "mayor-left-walk-b",
+        "file": "frames/mayor-left-walk-b.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

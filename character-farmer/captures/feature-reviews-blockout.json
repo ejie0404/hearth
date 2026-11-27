@@ -1,0 +1,7 @@
+[
+  {"id": "anatomy-proportion", "score": 0.58, "notes": "Youth-tall head present but legs read long; torso is a cream ellipsoid."},
+  {"id": "face-landmark-placement", "score": 0.42, "notes": "Green irises exist; face is still primitive spheres and a flat mouth."},
+  {"id": "pose-silhouette", "score": 0.62, "notes": "Standing with hoe and can; grip and arm angles are approximate."},
+  {"id": "outfit-and-palette", "score": 0.68, "notes": "Jacket, shirt, scarf, pants, boots, satchel, lantern, hoe, can present."},
+  {"id": "hair-silhouette", "score": 0.38, "notes": "Scalp plus tuft, but locks still read as separate ellipsoids."}
+]

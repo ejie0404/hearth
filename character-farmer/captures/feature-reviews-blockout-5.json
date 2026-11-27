@@ -1,0 +1,7 @@
+[
+  {"id": "anatomy-proportion", "score": 0.66, "notes": "Unchanged this pass."},
+  {"id": "face-landmark-placement", "score": 0.52, "notes": "Unchanged this pass."},
+  {"id": "pose-silhouette", "score": 0.74, "notes": "Can bail is held with a real wrap; skin tips on the far side. Hoe wrap exists but still lumpy in close-up."},
+  {"id": "outfit-and-palette", "score": 0.77, "notes": "Jacket tails are ellipsoids to the hips; lapels are thin capsules. Front V still shows the shirt."},
+  {"id": "hair-silhouette", "score": 0.60, "notes": "Unchanged this pass."}
+]

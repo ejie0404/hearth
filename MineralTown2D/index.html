@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hearthroot — Wickstead Hollow</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <header id="top-bar">
+      <div class="hud-card" id="cal-card">
+        <span class="badge" id="zone-badge">Wickstead Hollow</span>
+        <span class="badge badge-season" id="hud-season">SPRING</span>
+        <span id="hud-day"></span>
+        <span id="hud-time">06:00 AM</span>
+      </div>
+      <div class="hud-card" id="stats-card">
+        <span id="hud-gold">500 G</span>
+        <span class="sep">|</span>
+        <label class="bar-wrap">STA <progress id="hud-stamina" max="100" value="100"></progress></label>
+        <label class="bar-wrap">H2O <progress id="hud-water" max="20" value="20"></progress></label>
+      </div>
+      <div class="hud-card" id="actions-card">
+        <button id="btn-outfit" title="Switch Farmer Outfit (O)">Outfit: Classic</button>
+        <button id="btn-mute" title="Toggle Sound (M)">SFX: On</button>
+        <button id="btn-friends" title="Friends Journal (F)">Friends</button>
+        <button id="btn-help" title="Controls & Town Guide">?</button>
+        <button id="btn-reset" title="Start Fresh Farm">Reset</button>
+      </div>
+    </header>
+
+    <main id="stage-wrap">
+      <canvas id="game" width="960" height="540"></canvas>
+
+      <div id="zone-toast" class="hidden"></div>
+
+      <div id="held-banner" class="hidden">
+        Holding: <strong id="held-label"></strong> — press <b>E</b> near the Shipping Bin to ship it, near Capt. Finn to sell fish, or near a villager to give it as a gift!
+      </div>
+
+      <div id="dialogue-box" class="modal hidden">
+        <div class="dlg-body">
+          <div class="dlg-speaker" id="dlg-speaker">Mei</div>
+          <div class="dlg-text" id="dlg-text"></div>
+          <div class="dlg-hint">[Space / E / Click to continue]</div>
+        </div>
+      </div>
+
+      <div id="shop-modal" class="modal hidden">
+        <div class="modal-head">
+          <span id="shop-title">Mei's General Store</span>
+          <button id="shop-close">✕</button>
+        </div>
+        <div class="shop-gold">Your Gold: <strong id="shop-gold-val">500 G</strong> · Wood: <strong id="shop-wood-val">0</strong> · Stone: <strong id="shop-stone-val">0</strong></div>
+        <div id="shop-list"></div>
+      </div>
+
+      <div id="sleep-modal" class="modal hidden">
+        <div class="modal-head"><span>End of Day Summary</span></div>
+        <div id="sleep-summary"></div>
+        <button id="sleep-continue" class="primary-btn">Wake Up Next Morning</button>
+      </div>
+
+      <div id="bag-modal" class="modal hidden">
+        <div class="modal-head">
+          <span id="bag-title">Bag</span>
+          <button id="bag-close">✕</button>
+        </div>
+        <div id="bag-top"></div>
+        <div id="bag-grid"></div>
+      </div>
+
+      <div id="friends-modal" class="modal hidden">
+        <div class="modal-head">
+          <span>Friends Journal</span>
+          <button id="friends-close">✕</button>
+        </div>
+        <div id="friends-list"></div>
+      </div>
+
+      <div id="help-modal" class="modal hidden">
+        <div class="modal-head">
+          <span>Hearthroot — Town & Controls Guide</span>
+          <button id="help-close">✕</button>
+        </div>
+        <ul class="help-list">
+          <li><b>Farmhouse Door:</b> Press <b>E</b> (or <b>Hand</b>) at your Farmhouse door to sleep, ship your day's earnings, and wake up the next morning.</li>
+          <li><b>4 Interconnected Areas:</b> Farm Center · <b>East</b> → Brindlewick Square (General Store, Blacksmith Upgrades, Rosewood Inn, Mayor Johnny) · <b>North</b> → Pinewood Forest, Hot Spring &amp; Sable the stargazer · <b>South across bridge</b> → Breezy Harbor Town (Ocean Piers &amp; Captain Finn).</li>
+          <li><b>WASD / Arrows</b>: Walk &nbsp;·&nbsp; <b>Shift</b>: Run &nbsp;·&nbsp; <b>1–9, 0 / Wheel</b>: Select Tool &nbsp;·&nbsp; <b>Space / Click</b>: Use Tool</li>
+          <li><b>1 Hoe</b> · <b>2 Sickle</b> (+Fodder) · <b>3 Axe</b> (+Wood) · <b>4 Hammer</b> (+Stone / untills) · <b>5 Water Pot</b> · <b>6 Seeds</b> (<b>Q</b> cycles) · <b>7 Brush</b> · <b>8 Milker</b> · <b>9 Rod</b> · <b>0 Hand / E</b> (Interact, Sleep, Harvest, Pet, Shop, Ship, Hot Spring)</li>
+          <li><b>Seasons:</b> The calendar is real (Jan–Dec, real weekdays), but each season starts on a different random day every year. Ask <b>Sable</b> in Pinewood Forest for the almanac forecast. Crops that don't suit the new season wither when it arrives.</li>
+          <li><b>Time &amp; Stamina:</b> Shops keep opening hours. Using tools drains Stamina; at 0 you faint and lose the rest of the day. Stay up past 2 AM and you pass out. The Hot Spring restores +50 Stamina once a day.</li>
+          <li><b>Bag (B):</b> When your hands are full, anything you pick up goes into your bag (stacks of 10). Open it to hold an item or put one away; press <b>E</b> at the Shipping Bin with empty hands to ship from it. Mei sells bigger bags, and each one costs a lot more than the last.</li>
+          <li><b>Tools &amp; Crafting:</b> Basic tools are weak: a Basic Hoe takes 5 swings to till one tile. Mine ore in the <b>Old Mine</b> (north wall of Pinewood Forest; break rocks with the Hammer to find the ladder down; deeper floors hold Silver, Gold, Platinum and Diamonds). Smelt ore into bars at <b>Bram's Forge</b> and upgrade Basic → Bronze → Silver → Gold → Platinum → Diamond.</li>
+          <li><b>Workbench</b> (next to your Shipping Bin): craft Sprinklers (water nearby tiles every morning; hold one and press <b>E</b> on the field to place it, Hammer to pick it up), Compost from Fodder (crops grow 50% faster), Herbal Tonics from flowers, a Miner's Lantern, and Rings that every villager loves.</li>
+          <li><b>Friends (F):</b> Talk to villagers once a day and give them gifts (hold an item and press <b>E</b> near them) to earn hearts. Everyone has favorite gifts, a birthday (gifts count triple), and a weekly schedule. Reach 4 hearts and they'll give you something special.</li>
+          <li><b>O</b>: Switch Farmer Outfit (Classic / Hearthroot / Autumn) &nbsp;·&nbsp; <b>M</b>: Mute SFX</li>
+        </ul>
+      </div>
+    </main>
+
+    <footer id="bottom-bar">
+      <div id="tool-bar">
+        <button class="tool-btn active" data-tool="0" title="Hoe (1)"><span>1</span><i class="ticon" style="background-position:0 0"></i><b>Hoe</b></button>
+        <button class="tool-btn" data-tool="1" title="Sickle (2)"><span>2</span><i class="ticon" style="background-position:-32px 0"></i><b>Sickle</b></button>
+        <button class="tool-btn" data-tool="2" title="Axe (3)"><span>3</span><i class="ticon" style="background-position:-64px 0"></i><b>Axe</b></button>
+        <button class="tool-btn" data-tool="3" title="Hammer (4)"><span>4</span><i class="ticon" style="background-position:-96px 0"></i><b>Hammer</b></button>
+        <button class="tool-btn" data-tool="4" title="Watering Pot (5)"><span>5</span><i class="ticon" style="background-position:-128px 0"></i><b>Water</b></button>
+        <button class="tool-btn" data-tool="5" title="Seeds (6)"><span>6</span><i class="ticon" style="background-position:0 -32px"></i><b>Seeds</b></button>
+        <button class="tool-btn" data-tool="6" title="Brush (7)"><span>7</span><i class="ticon" style="background-position:-32px -32px"></i><b>Brush</b></button>
+        <button class="tool-btn" data-tool="7" title="Milker (8)"><span>8</span><i class="ticon" style="background-position:-64px -32px"></i><b>Milker</b></button>
+        <button class="tool-btn" data-tool="8" title="Fishing Rod (9)"><span>9</span><i class="ticon" style="background-position:-96px -32px"></i><b>Rod</b></button>
+        <button class="tool-btn" data-tool="9" title="Hand / Interact (0)"><span>0</span><i class="ticon" style="background-position:-128px -32px"></i><b>Hand</b></button>
+      </div>
+      <div id="seed-pill" title="Cycle Seed (Q)">
+        Seed [Q]: <strong id="seed-label">Turnip (×4)</strong>
+      </div>
+      <div id="inv-pill" title="Open Bag (B)">
+        Bag [B]: <strong id="inv-label">0/4</strong>
+      </div>
+      <div id="bag-pill">
+        Wood: <b id="res-wood">0</b> · Stone: <b id="res-stone">0</b> · Fodder: <b id="res-fodder">0</b> · Bin: <b id="res-bin">0 G</b>
+      </div>
+    </footer>
+  </div>
+  <script src="calendar.js"></script>
+  <script src="characters.js"></script>
+  <script src="items.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

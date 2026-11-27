@@ -1,0 +1,674 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "abdbe5c768d228f81a61f25200457aa983060f1acd9c4dbca98e1611e22413ff",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1c1420",
+      "E": "#3e3745",
+      "M": "#69202b",
+      "D": "#2e1c1a",
+      "w": "#fffbf5",
+      "c": "#e6e0eb",
+      "C": "#b5adbf",
+      "s": "#4b4354",
+      "S": "#332c3b",
+      "p": "#f7b2bf",
+      "P": "#d97e93",
+      "h": "#f2cd77",
+      "H": "#c28e34",
+      "r": "#e84a3c",
+      "R": "#a82424",
+      "x": "#221826",
+      "e": "#ffffff"
+    },
+    "variants": {
+      "white_cow": {},
+      "brown_cow": {
+        "w": "#c7834c",
+        "c": "#9c5e31",
+        "C": "#6e3e1e",
+        "s": "#fae6cf",
+        "S": "#d4b494",
+        "E": "#3d2214"
+      }
+    }
+  },
+  "outputs": [
+    {
+      "path": "white_cow/frames/cow-right-idle-a.png",
+      "sha256": "5b1b035893e354e2b3d9c8c22e09beff32ebd1a2b270dc600f0d48179be0a569",
+      "bytes": 549
+    },
+    {
+      "path": "white_cow/frames/cow-right-idle-b.png",
+      "sha256": "ef727ef88df4a6ca0920d8e73a79cd3d2f99c8e83a0a76899e2a3b317cc8141f",
+      "bytes": 524
+    },
+    {
+      "path": "white_cow/frames/cow-right-walk-a.png",
+      "sha256": "c02c390027c3858ce06ba3bd73f42c398d188b911a06534086c2fec301af8791",
+      "bytes": 537
+    },
+    {
+      "path": "white_cow/frames/cow-right-walk-b.png",
+      "sha256": "450262d89edf7dba671e030f8632e52328e725742cf15474687d72aa7aa8cfcb",
+      "bytes": 571
+    },
+    {
+      "path": "white_cow/frames/cow-left-idle-a.png",
+      "sha256": "c75d661ddbbf3b5f3a5494b61765250d08cae157c94453cced75b017240949d4",
+      "bytes": 573
+    },
+    {
+      "path": "white_cow/frames/cow-left-idle-b.png",
+      "sha256": "9bceb6257aa74823a83e22ee6fa4eae1293ae3198268433f3c297920fc5efd23",
+      "bytes": 546
+    },
+    {
+      "path": "white_cow/frames/cow-left-walk-a.png",
+      "sha256": "871f0ae7938c6b3dde903668314ed4a3aed8efcb870c5d1f18a6e81075ac39c1",
+      "bytes": 565
+    },
+    {
+      "path": "white_cow/frames/cow-left-walk-b.png",
+      "sha256": "480cb03cc5bd817ae34d3568465248980b57d1f5b4657b261d96816ff696e03e",
+      "bytes": 580
+    },
+    {
+      "path": "white_cow/frames/cow-down-idle.png",
+      "sha256": "2c29773de41ff1b7a3668f8df1d85857498525d1eff72b667c278c5d409ad551",
+      "bytes": 535
+    },
+    {
+      "path": "brown_cow/frames/cow-right-idle-a.png",
+      "sha256": "c66e1296f0b52d9adde29b6ea30a167d1c7104d207793ecd4608d9274dac98d6",
+      "bytes": 551
+    },
+    {
+      "path": "brown_cow/frames/cow-right-idle-b.png",
+      "sha256": "07adc96cb6c637f5c1e2984cddf063479edc873b7d856a211c9b5aec03864989",
+      "bytes": 546
+    },
+    {
+      "path": "brown_cow/frames/cow-right-walk-a.png",
+      "sha256": "5d7b65a8a83a7844e7b50d153cce0f6bb8fbf52179d47cb41a10b328c4b07b5e",
+      "bytes": 539
+    },
+    {
+      "path": "brown_cow/frames/cow-right-walk-b.png",
+      "sha256": "82a21a003e6f547e09808bb5aeeb352692ccacbd5aa9967c6ffaaff11aa4cfe9",
+      "bytes": 597
+    },
+    {
+      "path": "brown_cow/frames/cow-left-idle-a.png",
+      "sha256": "7f10ef33f349d96086ecf7bb51e93dd40de3878d0460795fec15ca767d227093",
+      "bytes": 564
+    },
+    {
+      "path": "brown_cow/frames/cow-left-idle-b.png",
+      "sha256": "9072f9afeb9fa9f685db482ba4756714a159903f8fe2caf1f98319c299c82970",
+      "bytes": 564
+    },
+    {
+      "path": "brown_cow/frames/cow-left-walk-a.png",
+      "sha256": "2c02d3e9179cc001d1c0feb898409309eb5414628986f8e675d07e0e2428ef41",
+      "bytes": 553
+    },
+    {
+      "path": "brown_cow/frames/cow-left-walk-b.png",
+      "sha256": "1706df0f1997f4ce5d9d944a2fa8b7f3f39b2d8bce044ba79196defad8d114f0",
+      "bytes": 590
+    },
+    {
+      "path": "brown_cow/frames/cow-down-idle.png",
+      "sha256": "189fc7d87544ae62a3718f58dfe113f6a802478d4b59503e8a476eb624e01746",
+      "bytes": 545
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "6c0c314a5d0e45125f555703dc135487ea6301449f87f8c3a4ba01fc47dd6c01",
+      "bytes": 5712
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 5,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/animals.pixelspec.json",
+        "sha256": "abdbe5c768d228f81a61f25200457aa983060f1acd9c4dbca98e1611e22413ff",
+        "bytes": 5331
+      }
+    ],
+    "outputs": [
+      {
+        "path": "white_cow/frames/cow-right-idle-a.png",
+        "sha256": "5b1b035893e354e2b3d9c8c22e09beff32ebd1a2b270dc600f0d48179be0a569",
+        "bytes": 549
+      },
+      {
+        "path": "white_cow/frames/cow-right-idle-b.png",
+        "sha256": "ef727ef88df4a6ca0920d8e73a79cd3d2f99c8e83a0a76899e2a3b317cc8141f",
+        "bytes": 524
+      },
+      {
+        "path": "white_cow/frames/cow-right-walk-a.png",
+        "sha256": "c02c390027c3858ce06ba3bd73f42c398d188b911a06534086c2fec301af8791",
+        "bytes": 537
+      },
+      {
+        "path": "white_cow/frames/cow-right-walk-b.png",
+        "sha256": "450262d89edf7dba671e030f8632e52328e725742cf15474687d72aa7aa8cfcb",
+        "bytes": 571
+      },
+      {
+        "path": "white_cow/frames/cow-left-idle-a.png",
+        "sha256": "c75d661ddbbf3b5f3a5494b61765250d08cae157c94453cced75b017240949d4",
+        "bytes": 573
+      },
+      {
+        "path": "white_cow/frames/cow-left-idle-b.png",
+        "sha256": "9bceb6257aa74823a83e22ee6fa4eae1293ae3198268433f3c297920fc5efd23",
+        "bytes": 546
+      },
+      {
+        "path": "white_cow/frames/cow-left-walk-a.png",
+        "sha256": "871f0ae7938c6b3dde903668314ed4a3aed8efcb870c5d1f18a6e81075ac39c1",
+        "bytes": 565
+      },
+      {
+        "path": "white_cow/frames/cow-left-walk-b.png",
+        "sha256": "480cb03cc5bd817ae34d3568465248980b57d1f5b4657b261d96816ff696e03e",
+        "bytes": 580
+      },
+      {
+        "path": "white_cow/frames/cow-down-idle.png",
+        "sha256": "2c29773de41ff1b7a3668f8df1d85857498525d1eff72b667c278c5d409ad551",
+        "bytes": 535
+      },
+      {
+        "path": "brown_cow/frames/cow-right-idle-a.png",
+        "sha256": "c66e1296f0b52d9adde29b6ea30a167d1c7104d207793ecd4608d9274dac98d6",
+        "bytes": 551
+      },
+      {
+        "path": "brown_cow/frames/cow-right-idle-b.png",
+        "sha256": "07adc96cb6c637f5c1e2984cddf063479edc873b7d856a211c9b5aec03864989",
+        "bytes": 546
+      },
+      {
+        "path": "brown_cow/frames/cow-right-walk-a.png",
+        "sha256": "5d7b65a8a83a7844e7b50d153cce0f6bb8fbf52179d47cb41a10b328c4b07b5e",
+        "bytes": 539
+      },
+      {
+        "path": "brown_cow/frames/cow-right-walk-b.png",
+        "sha256": "82a21a003e6f547e09808bb5aeeb352692ccacbd5aa9967c6ffaaff11aa4cfe9",
+        "bytes": 597
+      },
+      {
+        "path": "brown_cow/frames/cow-left-idle-a.png",
+        "sha256": "7f10ef33f349d96086ecf7bb51e93dd40de3878d0460795fec15ca767d227093",
+        "bytes": 564
+      },
+      {
+        "path": "brown_cow/frames/cow-left-idle-b.png",
+        "sha256": "9072f9afeb9fa9f685db482ba4756714a159903f8fe2caf1f98319c299c82970",
+        "bytes": 564
+      },
+      {
+        "path": "brown_cow/frames/cow-left-walk-a.png",
+        "sha256": "2c02d3e9179cc001d1c0feb898409309eb5414628986f8e675d07e0e2428ef41",
+        "bytes": 553
+      },
+      {
+        "path": "brown_cow/frames/cow-left-walk-b.png",
+        "sha256": "1706df0f1997f4ce5d9d944a2fa8b7f3f39b2d8bce044ba79196defad8d114f0",
+        "bytes": 590
+      },
+      {
+        "path": "brown_cow/frames/cow-down-idle.png",
+        "sha256": "189fc7d87544ae62a3718f58dfe113f6a802478d4b59503e8a476eb624e01746",
+        "bytes": 545
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "white_cow/frames/cow-right-idle-a.png",
+        "variant": "white_cow",
+        "frame": "cow-right-idle-a",
+        "visible": 334,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "white_cow/frames/cow-right-idle-b.png",
+        "variant": "white_cow",
+        "frame": "cow-right-idle-b",
+        "visible": 325,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "white_cow/frames/cow-right-walk-a.png",
+        "variant": "white_cow",
+        "frame": "cow-right-walk-a",
+        "visible": 323,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "white_cow/frames/cow-right-walk-b.png",
+        "variant": "white_cow",
+        "frame": "cow-right-walk-b",
+        "visible": 338,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 27,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "white_cow/frames/cow-left-idle-a.png",
+        "variant": "white_cow",
+        "frame": "cow-left-idle-a",
+        "visible": 334,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "white_cow/frames/cow-left-idle-b.png",
+        "variant": "white_cow",
+        "frame": "cow-left-idle-b",
+        "visible": 325,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "white_cow/frames/cow-left-walk-a.png",
+        "variant": "white_cow",
+        "frame": "cow-left-walk-a",
+        "visible": 323,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "white_cow/frames/cow-left-walk-b.png",
+        "variant": "white_cow",
+        "frame": "cow-left-walk-b",
+        "visible": 338,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 27,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "white_cow/frames/cow-down-idle.png",
+        "variant": "white_cow",
+        "frame": "cow-down-idle",
+        "visible": 209,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 17,
+        "orphans": 21,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          5,
+          12,
+          21,
+          28
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-right-idle-a.png",
+        "variant": "brown_cow",
+        "frame": "cow-right-idle-a",
+        "visible": 334,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-right-idle-b.png",
+        "variant": "brown_cow",
+        "frame": "cow-right-idle-b",
+        "visible": 325,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 24,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-right-walk-a.png",
+        "variant": "brown_cow",
+        "frame": "cow-right-walk-a",
+        "visible": 323,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-right-walk-b.png",
+        "variant": "brown_cow",
+        "frame": "cow-right-walk-b",
+        "visible": 338,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 27,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-left-idle-a.png",
+        "variant": "brown_cow",
+        "frame": "cow-left-idle-a",
+        "visible": 334,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-left-idle-b.png",
+        "variant": "brown_cow",
+        "frame": "cow-left-idle-b",
+        "visible": 325,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 24,
+        "l_corners": 5,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-left-walk-a.png",
+        "variant": "brown_cow",
+        "frame": "cow-left-walk-a",
+        "visible": 323,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 25,
+        "l_corners": 1,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          7,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-left-walk-b.png",
+        "variant": "brown_cow",
+        "frame": "cow-left-walk-b",
+        "visible": 338,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 27,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          6,
+          30,
+          25
+        ]
+      },
+      {
+        "file": "brown_cow/frames/cow-down-idle.png",
+        "variant": "brown_cow",
+        "frame": "cow-down-idle",
+        "visible": 209,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 20,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          5,
+          12,
+          21,
+          28
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "animals",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      32,
+      28
+    ],
+    "anchor_px": [
+      16,
+      27
+    ],
+    "outline": "selout",
+    "variants": {
+      "white_cow": "white_cow",
+      "brown_cow": "brown_cow"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "cow-right-idle-a",
+        "file": "frames/cow-right-idle-a.png"
+      },
+      {
+        "index": 1,
+        "name": "cow-right-idle-b",
+        "file": "frames/cow-right-idle-b.png"
+      },
+      {
+        "index": 2,
+        "name": "cow-right-walk-a",
+        "file": "frames/cow-right-walk-a.png"
+      },
+      {
+        "index": 3,
+        "name": "cow-right-walk-b",
+        "file": "frames/cow-right-walk-b.png"
+      },
+      {
+        "index": 4,
+        "name": "cow-left-idle-a",
+        "file": "frames/cow-left-idle-a.png"
+      },
+      {
+        "index": 5,
+        "name": "cow-left-idle-b",
+        "file": "frames/cow-left-idle-b.png"
+      },
+      {
+        "index": 6,
+        "name": "cow-left-walk-a",
+        "file": "frames/cow-left-walk-a.png"
+      },
+      {
+        "index": 7,
+        "name": "cow-left-walk-b",
+        "file": "frames/cow-left-walk-b.png"
+      },
+      {
+        "index": 8,
+        "name": "cow-down-idle",
+        "file": "frames/cow-down-idle.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

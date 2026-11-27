@@ -1,0 +1,565 @@
+{
+  "schema": "codeart2d.pixelspec.v1",
+  "name": "town_npcs",
+  "canvas": [
+    24,
+    32
+  ],
+  "anchor_px": [
+    12,
+    31
+  ],
+  "palette": {
+    "k": "#1c1420",
+    "K": "#592c22",
+    "D": "#2e1918",
+    "E": "#3a3626",
+    "M": "#5e1915",
+    "N": "#1c2c4f",
+    "q": "#ffe2bf",
+    "s": "#f5c698",
+    "S": "#c98863",
+    "u": "#f08d8d",
+    "w": "#fffaf0",
+    "x": "#221826",
+    "e": "#5e8c3a",
+    "1": "#e07748",
+    "h": "#a34326",
+    "d": "#612116",
+    "z": "#eff3fa",
+    "Z": "#9fa8bd",
+    "b": "#73462a",
+    "B": "#4a2a18",
+    "g": "#5eb868",
+    "G": "#367d46",
+    "c": "#faf4e6",
+    "C": "#d6ccb8",
+    "t": "#9e9280",
+    "n": "#4969a8",
+    "m": "#283c66",
+    "r": "#e84a3c",
+    "R": "#a82524",
+    "y": "#f2c44e",
+    "Y": "#c4842b",
+    "o": "#8a4f28",
+    "O": "#4f2a18"
+  },
+  "outline": {
+    "mode": "selout",
+    "color": "k",
+    "map": {
+      "q": "K",
+      "s": "K",
+      "S": "K",
+      "u": "K",
+      "1": "D",
+      "h": "D",
+      "d": "D",
+      "b": "D",
+      "B": "D",
+      "z": "N",
+      "Z": "N",
+      "g": "E",
+      "G": "E",
+      "c": "E",
+      "C": "E",
+      "t": "E",
+      "n": "N",
+      "m": "N",
+      "r": "M",
+      "R": "M",
+      "y": "D",
+      "Y": "D",
+      "o": "k",
+      "O": "k"
+    }
+  },
+  "poses": {
+    "hana_head_front": [
+      ".....1111111h.....",
+      "...11hhhhhhccCd...",
+      "..11hhh11hhcCchd..",
+      ".11hhhhhhhhhhhhhd.",
+      ".dhhhddddddddhhhd.",
+      ".dhhSShSSShSShhhd.",
+      ".dhSqssssssssqShd.",
+      ".dSsswxsssswxssSd.",
+      ".dSssxxssssxxssSd.",
+      "..dsuexssssxeusd..",
+      "..dsuussssssuusd..",
+      "...dSSSSSSSSSSd...",
+      "....dSSssssSSd....",
+      "....rrCCCCCCRr....",
+      "...rrCCCCCCCCRr...",
+      "....mmCCCCCCmm...."
+    ],
+    "hana_head_side": [
+      "....1111111h......",
+      "...11hhhhhhhd.....",
+      "..11hhhhhhcCccd...",
+      ".11hhhhhhhcCchhd..",
+      ".dhhhhhhhhhhhhhhd.",
+      ".dhhhhhdddSSShhhd.",
+      ".dhhhhddhhsqSSss..",
+      ".dhhhdsshsswxss...",
+      ".dhhhdsshssxxss...",
+      "..dhhdsshssxesss..",
+      "..dhhdssuusssss...",
+      "...ddSsssssSSS....",
+      "....ddSSssSSd.....",
+      "...rrCCCCCCRr.....",
+      "..rrCCCCCCCCRr....",
+      "...mmCCCCCCmm....."
+    ],
+    "hana_body_front": [
+      "..ggCCccccCCgg..",
+      ".ggGGccccccGGgg.",
+      ".qsGcGyyyyGcGqs.",
+      ".S..cccccccc..S.",
+      "....ccCttCcc....",
+      "....ggGGGGgg...."
+    ],
+    "hana_body_side": [
+      ".....ggCcgg.....",
+      "....gGGccccC....",
+      "....gCqscccC....",
+      ".....cccccc.....",
+      ".....ccCtcC.....",
+      ".....ggGGgg....."
+    ],
+    "hana_legs_front": [
+      "....gggggggg....",
+      "....ggG..Ggg....",
+      "....ssS..Sss....",
+      "....ooO..ooO....",
+      "...OOOO..OOOO..."
+    ],
+    "hana_legs_side": [
+      ".....gggggg.....",
+      ".....gggGGG.....",
+      ".....ssSSs......",
+      ".....oooOO......",
+      ".....OOOOO......"
+    ],
+    "mayor_head_front": [
+      ".....nnnnnnnn.....",
+      "....nnnnnnnnmm....",
+      "....yyyyyyyyYY....",
+      "..mmnnnnnnnnmmmm..",
+      "..mmnnnnnnnnmmmm..",
+      "...ZZSSssssSSZZ...",
+      "...SShSSSSSShSS...",
+      "...sswxsssswxss...",
+      "...ssxxssssxxss...",
+      "...ssxessssxess...",
+      "..sszzzzzzzzzzss..",
+      "...zzzzzzzzZZZZ...",
+      "....dSSssssSSd....",
+      "....ccrrRRrrcc....",
+      "...ccCrRRRRrCcc...",
+      "....ccCCCCCCcc...."
+    ],
+    "mayor_head_side": [
+      ".....nnnnnnnn.....",
+      "....nnnnnnnnmm....",
+      "....yyyyyyyyYY....",
+      "..mmnnnnnnnnmmmm..",
+      "..mmnnnnnnnnmmmm..",
+      "...ZZZZSSssSSm....",
+      "...ZZZhSSSSqSS....",
+      "...ZZZhhsswxss....",
+      "...ZZZhhssxxss....",
+      "....ZZhhssxess....",
+      "....Zsszzzzzzss...",
+      ".....zzzzzzZZZ....",
+      ".....dSssssSd.....",
+      "....ccrrRRrrcc....",
+      "...ccCrRRRRrCcc...",
+      "....ccCCCCCCcc...."
+    ],
+    "mayor_body_front": [
+      "..nnccrrrrccnn..",
+      ".nnmmccccccmmnn.",
+      ".qsmyyCCCCyymqs.",
+      ".S..mmmmmmmm..S.",
+      "....nnnnnnnn....",
+      "....mmmmmmmm...."
+    ],
+    "mayor_body_side": [
+      ".....nnccnn.....",
+      "....nmmccccm....",
+      "....nmqsmyym....",
+      ".....mmmmmm.....",
+      ".....nnnnmm.....",
+      ".....mmmmmm....."
+    ],
+    "mayor_body_side_walk_a": [
+      ".....nnccnn.....",
+      "...nmmccccmS....",
+      "..qsmmyyCmm.....",
+      "..S..mmmmmm.....",
+      ".....nnnnmm.....",
+      ".....mmmmmm....."
+    ],
+    "mayor_body_side_walk_b": [
+      ".....nnccnn.....",
+      "...nSmmmcccC....",
+      ".....mmmyqs.....",
+      ".....mmmmmmS....",
+      ".....nnnnmm.....",
+      ".....mmmmmm....."
+    ],
+    "mayor_legs_front": [
+      "....mmmmmmmm....",
+      "....nnn..nnn....",
+      "....mmN..Nmm....",
+      "....ooo..ooo....",
+      "...OOOO..OOOO..."
+    ],
+    "mayor_legs_side": [
+      ".....nnnnnn.....",
+      ".....nnnmmm.....",
+      ".....oooOO......",
+      ".....oooOO......",
+      ".....OOOOOO....."
+    ],
+    "mayor_legs_side_walk_a": [
+      ".....nnnnnn.....",
+      "....mmm..nnn....",
+      "...OOO....ooo...",
+      "..OOOO....ooo...",
+      "..OOOO....OOOO.."
+    ],
+    "mayor_legs_side_walk_b": [
+      ".....nnnnnn.....",
+      "....nnn..mmm....",
+      "...ooo....OOO...",
+      "..ooo.....OOOO..",
+      "..OOOO....OOOO.."
+    ],
+    "finn_head_front": [
+      ".....nnnnnnmm.....",
+      "...nnnnyyyynnmm...",
+      "..nnnnnnnnnnnnmm..",
+      ".mmmmmmmmmmmmmmmm.",
+      "..dSSssssssssSSd..",
+      "..SShSSSSSSSShSS..",
+      "..sswxsssssswxss..",
+      "..ssxxssssssxxss..",
+      "..ssxessssssxess..",
+      "..bbbssssssssbbb..",
+      "..bbbbbbbbbbbbbb..",
+      "...bbbbBBBBbbbb...",
+      "....BBBBBBBBBB....",
+      "....yyCCCCCCyy....",
+      "...yyYCCCCCCYyy...",
+      "....yyCCCCCCyy...."
+    ],
+    "finn_head_side": [
+      "....nnnnnnmm......",
+      "...nnnyyyynnmm....",
+      "..nnnnnnnnnnnnm...",
+      ".mmmmmmmmmmmmmmmm.",
+      "..dhhhSSsssqss....",
+      "..dddhhSSsswxss...",
+      "..dddhhssssxxss...",
+      "...ddhhssssxess...",
+      "...bssbbbbbbbss...",
+      "...bbbbbbBBBB.....",
+      "....bbbBBBBBb.....",
+      ".....BBBBBBB......",
+      "....ddSSssSSd.....",
+      "...yyCCCCCCyy.....",
+      "..yyYCCCCCCYyy....",
+      "...yyCCCCCCyy....."
+    ],
+    "finn_body_front": [
+      "..yyccccccccyy..",
+      ".yyYYccnnccYYyy.",
+      ".qsYYccccccYYqs.",
+      ".S..yyyyyyyy..S.",
+      "....nnnnnnnn....",
+      "....mmmmmmmm...."
+    ],
+    "finn_body_side": [
+      ".....yyccyy.....",
+      "....yYYccccY....",
+      "....yYqsccnY....",
+      ".....yyyyyy.....",
+      ".....nnnnmm.....",
+      ".....mmmmmm....."
+    ],
+    "finn_legs_front": [
+      "....nnnnnnnn....",
+      "....nnn..nnn....",
+      "....ooo..ooo....",
+      "....ooo..ooo....",
+      "...OOOO..OOOO..."
+    ],
+    "finn_legs_side": [
+      ".....nnnnnn.....",
+      ".....nnnmmm.....",
+      ".....oooOO......",
+      ".....oooOO......",
+      ".....OOOOOO....."
+    ]
+  },
+  "layers": [
+    {
+      "name": "legs",
+      "z": 0,
+      "origin": [
+        4,
+        25
+      ],
+      "rows": "hana_legs_front"
+    },
+    {
+      "name": "body",
+      "z": 1,
+      "origin": [
+        4,
+        19
+      ],
+      "rows": "hana_body_front"
+    },
+    {
+      "name": "head",
+      "z": 2,
+      "origin": [
+        3,
+        4
+      ],
+      "rows": "hana_head_front"
+    }
+  ],
+  "frames": [
+    {
+      "name": "hana-down-idle-a"
+    },
+    {
+      "name": "hana-down-idle-b",
+      "layers": {
+        "head": {
+          "dy": 1
+        },
+        "body": {
+          "dy": 1
+        }
+      }
+    },
+    {
+      "name": "hana-right-idle",
+      "layers": {
+        "head": {
+          "rows": "hana_head_side"
+        },
+        "body": {
+          "rows": "hana_body_side"
+        },
+        "legs": {
+          "rows": "hana_legs_side"
+        }
+      }
+    },
+    {
+      "name": "hana-left-idle",
+      "layers": {
+        "head": {
+          "rows": "hana_head_side"
+        },
+        "body": {
+          "rows": "hana_body_side"
+        },
+        "legs": {
+          "rows": "hana_legs_side"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "mayor-down-idle-a",
+      "layers": {
+        "head": {
+          "rows": "mayor_head_front"
+        },
+        "body": {
+          "rows": "mayor_body_front"
+        },
+        "legs": {
+          "rows": "mayor_legs_front"
+        }
+      }
+    },
+    {
+      "name": "mayor-down-idle-b",
+      "layers": {
+        "head": {
+          "rows": "mayor_head_front",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mayor_body_front",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mayor_legs_front"
+        }
+      }
+    },
+    {
+      "name": "mayor-right-idle",
+      "layers": {
+        "head": {
+          "rows": "mayor_head_side"
+        },
+        "body": {
+          "rows": "mayor_body_side"
+        },
+        "legs": {
+          "rows": "mayor_legs_side"
+        }
+      }
+    },
+    {
+      "name": "mayor-left-idle",
+      "layers": {
+        "head": {
+          "rows": "mayor_head_side"
+        },
+        "body": {
+          "rows": "mayor_body_side"
+        },
+        "legs": {
+          "rows": "mayor_legs_side"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "finn-down-idle-a",
+      "layers": {
+        "head": {
+          "rows": "finn_head_front"
+        },
+        "body": {
+          "rows": "finn_body_front"
+        },
+        "legs": {
+          "rows": "finn_legs_front"
+        }
+      }
+    },
+    {
+      "name": "finn-down-idle-b",
+      "layers": {
+        "head": {
+          "rows": "finn_head_front",
+          "dy": 1
+        },
+        "body": {
+          "rows": "finn_body_front",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "finn_legs_front"
+        }
+      }
+    },
+    {
+      "name": "finn-right-idle",
+      "layers": {
+        "head": {
+          "rows": "finn_head_side"
+        },
+        "body": {
+          "rows": "finn_body_side"
+        },
+        "legs": {
+          "rows": "finn_legs_side"
+        }
+      }
+    },
+    {
+      "name": "finn-left-idle",
+      "layers": {
+        "head": {
+          "rows": "finn_head_side"
+        },
+        "body": {
+          "rows": "finn_body_side"
+        },
+        "legs": {
+          "rows": "finn_legs_side"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "mayor-right-walk-a",
+      "layers": {
+        "head": {
+          "rows": "mayor_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mayor_body_side_walk_a",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mayor_legs_side_walk_a"
+        }
+      }
+    },
+    {
+      "name": "mayor-right-walk-b",
+      "layers": {
+        "head": {
+          "rows": "mayor_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mayor_body_side_walk_b",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mayor_legs_side_walk_b"
+        }
+      }
+    },
+    {
+      "name": "mayor-left-walk-a",
+      "layers": {
+        "head": {
+          "rows": "mayor_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mayor_body_side_walk_a",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mayor_legs_side_walk_a"
+        }
+      },
+      "flip_x": true
+    },
+    {
+      "name": "mayor-left-walk-b",
+      "layers": {
+        "head": {
+          "rows": "mayor_head_side",
+          "dy": 1
+        },
+        "body": {
+          "rows": "mayor_body_side_walk_b",
+          "dy": 1
+        },
+        "legs": {
+          "rows": "mayor_legs_side_walk_b"
+        }
+      },
+      "flip_x": true
+    }
+  ]
+}

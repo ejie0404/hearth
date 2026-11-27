@@ -1,0 +1,1031 @@
+{
+  "model": "FarmBoyGardener",
+  "parts": [
+    {
+      "name": "pelvis",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "thigh-r",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "shin-r",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "knee-dirt-r",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "cuff-r",
+      "kind": "part",
+      "triangles": 56
+    },
+    {
+      "name": "boot-r-shaft",
+      "kind": "part",
+      "triangles": 56
+    },
+    {
+      "name": "boot-r-toe",
+      "kind": "part",
+      "triangles": 364
+    },
+    {
+      "name": "boot-r-sole",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "boot-r-lace-0",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "boot-r-lace-1",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "boot-r-lace-2",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "boot-r-lace-3",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "thigh-l",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "shin-l",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "knee-dirt-l",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "cuff-l",
+      "kind": "part",
+      "triangles": 56
+    },
+    {
+      "name": "boot-l-shaft",
+      "kind": "part",
+      "triangles": 56
+    },
+    {
+      "name": "boot-l-toe",
+      "kind": "part",
+      "triangles": 364
+    },
+    {
+      "name": "boot-l-sole",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "boot-l-lace-0",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "boot-l-lace-1",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "boot-l-lace-2",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "boot-l-lace-3",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "abdomen",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "chest",
+      "kind": "part",
+      "triangles": 1104
+    },
+    {
+      "name": "jacket",
+      "kind": "part",
+      "triangles": 1344
+    },
+    {
+      "name": "jacket-tail-l",
+      "kind": "part",
+      "triangles": 480
+    },
+    {
+      "name": "jacket-tail-r",
+      "kind": "part",
+      "triangles": 480
+    },
+    {
+      "name": "lapel-l",
+      "kind": "part",
+      "triangles": 700
+    },
+    {
+      "name": "lapel-r",
+      "kind": "part",
+      "triangles": 700
+    },
+    {
+      "name": "button-0",
+      "kind": "part",
+      "triangles": 40
+    },
+    {
+      "name": "button-1",
+      "kind": "part",
+      "triangles": 40
+    },
+    {
+      "name": "button-2",
+      "kind": "part",
+      "triangles": 40
+    },
+    {
+      "name": "button-3",
+      "kind": "part",
+      "triangles": 40
+    },
+    {
+      "name": "leaf-patch",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "belt",
+      "kind": "part",
+      "triangles": 88
+    },
+    {
+      "name": "buckle",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "collar-l",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "collar-r",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "neck",
+      "kind": "part",
+      "triangles": 56
+    },
+    {
+      "name": "scarf",
+      "kind": "part",
+      "triangles": 528
+    },
+    {
+      "name": "scarf-knot",
+      "kind": "part",
+      "triangles": 264
+    },
+    {
+      "name": "scarf-tail",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "skull",
+      "kind": "part",
+      "triangles": 1512
+    },
+    {
+      "name": "ear-l",
+      "kind": "part",
+      "triangles": 180
+    },
+    {
+      "name": "ear-r",
+      "kind": "part",
+      "triangles": 180
+    },
+    {
+      "name": "brow-l",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "brow-l-tail",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "brow-r",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "brow-r-tail",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "nose",
+      "kind": "part",
+      "triangles": 180
+    },
+    {
+      "name": "mouth",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "mouth-l",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "mouth-r",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "eye-l",
+      "kind": "part",
+      "triangles": 600
+    },
+    {
+      "name": "eye-l-iris",
+      "kind": "part",
+      "triangles": 480
+    },
+    {
+      "name": "eye-l-pupil",
+      "kind": "part",
+      "triangles": 264
+    },
+    {
+      "name": "eye-l-catch",
+      "kind": "part",
+      "triangles": 112
+    },
+    {
+      "name": "eye-l-lid",
+      "kind": "part",
+      "triangles": 112
+    },
+    {
+      "name": "eye-l-lid-lo",
+      "kind": "part",
+      "triangles": 112
+    },
+    {
+      "name": "eye-r",
+      "kind": "part",
+      "triangles": 600
+    },
+    {
+      "name": "eye-r-iris",
+      "kind": "part",
+      "triangles": 480
+    },
+    {
+      "name": "eye-r-pupil",
+      "kind": "part",
+      "triangles": 264
+    },
+    {
+      "name": "eye-r-catch",
+      "kind": "part",
+      "triangles": 112
+    },
+    {
+      "name": "eye-r-lid",
+      "kind": "part",
+      "triangles": 112
+    },
+    {
+      "name": "eye-r-lid-lo",
+      "kind": "part",
+      "triangles": 112
+    },
+    {
+      "name": "hair-scalp",
+      "kind": "part",
+      "triangles": 760
+    },
+    {
+      "name": "hair-tuft-a",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-tuft-b",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-tuft-c",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-bang-l",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-bang-r",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-side-l",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-side-r",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-rear-a",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-rear-b",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "hair-rear-c",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "upper-arm-l",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "roll-l",
+      "kind": "part",
+      "triangles": 48
+    },
+    {
+      "name": "lining-l",
+      "kind": "part",
+      "triangles": 48
+    },
+    {
+      "name": "forearm-mesh-l",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "wrist-l",
+      "kind": "part",
+      "triangles": 48
+    },
+    {
+      "name": "palm-l",
+      "kind": "part",
+      "triangles": 264
+    },
+    {
+      "name": "fglove-l-0",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "fglove-l-0-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-l-0-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-l-0",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "ftip-l-0-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-l-0-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-l-1",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "fglove-l-1-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-l-1-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-l-1",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "ftip-l-1-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-l-1-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-l-2",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "fglove-l-2-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-l-2-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-l-2",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "ftip-l-2-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-l-2-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-l-3",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "fglove-l-3-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-l-3-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-l-3",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "ftip-l-3-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-l-3-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "th1-l",
+      "kind": "part",
+      "triangles": 160
+    },
+    {
+      "name": "th1-l-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "th1-l-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "th2-l",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "th2-l-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "th2-l-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "can-body",
+      "kind": "part",
+      "triangles": 88
+    },
+    {
+      "name": "can-rim",
+      "kind": "part",
+      "triangles": 64
+    },
+    {
+      "name": "can-motif",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "can-handle",
+      "kind": "part",
+      "triangles": 448
+    },
+    {
+      "name": "can-spout",
+      "kind": "part",
+      "triangles": 40
+    },
+    {
+      "name": "can-rose",
+      "kind": "part",
+      "triangles": 56
+    },
+    {
+      "name": "wristband",
+      "kind": "part",
+      "triangles": 280
+    },
+    {
+      "name": "upper-arm-r",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "roll-r",
+      "kind": "part",
+      "triangles": 48
+    },
+    {
+      "name": "lining-r",
+      "kind": "part",
+      "triangles": 48
+    },
+    {
+      "name": "forearm-mesh-r",
+      "kind": "part",
+      "triangles": 924
+    },
+    {
+      "name": "wrist-r",
+      "kind": "part",
+      "triangles": 48
+    },
+    {
+      "name": "palm-r",
+      "kind": "part",
+      "triangles": 264
+    },
+    {
+      "name": "fglove-r-0",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "fglove-r-0-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-r-0-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-r-0",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "ftip-r-0-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-r-0-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-r-1",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "fglove-r-1-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-r-1-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-r-1",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "ftip-r-1-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-r-1-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-r-2",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "fglove-r-2-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-r-2-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-r-2",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "ftip-r-2-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-r-2-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-r-3",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "fglove-r-3-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "fglove-r-3-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-r-3",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "ftip-r-3-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "ftip-r-3-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "th1-r",
+      "kind": "part",
+      "triangles": 160
+    },
+    {
+      "name": "th1-r-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "th1-r-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "th2-r",
+      "kind": "part",
+      "triangles": 128
+    },
+    {
+      "name": "th2-r-a",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "th2-r-b",
+      "kind": "part",
+      "triangles": 216
+    },
+    {
+      "name": "hoe-shaft",
+      "kind": "part",
+      "triangles": 40
+    },
+    {
+      "name": "hoe-collar",
+      "kind": "part",
+      "triangles": 40
+    },
+    {
+      "name": "hoe-head",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "satchel-body",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "satchel-flap",
+      "kind": "part",
+      "triangles": 12
+    },
+    {
+      "name": "lantern",
+      "kind": "part",
+      "triangles": 48
+    },
+    {
+      "name": "lantern-cap",
+      "kind": "part",
+      "triangles": 40
+    },
+    {
+      "name": "rope",
+      "kind": "part",
+      "triangles": 224
+    },
+    {
+      "name": "rope-2",
+      "kind": "part",
+      "triangles": 192
+    },
+    {
+      "name": "plant",
+      "kind": "part",
+      "triangles": 16
+    },
+    {
+      "name": "plant-2",
+      "kind": "part",
+      "triangles": 16
+    },
+    {
+      "name": "satchel-strap",
+      "kind": "part",
+      "triangles": 924
+    }
+  ],
+  "unnamedMeshes": 0,
+  "integralMeshes": 0,
+  "nodeKeys": [
+    "root",
+    "pelvis",
+    "thigh-r",
+    "shin-r",
+    "knee-dirt-r",
+    "cuff-r",
+    "boot-r",
+    "boot-r-shaft",
+    "boot-r-toe",
+    "boot-r-sole",
+    "boot-r-lace-0",
+    "boot-r-lace-1",
+    "boot-r-lace-2",
+    "boot-r-lace-3",
+    "thigh-l",
+    "shin-l",
+    "knee-dirt-l",
+    "cuff-l",
+    "boot-l",
+    "boot-l-shaft",
+    "boot-l-toe",
+    "boot-l-sole",
+    "boot-l-lace-0",
+    "boot-l-lace-1",
+    "boot-l-lace-2",
+    "boot-l-lace-3",
+    "abdomen",
+    "chest",
+    "jacket",
+    "jacket-tail-l",
+    "jacket-tail-r",
+    "lapel-l",
+    "lapel-r",
+    "button-0",
+    "button-1",
+    "button-2",
+    "button-3",
+    "leaf-patch",
+    "belt",
+    "buckle",
+    "collar-l",
+    "collar-r",
+    "neck",
+    "scarf",
+    "scarf-knot",
+    "scarf-tail",
+    "head",
+    "skull",
+    "ear-l",
+    "ear-r",
+    "brow-l",
+    "brow-l-tail",
+    "brow-r",
+    "brow-r-tail",
+    "nose",
+    "mouth",
+    "mouth-l",
+    "mouth-r",
+    "eye-l",
+    "eye-l-lid",
+    "eye-l-lid-lo",
+    "eye-l-iris",
+    "eye-l-pupil",
+    "eye-l-catch",
+    "eye-r",
+    "eye-r-lid",
+    "eye-r-lid-lo",
+    "eye-r-iris",
+    "eye-r-pupil",
+    "eye-r-catch",
+    "hair-scalp",
+    "hair-tuft-a",
+    "hair-tuft-b",
+    "hair-tuft-c",
+    "hair-bang-l",
+    "hair-bang-r",
+    "hair-side-l",
+    "hair-side-r",
+    "hair-rear-a",
+    "hair-rear-b",
+    "hair-rear-c",
+    "shoulder-l",
+    "upper-arm-l",
+    "roll-l",
+    "lining-l",
+    "forearm-l",
+    "forearm-mesh-l",
+    "hand-l",
+    "wrist-l",
+    "palm-l",
+    "fglove-l-0",
+    "fglove-l-0-a",
+    "fglove-l-0-b",
+    "ftip-l-0",
+    "ftip-l-0-a",
+    "ftip-l-0-b",
+    "fglove-l-1",
+    "fglove-l-1-a",
+    "fglove-l-1-b",
+    "ftip-l-1",
+    "ftip-l-1-a",
+    "ftip-l-1-b",
+    "fglove-l-2",
+    "fglove-l-2-a",
+    "fglove-l-2-b",
+    "ftip-l-2",
+    "ftip-l-2-a",
+    "ftip-l-2-b",
+    "fglove-l-3",
+    "fglove-l-3-a",
+    "fglove-l-3-b",
+    "ftip-l-3",
+    "ftip-l-3-a",
+    "ftip-l-3-b",
+    "th1-l",
+    "th1-l-a",
+    "th1-l-b",
+    "th2-l",
+    "th2-l-a",
+    "th2-l-b",
+    "wristband",
+    "shoulder-r",
+    "upper-arm-r",
+    "roll-r",
+    "lining-r",
+    "forearm-r",
+    "forearm-mesh-r",
+    "hand-r",
+    "wrist-r",
+    "palm-r",
+    "fglove-r-0",
+    "fglove-r-0-a",
+    "fglove-r-0-b",
+    "ftip-r-0",
+    "ftip-r-0-a",
+    "ftip-r-0-b",
+    "fglove-r-1",
+    "fglove-r-1-a",
+    "fglove-r-1-b",
+    "ftip-r-1",
+    "ftip-r-1-a",
+    "ftip-r-1-b",
+    "fglove-r-2",
+    "fglove-r-2-a",
+    "fglove-r-2-b",
+    "ftip-r-2",
+    "ftip-r-2-a",
+    "ftip-r-2-b",
+    "fglove-r-3",
+    "fglove-r-3-a",
+    "fglove-r-3-b",
+    "ftip-r-3",
+    "ftip-r-3-a",
+    "ftip-r-3-b",
+    "th1-r",
+    "th1-r-a",
+    "th1-r-b",
+    "th2-r",
+    "th2-r-a",
+    "th2-r-b",
+    "satchel",
+    "satchel-body",
+    "satchel-flap",
+    "satchel-strap",
+    "lantern",
+    "lantern-cap",
+    "rope",
+    "rope-2",
+    "plant",
+    "plant-2",
+    "hoe",
+    "hoe-shaft",
+    "hoe-collar",
+    "hoe-head",
+    "can",
+    "can-body",
+    "can-rim",
+    "can-motif",
+    "can-handle",
+    "can-spout",
+    "can-rose"
+  ],
+  "hasSculptRuntime": true
+}

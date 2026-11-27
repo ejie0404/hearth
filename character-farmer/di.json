@@ -1,0 +1,290 @@
+{
+  "sourceImage": "D:\\Farm Game V2\\character-farmer\\reference.png",
+  "zonesDir": "D:\\Farm Game V2\\character-farmer\\detail-inventory",
+  "detailInventory": {
+    "scanMethod": "grid-3x3",
+    "targetMinDetails": 10,
+    "details": [
+      {
+        "id": "hair-tuft-locks",
+        "kind": "contour",
+        "description": "High front brown tuft plus layered side locks leaving forehead open.",
+        "region": {
+          "x": 0.36,
+          "y": 0.0,
+          "width": 0.28,
+          "height": 0.18,
+          "units": "normalized"
+        },
+        "scale": "meso",
+        "affects": "silhouette",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "hair-tuft-locks"
+        },
+        "evidenceRef": "detail-inventory/zone-r0c1.png",
+        "confidence": 0.9
+      },
+      {
+        "id": "iris-catchlight",
+        "kind": "gloss",
+        "description": "Yellow-green iris discs with small white catchlights.",
+        "region": {
+          "x": 0.42,
+          "y": 0.09,
+          "width": 0.16,
+          "height": 0.06,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "material",
+        "mapsTo": {
+          "type": "material.localOverrides",
+          "ref": "iris-gloss"
+        },
+        "evidenceRef": "detail-inventory/zone-r0c1.png",
+        "confidence": 0.88
+      },
+      {
+        "id": "scarf-knot",
+        "kind": "seam",
+        "description": "Rust neckerchief knotted at character-right collarbone, draped over shirt collar.",
+        "region": {
+          "x": 0.4,
+          "y": 0.18,
+          "width": 0.22,
+          "height": 0.1,
+          "units": "normalized"
+        },
+        "scale": "meso",
+        "affects": "geometry",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "scarf-knot"
+        },
+        "evidenceRef": "detail-inventory/zone-r0c1.png",
+        "confidence": 0.86
+      },
+      {
+        "id": "leaf-shoulder-patch",
+        "kind": "decal",
+        "description": "Green three-leaf patch on cream jacket, character-left upper sleeve.",
+        "region": {
+          "x": 0.58,
+          "y": 0.22,
+          "width": 0.1,
+          "height": 0.08,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "material",
+        "mapsTo": {
+          "type": "material.localOverrides",
+          "ref": "leaf-patch-decal"
+        },
+        "evidenceRef": "detail-inventory/zone-r0c2.png",
+        "confidence": 0.9
+      },
+      {
+        "id": "shirt-buttons",
+        "kind": "fastener",
+        "description": "Row of 4 dark disc buttons on green shirt placket.",
+        "region": {
+          "x": 0.46,
+          "y": 0.28,
+          "width": 0.06,
+          "height": 0.12,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "geometry",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "shirt-button-row"
+        },
+        "evidenceRef": "detail-inventory/zone-r1c1.png",
+        "confidence": 0.8
+      },
+      {
+        "id": "belt-buckle",
+        "kind": "fastener",
+        "description": "Rectangular satin metal buckle on brown leather belt.",
+        "region": {
+          "x": 0.44,
+          "y": 0.36,
+          "width": 0.08,
+          "height": 0.05,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "geometry",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "belt-buckle-frame"
+        },
+        "evidenceRef": "detail-inventory/zone-r1c1.png",
+        "confidence": 0.88
+      },
+      {
+        "id": "lantern-glow",
+        "kind": "emissive",
+        "description": "Small hanging lantern with cyan emissive glass on satchel flap.",
+        "region": {
+          "x": 0.54,
+          "y": 0.44,
+          "width": 0.06,
+          "height": 0.07,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "material",
+        "mapsTo": {
+          "type": "material.localOverrides",
+          "ref": "lantern-emissive"
+        },
+        "evidenceRef": "detail-inventory/zone-r1c1.png",
+        "confidence": 0.92
+      },
+      {
+        "id": "rope-coil",
+        "kind": "ridge",
+        "description": "Tan fiber rope coiled and hanging from satchel.",
+        "region": {
+          "x": 0.48,
+          "y": 0.44,
+          "width": 0.08,
+          "height": 0.12,
+          "units": "normalized"
+        },
+        "scale": "meso",
+        "affects": "geometry",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "rope-windings"
+        },
+        "evidenceRef": "detail-inventory/zone-r1c1.png",
+        "confidence": 0.84
+      },
+      {
+        "id": "pants-dirt",
+        "kind": "stain",
+        "description": "Brown soil stains on olive thighs and knees, cavity-biased.",
+        "region": {
+          "x": 0.4,
+          "y": 0.5,
+          "width": 0.22,
+          "height": 0.18,
+          "units": "normalized"
+        },
+        "scale": "meso",
+        "affects": "material",
+        "mapsTo": {
+          "type": "material.localOverrides",
+          "ref": "pants-dirt-stain"
+        },
+        "evidenceRef": "detail-inventory/zone-r1c1.png",
+        "confidence": 0.85
+      },
+      {
+        "id": "can-leaf-motif",
+        "kind": "decal",
+        "description": "Gold three-leaf painted motif on teal watering-can body.",
+        "region": {
+          "x": 0.62,
+          "y": 0.62,
+          "width": 0.12,
+          "height": 0.1,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "material",
+        "mapsTo": {
+          "type": "material.localOverrides",
+          "ref": "can-gold-leaf"
+        },
+        "evidenceRef": "detail-inventory/zone-r2c2.png",
+        "confidence": 0.9
+      },
+      {
+        "id": "can-rose-holes",
+        "kind": "hole",
+        "description": "Sprinkler rose with a grid of circular holes on the spout tip.",
+        "region": {
+          "x": 0.54,
+          "y": 0.62,
+          "width": 0.08,
+          "height": 0.06,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "geometry",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "can-rose-holes"
+        },
+        "evidenceRef": "detail-inventory/zone-r2c1.png",
+        "confidence": 0.82
+      },
+      {
+        "id": "boot-laces",
+        "kind": "fastener",
+        "description": "Tan crossed laces and metal eyelets on both work-boot shafts.",
+        "region": {
+          "x": 0.4,
+          "y": 0.72,
+          "width": 0.28,
+          "height": 0.2,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "geometry",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "boot-lace-row"
+        },
+        "evidenceRef": "detail-inventory/zone-r2c1.png",
+        "confidence": 0.84
+      },
+      {
+        "id": "hoe-collar",
+        "kind": "bevel",
+        "description": "Steel collar joining wooden shaft to the mattock head, chamfered rim.",
+        "region": {
+          "x": 0.22,
+          "y": 0.78,
+          "width": 0.1,
+          "height": 0.08,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "geometry",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "hoe-collar-bevel"
+        },
+        "evidenceRef": "detail-inventory/zone-r2c0.png",
+        "confidence": 0.8
+      },
+      {
+        "id": "glove-knuckles",
+        "kind": "stitch",
+        "description": "Fingerless brown gloves with knuckle stitching and a gold left wristband.",
+        "region": {
+          "x": 0.28,
+          "y": 0.42,
+          "width": 0.44,
+          "height": 0.12,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "geometry",
+        "mapsTo": {
+          "type": "component.localFeatures",
+          "ref": "glove-stitch"
+        },
+        "evidenceRef": "detail-inventory/zone-r1c0.png",
+        "confidence": 0.78
+      }
+    ]
+  }
+}

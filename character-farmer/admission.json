@@ -1,0 +1,14 @@
+{
+  "admitted": true,
+  "reasons": [],
+  "provenance": {
+    "viewpoint": "reference",
+    "sourcePath": "D:\\Farm Game V2\\character-farmer\\reference.png",
+    "width": 1122,
+    "height": 1402,
+    "foregroundCoverage": 0.3004,
+    "largestComponentFraction": 1.0,
+    "pHash": 12587475951308427808,
+    "duplicateOfHash": null
+  }
+}

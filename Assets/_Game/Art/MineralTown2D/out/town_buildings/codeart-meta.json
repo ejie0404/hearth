@@ -1,0 +1,289 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "b2cc05d19f67012e881f319da60fb29ba5e8bb4231ee40fdffe863dc2640c454",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1f1620",
+      "V": "#3b3228",
+      "Z": "#2d3342",
+      "E": "#1c4028",
+      "M": "#59191b",
+      "N": "#1c2c4f",
+      "g": "#6ac45c",
+      "G": "#3b8f42",
+      "e": "#215931",
+      "b": "#69b0ed",
+      "B": "#386ba3",
+      "n": "#213f6b",
+      "r": "#eb5746",
+      "R": "#a82a28",
+      "y": "#f2be49",
+      "Y": "#c4842b",
+      "s": "#bcc3d4",
+      "S": "#828aa1",
+      "z": "#4d5369",
+      "c": "#faf2de",
+      "C": "#dbd0b4",
+      "t": "#ad9c7c",
+      "l": "#c48449",
+      "o": "#8a4f28",
+      "O": "#4f2a18",
+      "w": "#e3f8ff",
+      "f": "#ff9e42"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/shop-general.png",
+      "sha256": "109d09fa4a2e5ba743f3e8e16efed69deaef74cec800ec217993c3f8c725acbd",
+      "bytes": 895
+    },
+    {
+      "path": "base/frames/smithy.png",
+      "sha256": "e3fa9b7fc9b178b0b39dab12dbc01ca07de3dbf86e8ced05ed459303de343073",
+      "bytes": 932
+    },
+    {
+      "path": "base/frames/inn.png",
+      "sha256": "3bfeba2530e94a6ddaa5f712da1ef3eff25b6b73480779335ffe817ad7616df0",
+      "bytes": 902
+    },
+    {
+      "path": "base/frames/cottage.png",
+      "sha256": "11dfcd580e94ab798d01d83a879d05deeed72aec5ff9cf75478c9c0a222d5a14",
+      "bytes": 786
+    },
+    {
+      "path": "base/frames/boathouse.png",
+      "sha256": "54d29e67391098c008d569e5ffde00161d9fc1862a41a8d7bf9f64bfe05fe9d8",
+      "bytes": 730
+    },
+    {
+      "path": "preview-x3.png",
+      "sha256": "14cb5109397e438058d6416c3d4bd5bc57bd84a335ec4b5c627935b1c7479210",
+      "bytes": 5667
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 3,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/town_buildings.pixelspec.json",
+        "sha256": "b2cc05d19f67012e881f319da60fb29ba5e8bb4231ee40fdffe863dc2640c454",
+        "bytes": 26112
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/shop-general.png",
+        "sha256": "109d09fa4a2e5ba743f3e8e16efed69deaef74cec800ec217993c3f8c725acbd",
+        "bytes": 895
+      },
+      {
+        "path": "base/frames/smithy.png",
+        "sha256": "e3fa9b7fc9b178b0b39dab12dbc01ca07de3dbf86e8ced05ed459303de343073",
+        "bytes": 932
+      },
+      {
+        "path": "base/frames/inn.png",
+        "sha256": "3bfeba2530e94a6ddaa5f712da1ef3eff25b6b73480779335ffe817ad7616df0",
+        "bytes": 902
+      },
+      {
+        "path": "base/frames/cottage.png",
+        "sha256": "11dfcd580e94ab798d01d83a879d05deeed72aec5ff9cf75478c9c0a222d5a14",
+        "bytes": 786
+      },
+      {
+        "path": "base/frames/boathouse.png",
+        "sha256": "54d29e67391098c008d569e5ffde00161d9fc1862a41a8d7bf9f64bfe05fe9d8",
+        "bytes": 730
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/shop-general.png",
+        "variant": "base",
+        "frame": "shop-general",
+        "visible": 2340,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 20,
+        "orphans": 84,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          6,
+          9,
+          58,
+          62
+        ]
+      },
+      {
+        "file": "base/frames/smithy.png",
+        "variant": "base",
+        "frame": "smithy",
+        "visible": 2397,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 12,
+        "orphans": 94,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          6,
+          3,
+          58,
+          62
+        ]
+      },
+      {
+        "file": "base/frames/inn.png",
+        "variant": "base",
+        "frame": "inn",
+        "visible": 2566,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 72,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          5,
+          7,
+          59,
+          62
+        ]
+      },
+      {
+        "file": "base/frames/cottage.png",
+        "variant": "base",
+        "frame": "cottage",
+        "visible": 2147,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 16,
+        "orphans": 87,
+        "l_corners": 3,
+        "outline_gaps": 0,
+        "bbox": [
+          7,
+          7,
+          57,
+          62
+        ]
+      },
+      {
+        "file": "base/frames/boathouse.png",
+        "variant": "base",
+        "frame": "boathouse",
+        "visible": 2238,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 11,
+        "orphans": 92,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          6,
+          11,
+          58,
+          62
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "town_buildings",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      64,
+      64
+    ],
+    "anchor_px": [
+      32,
+      63
+    ],
+    "outline": "selout",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "shop-general",
+        "file": "frames/shop-general.png"
+      },
+      {
+        "index": 1,
+        "name": "smithy",
+        "file": "frames/smithy.png"
+      },
+      {
+        "index": 2,
+        "name": "inn",
+        "file": "frames/inn.png"
+      },
+      {
+        "index": 3,
+        "name": "cottage",
+        "file": "frames/cottage.png"
+      },
+      {
+        "index": 4,
+        "name": "boathouse",
+        "file": "frames/boathouse.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x3.png",
+      "scale": 3,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

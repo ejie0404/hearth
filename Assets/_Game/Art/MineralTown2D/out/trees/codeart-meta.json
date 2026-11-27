@@ -1,0 +1,214 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "83ef2bf0ee339a914fbdc7914c481e83653d182e61a33d3180423b787942f9cf",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1b3d21",
+      "D": "#2e1a12",
+      "M": "#5c161c",
+      "1": "#aef06e",
+      "2": "#74c44b",
+      "3": "#468f3c",
+      "4": "#2a5e32",
+      "5": "#1f4528",
+      "p": "#68bd5c",
+      "q": "#3d8c47",
+      "s": "#245c38",
+      "S": "#183d29",
+      "b": "#b06f3b",
+      "B": "#804923",
+      "d": "#4f2a15",
+      "r": "#f03e44",
+      "R": "#b31e2c",
+      "w": "#fff7e8"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/tree-oak.png",
+      "sha256": "77e9a1a070d3c0de65ff7eaba64da6ff085357ac8a7957dd842e39a2a3966e20",
+      "bytes": 710
+    },
+    {
+      "path": "base/frames/tree-apple.png",
+      "sha256": "1d2f0b834ca017242cd6ad04ef0d524d0a117ab5ca5634e7d7ef23ebe587b30c",
+      "bytes": 815
+    },
+    {
+      "path": "base/frames/tree-pine.png",
+      "sha256": "e3fc1214e1706b55134e9800d32cfb2c231aabfbe596ac36a224cbee5a4c47be",
+      "bytes": 489
+    },
+    {
+      "path": "preview-x3.png",
+      "sha256": "685b4813078e6c294b8095a19a3020246e80ea9d043700b111d68003307792f7",
+      "bytes": 2055
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 4,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/trees.pixelspec.json",
+        "sha256": "83ef2bf0ee339a914fbdc7914c481e83653d182e61a33d3180423b787942f9cf",
+        "bytes": 8773
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/tree-oak.png",
+        "sha256": "77e9a1a070d3c0de65ff7eaba64da6ff085357ac8a7957dd842e39a2a3966e20",
+        "bytes": 710
+      },
+      {
+        "path": "base/frames/tree-apple.png",
+        "sha256": "1d2f0b834ca017242cd6ad04ef0d524d0a117ab5ca5634e7d7ef23ebe587b30c",
+        "bytes": 815
+      },
+      {
+        "path": "base/frames/tree-pine.png",
+        "sha256": "e3fc1214e1706b55134e9800d32cfb2c231aabfbe596ac36a224cbee5a4c47be",
+        "bytes": 489
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/tree-oak.png",
+        "variant": "base",
+        "frame": "tree-oak",
+        "visible": 950,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 10,
+        "orphans": 26,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          3,
+          38,
+          47
+        ]
+      },
+      {
+        "file": "base/frames/tree-apple.png",
+        "variant": "base",
+        "frame": "tree-apple",
+        "visible": 950,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 13,
+        "orphans": 51,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          3,
+          38,
+          47
+        ]
+      },
+      {
+        "file": "base/frames/tree-pine.png",
+        "variant": "base",
+        "frame": "tree-pine",
+        "visible": 742,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 9,
+        "orphans": 51,
+        "l_corners": 4,
+        "outline_gaps": 0,
+        "bbox": [
+          3,
+          6,
+          37,
+          47
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "trees",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      40,
+      48
+    ],
+    "anchor_px": [
+      20,
+      47
+    ],
+    "outline": "selout",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "tree-oak",
+        "file": "frames/tree-oak.png"
+      },
+      {
+        "index": 1,
+        "name": "tree-apple",
+        "file": "frames/tree-apple.png"
+      },
+      {
+        "index": 2,
+        "name": "tree-pine",
+        "file": "frames/tree-pine.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x3.png",
+      "scale": 3,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "codeart2d.material_spec.v1",
+  "tile_size": 16,
+  "variants": 4,
+  "seed": 17,
+  "materials": {
+    "water": {
+      "ramp": ["#23528c", "#3578bd", "#5baae8", "#c4eeff"],
+      "walkable": false,
+      "texture": {
+        "base": 1,
+        "marks": [
+          {"rows": ["222"], "weight": 3},
+          {"rows": ["22"], "weight": 2},
+          {"rows": ["3"], "weight": 1}
+        ],
+        "marks_per_tile": [2, 3]
+      },
+      "edge": {"colors": [3, 2], "against": ["grass", "dirt"]},
+      "shadow": {"colors": ["#4a301d", "#734e30", 0], "from": ["grass", "dirt"]}
+    },
+    "grass": {
+      "ramp": ["#2c6633", "#468f3c", "#6db84b", "#9ed962"],
+      "texture": {
+        "base": 2,
+        "marks": [
+          {"rows": ["1.1", ".1."], "weight": 3},
+          {"rows": ["3", "1"], "weight": 3},
+          {"rows": ["3"], "weight": 2}
+        ],
+        "marks_per_tile": [3, 5]
+      },
+      "edge": [
+        {"colors": [0], "against": ["water"]},
+        {"colors": [1], "against": ["dirt"]}
+      ]
+    },
+    "dirt": {
+      "ramp": ["#7a512e", "#ad7b45", "#d6a667", "#edd09a"],
+      "texture": {
+        "base": 2,
+        "marks": [
+          {"rows": ["3", "1"], "weight": 3},
+          {"rows": ["33", "10"], "weight": 1},
+          {"rows": ["1"], "weight": 2}
+        ],
+        "marks_per_tile": [3, 5]
+      },
+      "edge": [
+        {"colors": ["#4a301d"], "against": ["grass"]},
+        {"colors": [1], "against": ["water"]}
+      ],
+      "shadow": {"colors": [0, 1], "from": ["grass"]}
+    },
+    "stone": {
+      "ramp": ["#383b4a", "#595e73", "#7e859c", "#a9b0c7", "#d6dce8"],
+      "walkable": false,
+      "texture": {
+        "base": 2,
+        "marks": [
+          {"rows": ["1"], "weight": 2},
+          {"rows": ["11"], "weight": 1},
+          {"rows": ["3"], "weight": 1}
+        ],
+        "marks_per_tile": [3, 5],
+        "mark_margin": 2
+      },
+      "bevel": {"top": [2, 1], "left": [-1], "right": [-1], "bottom": [-2]}
+    }
+  },
+  "sets": [
+    {"kind": "wang_corner", "materials": ["water", "grass", "dirt"]},
+    {"kind": "blob47", "materials": ["grass", "dirt"]},
+    {"kind": "bevel", "materials": ["stone"]},
+    {"kind": "flat", "materials": ["grass"]}
+  ]
+}

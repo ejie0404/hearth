@@ -1,0 +1,381 @@
+{
+  "schema": "codeart2d.codeart_meta.v1",
+  "art_source": "code",
+  "placeholder": false,
+  "disclosure": "code-drawn, no image model",
+  "generator": "render_pixelspec.py",
+  "spec_sha256": "0176735e138f07eb6dae9ec6f37e4aa9b5639dafba7ba361aca8bc1dd878be30",
+  "renderer": {
+    "name": "codeart_core.render_pixelspec",
+    "version": "1.1"
+  },
+  "palette": {
+    "colors": {
+      "k": "#1f1620",
+      "D": "#2e1a12",
+      "Z": "#333745",
+      "Q": "#59191b",
+      "h": "#deb078",
+      "l": "#cc8b4e",
+      "o": "#945429",
+      "O": "#572d16",
+      "i": "#8c96ab",
+      "I": "#4f5569",
+      "s": "#bcc2d1",
+      "S": "#838a9e",
+      "z": "#52576b",
+      "b": "#4b98dc",
+      "w": "#c4eeff",
+      "r": "#e84a3c",
+      "R": "#a82524",
+      "c": "#faf2de",
+      "C": "#cfc4aa",
+      "y": "#fae05a"
+    },
+    "variants": {}
+  },
+  "outputs": [
+    {
+      "path": "base/frames/shipping-bin.png",
+      "sha256": "c780922b8735321552b1ecafb2bb57ee61faca28a2a31322b249e9e736afb2ba",
+      "bytes": 315
+    },
+    {
+      "path": "base/frames/well.png",
+      "sha256": "7644f9f78041aad3987cddff452803172b6e8527a93ae02b457db80688a9de70",
+      "bytes": 444
+    },
+    {
+      "path": "base/frames/mailbox.png",
+      "sha256": "d4a9fe5bce470e9b26b6523f94dcc15cd0d05b5b2ad9d5577da8b2c672f11c60",
+      "bytes": 224
+    },
+    {
+      "path": "base/frames/seed-stall.png",
+      "sha256": "da973bf54b078cee900d7cabc5c83f4560b9c7fc6e1d52c78413f254f6c34e2c",
+      "bytes": 268
+    },
+    {
+      "path": "base/frames/fence-h.png",
+      "sha256": "ff9aca49aacd91eeb90905f393ba5979c85fc50fb8736b8720a1f1c3703500c2",
+      "bytes": 242
+    },
+    {
+      "path": "base/frames/fence-v.png",
+      "sha256": "b3e96fc94ff70cfbfa3816b42a858d1f32288af7c0d31e0631ca74a10d5e9da8",
+      "bytes": 218
+    },
+    {
+      "path": "base/frames/fence-post.png",
+      "sha256": "7ea8792f3250ea410d81836e54ec998a8d8607437253df468bf4c1a2d78746a8",
+      "bytes": 168
+    },
+    {
+      "path": "base/frames/signpost.png",
+      "sha256": "ea74f599796b61fd4bc40a2dad17488020d830370cd42955115419f265af59c9",
+      "bytes": 196
+    },
+    {
+      "path": "preview-x4.png",
+      "sha256": "67152d09562e5d4541f489f553a2c31096e6d3bb667e73ba6ace8498cf047111",
+      "bytes": 1999
+    }
+  ],
+  "qa": {
+    "status": "pass",
+    "method": "render_pixelspec.py: every published frame PNG is read back and measured with codeart_core.qa_pixels against the resolved palette of its variant (alpha census, exact palette lookup and, with an outline, 4-neighbour outline gaps and L-corners); each check is the worst frame against its gate in codeart_core.QA_PIXEL_GATES",
+    "notProven": [
+      "Readability, silhouette and appeal at game scale; check them on a review sheet (pixel_qa.py --review).",
+      "Motion, timing and spacing between frames; numbers do not judge animation quality.",
+      "That the art matches the brief and the intent of the spec."
+    ],
+    "checks": [
+      {
+        "id": "partial_alpha",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "off_palette",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "outline_gaps",
+        "status": "pass",
+        "value": 0,
+        "threshold": 0
+      },
+      {
+        "id": "l_corners",
+        "status": "pass",
+        "value": 8,
+        "threshold": 10
+      }
+    ],
+    "inputs": [
+      {
+        "path": "../../specs/structures.pixelspec.json",
+        "sha256": "0176735e138f07eb6dae9ec6f37e4aa9b5639dafba7ba361aca8bc1dd878be30",
+        "bytes": 9076
+      }
+    ],
+    "outputs": [
+      {
+        "path": "base/frames/shipping-bin.png",
+        "sha256": "c780922b8735321552b1ecafb2bb57ee61faca28a2a31322b249e9e736afb2ba",
+        "bytes": 315
+      },
+      {
+        "path": "base/frames/well.png",
+        "sha256": "7644f9f78041aad3987cddff452803172b6e8527a93ae02b457db80688a9de70",
+        "bytes": 444
+      },
+      {
+        "path": "base/frames/mailbox.png",
+        "sha256": "d4a9fe5bce470e9b26b6523f94dcc15cd0d05b5b2ad9d5577da8b2c672f11c60",
+        "bytes": 224
+      },
+      {
+        "path": "base/frames/seed-stall.png",
+        "sha256": "da973bf54b078cee900d7cabc5c83f4560b9c7fc6e1d52c78413f254f6c34e2c",
+        "bytes": 268
+      },
+      {
+        "path": "base/frames/fence-h.png",
+        "sha256": "ff9aca49aacd91eeb90905f393ba5979c85fc50fb8736b8720a1f1c3703500c2",
+        "bytes": 242
+      },
+      {
+        "path": "base/frames/fence-v.png",
+        "sha256": "b3e96fc94ff70cfbfa3816b42a858d1f32288af7c0d31e0631ca74a10d5e9da8",
+        "bytes": 218
+      },
+      {
+        "path": "base/frames/fence-post.png",
+        "sha256": "7ea8792f3250ea410d81836e54ec998a8d8607437253df468bf4c1a2d78746a8",
+        "bytes": 168
+      },
+      {
+        "path": "base/frames/signpost.png",
+        "sha256": "ea74f599796b61fd4bc40a2dad17488020d830370cd42955115419f265af59c9",
+        "bytes": 196
+      }
+    ],
+    "tool": {
+      "name": "render_pixelspec.py",
+      "version": "0.6.0"
+    },
+    "frames": [
+      {
+        "file": "base/frames/shipping-bin.png",
+        "variant": "base",
+        "frame": "shipping-bin",
+        "visible": 306,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 10,
+        "orphans": 8,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          2,
+          5,
+          22,
+          22
+        ]
+      },
+      {
+        "file": "base/frames/well.png",
+        "variant": "base",
+        "frame": "well",
+        "visible": 270,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 14,
+        "orphans": 33,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          1,
+          20,
+          22
+        ]
+      },
+      {
+        "file": "base/frames/mailbox.png",
+        "variant": "base",
+        "frame": "mailbox",
+        "visible": 120,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 8,
+        "orphans": 5,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          7,
+          4,
+          17,
+          23
+        ]
+      },
+      {
+        "file": "base/frames/seed-stall.png",
+        "variant": "base",
+        "frame": "seed-stall",
+        "visible": 436,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 10,
+        "orphans": 1,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          2,
+          23,
+          23
+        ]
+      },
+      {
+        "file": "base/frames/fence-h.png",
+        "variant": "base",
+        "frame": "fence-h",
+        "visible": 290,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 4,
+        "orphans": 0,
+        "l_corners": 8,
+        "outline_gaps": 0,
+        "bbox": [
+          1,
+          6,
+          23,
+          22
+        ]
+      },
+      {
+        "file": "base/frames/fence-v.png",
+        "variant": "base",
+        "frame": "fence-v",
+        "visible": 172,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 0,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          8,
+          1,
+          16,
+          23
+        ]
+      },
+      {
+        "file": "base/frames/fence-post.png",
+        "variant": "base",
+        "frame": "fence-post",
+        "visible": 136,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 5,
+        "orphans": 2,
+        "l_corners": 0,
+        "outline_gaps": 0,
+        "bbox": [
+          8,
+          4,
+          16,
+          22
+        ]
+      },
+      {
+        "file": "base/frames/signpost.png",
+        "variant": "base",
+        "frame": "signpost",
+        "visible": 186,
+        "partial_alpha": 0,
+        "off_palette": 0,
+        "colors": 6,
+        "orphans": 0,
+        "l_corners": 2,
+        "outline_gaps": 0,
+        "bbox": [
+          4,
+          5,
+          20,
+          23
+        ]
+      }
+    ]
+  },
+  "pixelspec": {
+    "name": "structures",
+    "schema": "codeart2d.pixelspec.v1",
+    "canvas": [
+      24,
+      24
+    ],
+    "anchor_px": [
+      12,
+      23
+    ],
+    "outline": "selout",
+    "variants": {
+      "base": "base"
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "shipping-bin",
+        "file": "frames/shipping-bin.png"
+      },
+      {
+        "index": 1,
+        "name": "well",
+        "file": "frames/well.png"
+      },
+      {
+        "index": 2,
+        "name": "mailbox",
+        "file": "frames/mailbox.png"
+      },
+      {
+        "index": 3,
+        "name": "seed-stall",
+        "file": "frames/seed-stall.png"
+      },
+      {
+        "index": 4,
+        "name": "fence-h",
+        "file": "frames/fence-h.png"
+      },
+      {
+        "index": 5,
+        "name": "fence-v",
+        "file": "frames/fence-v.png"
+      },
+      {
+        "index": 6,
+        "name": "fence-post",
+        "file": "frames/fence-post.png"
+      },
+      {
+        "index": 7,
+        "name": "signpost",
+        "file": "frames/signpost.png"
+      }
+    ],
+    "preview": {
+      "file": "preview-x4.png",
+      "scale": 4,
+      "layout": "rows are variants, columns are distinct frames"
+    }
+  }
+}
