@@ -1,0 +1,282 @@
+{
+  "farmer_male_0": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "farmer_male_1": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "farmer_male_2": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "farmer_female_0": {
+    "cx": 129,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "farmer_female_1": {
+    "cx": 130,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 155
+  },
+  "farmer_female_2": {
+    "cx": 130,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 155
+  },
+  "mei": {
+    "cx": 128,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 142
+  },
+  "taro": {
+    "cx": 133,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 128
+  },
+  "leo": {
+    "cx": 127,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "johnny": {
+    "cx": 128,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 143
+  },
+  "eleanor": {
+    "cx": 124,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 139
+  },
+  "clara": {
+    "cx": 128,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 151
+  },
+  "lily": {
+    "cx": 122,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 132
+  },
+  "bram": {
+    "cx": 125,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 146
+  },
+  "iris": {
+    "cx": 136,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 135
+  },
+  "julian": {
+    "cx": 116,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 139
+  },
+  "lilah": {
+    "cx": 118,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 129
+  },
+  "theo": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 115
+  },
+  "pippin": {
+    "cx": 149,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "hana": {
+    "cx": 123,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 134
+  },
+  "kenji": {
+    "cx": 110,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 125
+  },
+  "marta": {
+    "cx": 129,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 144
+  },
+  "toby": {
+    "cx": 129,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 110
+  },
+  "duke": {
+    "cx": 120,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 107
+  },
+  "manna": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "oden": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 127
+  },
+  "arthur": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 138
+  },
+  "evelyn": {
+    "cx": 124,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 130
+  },
+  "rosie": {
+    "cx": 128,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "willa": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 150
+  },
+  "marisol": {
+    "cx": 128,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "sable": {
+    "cx": 124,
+    "topY": 14,
+    "botY": 254,
+    "faceY": 100,
+    "faceW": 155
+  },
+  "agnes": {
+    "cx": 124,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 137
+  },
+  "finn": {
+    "cx": 130,
+    "topY": 13,
+    "botY": 255,
+    "faceY": 100,
+    "faceW": 136
+  },
+  "sammy": {
+    "cx": 127,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "garrick": {
+    "cx": 122,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 138
+  },
+  "poppy": {
+    "cx": 122,
+    "topY": 13,
+    "botY": 254,
+    "faceY": 100,
+    "faceW": 154
+  },
+  "freya": {
+    "cx": 134,
+    "topY": 13,
+    "botY": 254,
+    "faceY": 100,
+    "faceW": 155
+  },
+  "rowan": {
+    "cx": 116,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 155
+  },
+  "kai": {
+    "cx": 119,
+    "topY": 14,
+    "botY": 255,
+    "faceY": 101,
+    "faceW": 154
+  }
+}

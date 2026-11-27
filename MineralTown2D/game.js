@@ -1,4 +1,4 @@
-/* Hearthroot 2D — a 4-zone farming life sim set in Wickstead Hollow and the town of Brindlewick.
+/* Hearthroot 2D — a 6-zone farming life sim set in Wickstead Hollow and the 3 districts of Brindlewick.
    Dates, weekdays and the random yearly seasons come from calendar.js (loaded first). */
 
 const CANVAS_W = 960;
@@ -14,37 +14,46 @@ const OUTFIT_LABELS = {
   autumn: "Autumn",
 };
 
-// days = watered days to ripen; regrow = days to ripen again after harvest; seasons = SEASON_NAMES indices
+// growthHours = real-time hours to ripen; regrowHours/maxPicks = regrow cadence; seasons = SEASON_NAMES indices
 const CROPS = {
-  turnip: { name: "Turnip", seedPrice: 20, sellPrice: 60, days: 4, seasons: [0] },
-  potato: { name: "Potato", seedPrice: 30, sellPrice: 110, days: 7, seasons: [0] },
-  strawberry: { name: "Strawberry", seedPrice: 50, sellPrice: 70, days: 8, regrow: 3, seasons: [0] },
-  corn: { name: "Corn", seedPrice: 60, sellPrice: 95, days: 12, regrow: 4, seasons: [1, 2] },
+  turnip: { name: "Turnip", seedPrice: 20, sellPrice: 60, growthHours: 3, seasons: [0] },
+  potato: { name: "Potato", seedPrice: 30, sellPrice: 110, growthHours: 8, seasons: [0] },
+  strawberry: { name: "Strawberry", seedPrice: 80, sellPrice: 70, growthHours: 12, regrowHours: 6, maxPicks: 5, seasons: [0, 1] },
+  corn: { name: "Corn", seedPrice: 65, sellPrice: 95, growthHours: 18, regrowHours: 8, maxPicks: 4, seasons: [1, 2] },
   // sprites for these come from tools/gen_crops.py (rows 4+ of crops.png); keep new crops appended so saved seedIdx stays valid
-  cabbage: { name: "Cabbage", seedPrice: 50, sellPrice: 220, days: 10, seasons: [0] },
-  cucumber: { name: "Cucumber", seedPrice: 40, sellPrice: 60, days: 8, regrow: 4, seasons: [0] },
-  tomato: { name: "Tomato", seedPrice: 40, sellPrice: 55, days: 9, regrow: 3, seasons: [1] },
-  melon: { name: "Melon", seedPrice: 80, sellPrice: 300, days: 13, seasons: [1] },
-  carrot: { name: "Carrot", seedPrice: 30, sellPrice: 95, days: 6, seasons: [2] },
-  pumpkin: { name: "Pumpkin", seedPrice: 90, sellPrice: 340, days: 14, seasons: [2] },
-  radish: { name: "Frost Radish", seedPrice: 30, sellPrice: 80, days: 5, seasons: [3] },
-  kale: { name: "Winter Kale", seedPrice: 50, sellPrice: 65, days: 8, regrow: 4, seasons: [3] },
+  cabbage: { name: "Cabbage", seedPrice: 50, sellPrice: 220, growthHours: 16, seasons: [0, 2] },
+  cucumber: { name: "Cucumber", seedPrice: 40, sellPrice: 60, growthHours: 10, regrowHours: 6, maxPicks: 4, seasons: [0] },
+  tomato: { name: "Tomato", seedPrice: 45, sellPrice: 55, growthHours: 10, regrowHours: 5, maxPicks: 5, seasons: [1] },
+  melon: { name: "Melon", seedPrice: 100, sellPrice: 310, growthHours: 28, seasons: [1] },
+  carrot: { name: "Carrot", seedPrice: 15, sellPrice: 40, growthHours: 4, seasons: [0, 2] },
+  pumpkin: { name: "Pumpkin", seedPrice: 95, sellPrice: 360, growthHours: 36, seasons: [2] },
+  radish: { name: "Frost Radish", seedPrice: 30, sellPrice: 80, growthHours: 6, seasons: [3] },
+  kale: { name: "Winter Kale", seedPrice: 50, sellPrice: 65, growthHours: 12, regrowHours: 6, maxPicks: 4, seasons: [3] },
 };
 const SEED_ORDER = Object.keys(CROPS);
 for (const [k, c] of Object.entries(CROPS)) ITEMS[k] = { label: c.name, price: c.sellPrice, sheet: "crops", frame: `${k}-3` };
 
-const SHOP_MODE = { mei: "seeds", bram: "smithy", hana: "inn" };
+const SHOP_MODE = {
+  mei: "seeds",
+  bram: "smithy",
+  hana: "inn",
+  kenji: "inn",
+  iris: "clinic",
+  julian: "clinic",
+  lilah: "poultry",
+  theo: "poultry",
+  duke: "winery",
+  manna: "winery",
+  marta: "bakery",
+  toby: "bakery",
+  oden: "carpenter",
+};
 const TOOL_NAMES = { hoe: "Hoe", water: "Watering Can", axe: "Axe", hammer: "Hammer", rod: "Fishing Rod" };
 function toolEffect(id, tier) {
   if (id === "hoe") return `${Math.ceil(TILL_WORK / TOOL_POWER[tier])} swings per tile`;
   if (id === "water") return `holds ${WATER_CAP[tier]} water`;
   if (id === "rod") return `+${Math.round(ROD_BONUS[tier] * 100)}% rare fish`;
   return `power ${TOOL_POWER[tier]}`;
-}
-const PASS_OUT_MINUTE = 26 * 60; // 2 AM
-
-function cropStage(def, grown) {
-  return grown >= def.days ? 3 : Math.min(2, Math.floor((grown * 3) / def.days));
 }
 
 const TOOLS = [
@@ -131,6 +140,10 @@ class SoundFX {
     this.tone(587, 0.08, "triangle", 0.05);
     setTimeout(() => this.tone(784, 0.12, "triangle", 0.05), 75);
   }
+  talkBlip(pitch = 1.0) {
+    const jitter = 0.94 + Math.random() * 0.12;
+    this.tone(390 * pitch * jitter, 0.032, "triangle", 0.026, 430 * pitch * jitter);
+  }
   morning() {
     [523, 659, 784, 1046].forEach((f, i) =>
       setTimeout(() => this.tone(f, 0.14, "triangle", 0.05), i * 95)
@@ -156,15 +169,19 @@ async function loadJson(url) {
 }
 
 async function loadAllAssets() {
-  const [catalog, retroCatalog, world] = await Promise.all([
+  const [catalog, retroCatalog, expCatalog, world] = await Promise.all([
     loadJson("assets/catalog.json"),
     loadJson("assets_retro/retro_catalog.json"),
+    loadJson("assets/expansion/expansion_catalog.json"),
     loadJson("assets/world_maps.json"),
   ]);
   const files = {
     farmer_hearthroot: "assets/farmer-spritesheet-hearthroot.png",
     farmer_mineral_town: "assets/farmer-spritesheet-mineral_town.png",
     farmer_autumn: "assets/farmer-spritesheet-autumn.png",
+    farmer_f_hearthroot: "assets/farmer-f-spritesheet-hearthroot.png",
+    farmer_f_mineral_town: "assets/farmer-f-spritesheet-mineral_town.png",
+    farmer_f_autumn: "assets/farmer-f-spritesheet-autumn.png",
     wang81: "assets/water-grass-dirt-wang81.png",
     stone_bevel: "assets/stone-bevel16.png",
     terrain_wang81_retro: "assets_retro/" + retroCatalog.terrain.wang81,
@@ -173,11 +190,15 @@ async function loadAllAssets() {
   };
   for (const [k, s] of Object.entries(catalog.sheets)) files[k] = "assets/" + s.file;
   for (const [k, s] of Object.entries(retroCatalog.sheets)) files[k] = "assets_retro/" + s.file;
+  for (const [k, s] of Object.entries(expCatalog.sheets)) {
+    files[k] = "assets/expansion/" + s.file;
+    catalog.sheets[k] = s;
+  }
 
   const entries = await Promise.all(
     Object.entries(files).map(async ([k, url]) => [k, await loadImage(url)])
   );
-  return { catalog, retroCatalog, world, imgs: Object.fromEntries(entries) };
+  return { catalog, retroCatalog, expCatalog, world, imgs: Object.fromEntries(entries) };
 }
 
 // shortcut: ores/bars/diamond are code-drawn 16×16 icons; replace with real pixel art when it exists
@@ -239,13 +260,51 @@ function buildMatsSheet() {
       px(9, 7, 2, 1, "#85cf48");
       px(7, 11, 1, 1, "#3a2410");
       px(11, 10, 1, 1, "#3a2410");
-    } else if (id === "tonic") {
+    } else if (id === "tonic" || id === "bodigizer-xl") {
+      const liq = id === "bodigizer-xl" ? "#e84a3c" : "#5eb868";
+      const hi = id === "bodigizer-xl" ? "#ffad99" : "#b9f5c3";
       px(6, 1, 4, 3, "#1c1420");
       px(4, 4, 8, 10, "#1c1420");
       px(7, 2, 2, 2, "#c48449");
-      px(5, 7, 6, 6, "#5eb868");
+      px(5, 7, 6, 6, liq);
       px(5, 5, 6, 2, "#d9f0e0");
-      px(6, 8, 1, 3, "#b9f5c3");
+      px(6, 8, 1, 3, hi);
+    } else if (id === "grape-juice" || id === "vintage-wine" || id === "apple-cider") {
+      const c = id === "grape-juice" ? "#7b43a8" : id === "vintage-wine" ? "#8a1e38" : "#d9822b";
+      px(6, 1, 4, 3, "#1c1420");
+      px(5, 4, 6, 3, "#1c1420");
+      px(4, 7, 8, 7, "#1c1420");
+      px(7, 2, 2, 2, "#c48449");
+      px(6, 5, 4, 2, shade(c, 0.3));
+      px(5, 7, 6, 6, c);
+      px(6, 9, 4, 2, "#f5ecd8");
+    } else if (id === "country-bread" || id === "honey-muffin" || id === "berry-tart") {
+      px(2, 6, 12, 8, "#1c1420");
+      px(4, 4, 8, 3, "#1c1420");
+      if (id === "country-bread") {
+        px(3, 7, 10, 6, "#c47d3b");
+        px(5, 5, 6, 3, "#ebb265");
+        px(6, 7, 1, 2, "#8c511d");
+        px(9, 7, 1, 2, "#8c511d");
+      } else if (id === "honey-muffin") {
+        px(4, 9, 8, 4, "#8a5a30");
+        px(3, 6, 10, 4, "#f0b446");
+        px(5, 5, 6, 2, "#ffe680");
+      } else {
+        px(3, 8, 10, 5, "#dba05a");
+        px(4, 6, 8, 3, "#e3425b");
+        px(7, 5, 2, 2, "#fffcf2");
+      }
+    } else if (id === "truffle") {
+      px(4, 3, 8, 10, "#1c1420");
+      px(2, 5, 12, 6, "#1c1420");
+      px(3, 6, 10, 5, "#593b2c");
+      px(5, 4, 6, 8, "#6e4c3a");
+      px(6, 5, 4, 3, "#8f6952");
+      px(4, 9, 7, 3, "#3b261c");
+      px(5, 6, 1, 1, "#b89072");
+      px(9, 7, 1, 1, "#b89072");
+      px(7, 10, 1, 1, "#593b2c");
     } else if (id.startsWith("jewel-")) {
       const band = id === "jewel-diamond" ? METALS.gold : METALS.silver;
       px(3, 6, 10, 8, "#1c1420");
@@ -300,72 +359,104 @@ function hash2(x, y) {
   return ((n ^ (n >> 16)) >>> 0) / 4294967296;
 }
 
-function spawnMorningEggs() {
-  return [
-    { id: "egg_pip", x: 22.0 * TILE, y: 10.2 * TILE },
-    { id: "egg_clover", x: 24.5 * TILE, y: 11.4 * TILE },
-    { id: "egg_ginger", x: 26.0 * TILE, y: 10.0 * TILE },
+function spawnMorningEggs(boughtAnimals = []) {
+  const eggs = [
+    { id: "egg_pip", x: 25.5 * TILE, y: 12.2 * TILE },
+    { id: "egg_clover", x: 28.5 * TILE, y: 13.5 * TILE },
+    { id: "egg_ginger", x: 31.5 * TILE, y: 11.8 * TILE },
   ];
+  boughtAnimals.filter((a) => a.kind === "chicken").forEach((a, i) => {
+    eggs.push({ id: `egg_${a.id}`, x: (25.0 + ((i * 2.1) % 8.5)) * TILE, y: (14.2 + (i % 2) * 1.1) * TILE });
+  });
+  return eggs;
+}
+
+function spawnMorningTruffles(boughtAnimals = []) {
+  const pigCount = 1 + boughtAnimals.filter((a) => a.kind === "pig").length;
+  const spots = [
+    [6.2, 22.0],
+    [10.2, 23.2],
+    [8.2, 21.8],
+    [11.0, 22.4],
+  ];
+  return spots.slice(0, Math.min(spots.length, pigCount)).map(([tx, ty], i) => ({
+    id: `truffle_${i}`,
+    x: tx * TILE,
+    y: ty * TILE,
+  }));
 }
 
 function spawnZoneProps() {
   return {
     farm: {
-      "8,11": { kind: "weed" },
-      "12,12": { kind: "rock-small" },
-      "10,14": { kind: "branch" },
-      "14,14": { kind: "stump" },
-      "6,14": { kind: "weed" },
-      "13,15": { kind: "rock-big" },
-      "3,18": { kind: "flower-pink" },
-      "7,22": { kind: "flower-blue" },
-      "21,22": { kind: "flower-pink" },
-      "2,12": { kind: "bush" },
-      "18,22": { kind: "bush" },
+      "10,13": { kind: "weed" },
+      "14,14": { kind: "rock-small" },
+      "12,16": { kind: "branch" },
+      "16,16": { kind: "stump" },
+      "8,15": { kind: "weed" },
+      "15,17": { kind: "rock-big" },
+      "15,21": { kind: "flower-pink" },
+      "22,22": { kind: "flower-blue" },
+      "2,22": { kind: "flower-pink" },
+      "3,13": { kind: "bush" },
+      "22,19": { kind: "bush" },
     },
-    town: {
-      "4,17": { kind: "flower-pink" },
-      "5,18": { kind: "flower-blue" },
-      "31,15": { kind: "bush" },
-    },
+    town: {},
+    town_north: {},
+    town_east: {},
     forest: {
-      "5,8": { kind: "flower-pink" },
-      "9,14": { kind: "flower-blue" },
-      "26,15": { kind: "flower-pink" },
-      "24,9": { kind: "flower-blue" },
-      "7,9": { kind: "stump" },
-      "11,15": { kind: "branch" },
-      "15,7": { kind: "rock-big" },
-      "22,8": { kind: "branch" },
-      "28,14": { kind: "rock-small" },
-      "6,17": { kind: "weed" },
-      "17,18": { kind: "weed" },
-      "24,19": { kind: "bush" },
+      "5,10": { kind: "flower-pink" },
+      "9,17": { kind: "flower-blue" },
+      "27,16": { kind: "flower-pink" },
+      "26,11": { kind: "flower-blue" },
+      "8,11": { kind: "stump" },
+      "12,18": { kind: "branch" },
+      "14,9": { kind: "rock-big" },
+      "26,9": { kind: "branch" },
+      "16,10": { kind: "rock-small" },
+      "7,20": { kind: "weed" },
+      "16,22": { kind: "weed" },
+      "26,20": { kind: "bush" },
     },
     harbor: {
-      "6,8": { kind: "flower-blue" },
-      "28,8": { kind: "flower-pink" },
-      "20,7": { kind: "bush" },
+      "7,9": { kind: "flower-blue" },
+      "25,9": { kind: "flower-pink" },
+      "22,9": { kind: "bush" },
     },
   };
 }
 
 function createInitialState() {
+  const now = Date.now();
+  const ws = weeklyState(now);
+  const starterKey = SEED_ORDER.find((k) => CROPS[k].seasons.includes(ws.season)) || "turnip";
+  const starterDef = CROPS[starterKey];
+  const ripeCrop = createCropState(starterKey, starterDef, now, { seasonIndex: ws.season });
+  ripeCrop.progressMs = ripeCrop.targetMs;
+  ripeCrop.stage = 3;
+  const growingCrop = createCropState(starterKey, starterDef, now, { seasonIndex: ws.season });
+  growingCrop.progressMs = Math.round(growingCrop.targetMs * 0.67);
+  growingCrop.stage = 2;
+
   const crops = {};
   const tilled = {};
-  tilled["5,11"] = true;
-  crops["5,11"] = { type: "turnip", stage: 3, grown: 4 };
-  tilled["6,11"] = true;
-  crops["6,11"] = { type: "turnip", stage: 2, grown: 3 };
-  tilled["5,12"] = true;
-  tilled["6,12"] = true;
+  tilled["5,13"] = true;
+  crops["5,13"] = ripeCrop;
+  tilled["6,13"] = true;
+  crops["6,13"] = growingCrop;
+  tilled["5,14"] = true;
+  tilled["6,14"] = true;
 
   const worldSeed = Math.floor(Math.random() * 2 ** 31);
   return {
     worldSeed,
-    dayNum: seasonStart(worldSeed, 1, 0), // game begins on the first day of Spring, Year 1
+    lastUtcDay: ws.utcDay,
+    lastSeason: ws.season,
+    lastYear: ws.year,
+    restedUtcDay: -1,
+    debugTimeOffsetMs: 0,
     soaked: false,
-    minute: 6 * 60,
+    minute: cosmeticMinuteOfDay(now),
     zone: "farm",
     gold: 500,
     stamina: 100,
@@ -374,9 +465,11 @@ function createInitialState() {
     stone: 0,
     fodder: 0,
     toolIdx: 0,
-    seedIdx: 0,
+    seedIdx: Math.max(0, SEED_ORDER.indexOf(starterKey)),
+    gender: "female",
+    characterPicked: false,
     outfitIdx: 0,
-    seeds: { turnip: 4, potato: 2, strawberry: 1, corn: 0 },
+    seeds: { turnip: 4, potato: 2, strawberry: 1, corn: 0, [starterKey]: 4 },
     toolTier: { hoe: 0, water: 0, axe: 0, hammer: 0, rod: 0 }, // index into TIER_NAMES
     bag: { tier: 0, slots: [] },
     tillWork: {}, // tile key -> hoe work done today toward TILL_WORK
@@ -390,29 +483,61 @@ function createInitialState() {
     zoneProps: spawnZoneProps(),
     propHp: {},
     eggs: spawnMorningEggs(),
+    truffles: spawnMorningTruffles(),
     shipped: [],
     totalShippedGold: 0,
-    friends: {}, // id -> { pts, met, talked, gifted, rewarded }; talked/gifted hold the dayNum it last happened
+    friends: {}, // id -> { pts, met, talked, gifted, rewarded }; talked/gifted hold the utcDay it last happened
     held: null,
     animalPetted: {},
     cowBrushed: {},
     cowMilked: {},
-    animalAffection: { daisy: 0, maple: 0, pip: 0, clover: 0, ginger: 0 },
+    animalAffection: { daisy: 0, maple: 0, pip: 0, clover: 0, ginger: 0, truffles: 0, chestnut: 0 },
+    boughtAnimals: [],
   };
 }
 
 function hydrateState(raw) {
   const base = createInitialState();
   const s = { ...base, ...raw };
-  if (raw.dayNum == null) {
-    // pre-calendar save: "Day N" becomes N-1 days after the new seed's first Spring day
-    s.dayNum = base.dayNum + Math.max(0, (Number(raw.day) || 1) - 1);
-    delete s.day;
+  const now = Date.now() + (Number(s.debugTimeOffsetMs) || 0);
+  const ws = weeklyState(now);
+  delete s.dayNum;
+  delete s.day;
+  s.debugTimeOffsetMs = Number(s.debugTimeOffsetMs) || 0;
+  if (s.lastUtcDay == null) s.lastUtcDay = ws.utcDay;
+  if (s.lastSeason == null) s.lastSeason = ws.season;
+  if (s.lastYear == null) s.lastYear = ws.year;
+  if (s.restedUtcDay == null) s.restedUtcDay = -1;
+
+  // Migrate legacy boolean watered tiles to 6h real-time timestamps.
+  const nextWatered = {};
+  for (const [key, val] of Object.entries(s.watered || {})) {
+    if (val === true) nextWatered[key] = now + WATER_BUFF_MS;
+    else if (typeof val === "number" && val > now) nextWatered[key] = val;
   }
+  s.watered = nextWatered;
+
+  // Migrate legacy { type, stage, grown } crops to timestamped crops.
   for (const [key, c] of Object.entries(s.crops)) {
     const def = CROPS[c.type];
-    if (!def) delete s.crops[key];
-    else if (c.grown == null) c.grown = c.stage >= 3 ? def.days : Math.round((c.stage * def.days) / 3);
+    if (!def) {
+      delete s.crops[key];
+      continue;
+    }
+    if (c.targetMs == null || c.lastTickMs == null) {
+      const migrated = createCropState(c.type, def, now, {
+        fertile: Boolean(s.fertile?.[key]),
+        wateredUntilMs: s.watered[key] || 0,
+        seasonIndex: ws.season,
+      });
+      const legacyDays = c.days || (def.growthHours <= 4 ? 4 : 8);
+      const frac = c.stage >= 3 ? 1 : Math.min(0.95, Math.max(0, (c.grown ?? (c.stage || 0)) / legacyDays));
+      migrated.progressMs = Math.round(migrated.targetMs * frac);
+      migrated.stage = cropStageFromProgress(migrated.progressMs, migrated.targetMs);
+      s.crops[key] = migrated;
+    } else {
+      c.stage = cropStageFromProgress(c.progressMs || 0, c.targetMs || 1);
+    }
   }
   s.seeds = { ...base.seeds, ...(raw.seeds || {}) };
   s.toolTier = { ...base.toolTier, ...(raw.toolTier || {}) };
@@ -430,23 +555,28 @@ function hydrateState(raw) {
   s.zoneProps = raw.zoneProps || base.zoneProps;
   s.propHp = raw.propHp || {};
   s.eggs = Array.isArray(raw.eggs) ? raw.eggs : base.eggs;
+  s.truffles = Array.isArray(raw.truffles) ? raw.truffles : base.truffles;
   s.cowBrushed = raw.cowBrushed || {};
   s.cowMilked = raw.cowMilked || {};
   s.animalPetted = raw.animalPetted || {};
   s.animalAffection = { ...base.animalAffection, ...(raw.animalAffection || {}) };
+  s.boughtAnimals = Array.isArray(raw.boughtAnimals) ? raw.boughtAnimals : [];
   s.toolIdx = Math.max(0, Math.min(TOOLS.length - 1, Number(s.toolIdx) || 0));
+  s.gender = raw.gender === "male" ? "male" : "female";
+  s.characterPicked = raw.characterPicked !== undefined ? Boolean(raw.characterPicked) : true;
   s.outfitIdx = Math.max(0, Math.min(OUTFITS.length - 1, Number(s.outfitIdx) || 0));
   if (s.zone === "mine") s.zone = "forest"; // mine floors are not saved; wake up outside
   s.mine = null;
-  if (!["farm", "town", "forest", "harbor"].includes(s.zone)) s.zone = "farm";
+  if (!["farm", "town", "town_north", "town_east", "forest", "harbor", ...Object.keys(INTERIOR_ZONES)].includes(s.zone)) s.zone = "farm";
   return s;
 }
 
 // --- Main Game Runtime ---
 async function main() {
   const { catalog, retroCatalog, world, imgs } = await loadAllAssets();
-  const MAP_W = world.width;
-  const MAP_H = world.height;
+  Object.assign(world.zones, INTERIOR_ZONES);
+  const zoneW = (z = activeZone()) => z.width || world.width;
+  const zoneH = (z = activeZone()) => z.height || world.height;
 
   const RETRO_BLDG_INDEX = Object.fromEntries((retroCatalog.sheets.buildings_retro?.names || []).map((n, i) => [n, i]));
   const RETRO_PROP_INDEX = Object.fromEntries((retroCatalog.sheets.props_retro?.names || []).map((n, i) => [n, i]));
@@ -464,6 +594,30 @@ async function main() {
     return createInitialState();
   })();
 
+  const nowMs = () => Date.now() + (state.debugTimeOffsetMs || 0);
+  window.__hearthClock = {
+    skipHours(hours) {
+      state.debugTimeOffsetMs = (state.debugTimeOffsetMs || 0) + Number(hours || 0) * HOUR_MS;
+      syncRealtimeWorld(nowMs(), true);
+      syncHud();
+      saveGame();
+      return weeklyState(nowMs());
+    },
+    skipDays(days) {
+      return this.skipHours(Number(days || 0) * 24);
+    },
+    reset() {
+      state.debugTimeOffsetMs = 0;
+      syncRealtimeWorld(nowMs(), false);
+      syncHud();
+      saveGame();
+      return weeklyState(nowMs());
+    },
+    status() {
+      return { nowMs: nowMs(), ...weeklyState(nowMs()), rainActive: isRainActive(nowMs()) };
+    },
+  };
+
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
 
@@ -480,8 +634,9 @@ async function main() {
   const npcsHere = () => villagers.filter((v) => v.zone === state.zone);
 
   function updateSchedules() {
-    const weekday = dateOf(state.dayNum).weekday;
-    const hour = state.minute / 60;
+    const now = nowMs();
+    const weekday = weeklyState(now).weekday;
+    const hour = cosmeticMinuteOfDay(now) / 60;
     for (const v of villagers) {
       const slot = scheduleSlot(v, weekday, hour);
       if (slot === v.slot) continue;
@@ -500,33 +655,56 @@ async function main() {
   }
 
   const zoneActors = {};
+  const initAnimalActor = (a) => ({
+    ...a,
+    x: a.x * SCALE,
+    y: a.y * SCALE,
+    minX: a.minX * SCALE,
+    maxX: a.maxX * SCALE,
+    minY: a.minY * SCALE,
+    maxY: a.maxY * SCALE,
+    dir: "right",
+    timer: 2,
+    vx: a.kind === "horse" ? 32 : a.kind === "cow" ? 18 : a.kind === "pig" ? 22 : 26,
+    vy: 0,
+  });
   for (const [zid, z] of Object.entries(world.zones)) {
     zoneActors[zid] = {
-      animals: (z.animals || []).map((a) => ({
-        ...a,
-        x: a.x * SCALE,
-        y: a.y * SCALE,
-        minX: a.minX * SCALE,
-        maxX: a.maxX * SCALE,
-        minY: a.minY * SCALE,
-        maxY: a.maxY * SCALE,
-        dir: "right",
-        timer: 2,
-        vx: a.kind === "cow" ? 18 : 26,
-        vy: 0,
-      })),
+      animals: (z.animals || []).map(initAnimalActor),
     };
   }
+  for (const a of state.boughtAnimals) {
+    zoneActors.farm.animals.push(initAnimalActor(a));
+  }
 
-  const startX = world.zones[state.zone].defaultSpawn.x * SCALE;
-  const startY = world.zones[state.zone].defaultSpawn.y * SCALE;
+  const TILE_CENTER_X = TILE / 2; // 16 px (centered horizontally in 32x32 square)
+  const TILE_FOOT_Y = 24;         // 24 px (boots & shadow stay completely inside 32x32 square)
+  const KEY_TO_DIR = {
+    w: "up", arrowup: "up",
+    s: "down", arrowdown: "down",
+    a: "left", arrowleft: "left",
+    d: "right", arrowright: "right",
+  };
+  const DIR_KEYS = {
+    up: ["w", "arrowup"],
+    down: ["s", "arrowdown"],
+    left: ["a", "arrowleft"],
+    right: ["d", "arrowright"],
+  };
+  const DIR_VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  const startTx = Math.floor((world.zones[state.zone].defaultSpawn.x * SCALE) / TILE);
+  const startTy = Math.floor((world.zones[state.zone].defaultSpawn.y * SCALE) / TILE);
   const player = {
-    x: startX,
-    y: startY,
+    tx: startTx,
+    ty: startTy,
+    x: startTx * TILE + TILE_CENTER_X,
+    y: startTy * TILE + TILE_FOOT_Y,
     dir: "down",
     moving: false,
     running: false,
     animT: 0,
+    step: null, // { fromX, fromY, toX, toY, toTx, toTy, dir, dist }
     action: null,
     fishing: null,
   };
@@ -536,10 +714,19 @@ async function main() {
   let shopMode = "seeds";
   let shopMsg = "";
   let bagMode = "use"; // "use", or "ship" when opened at the Shipping Bin // one-off notice shown at the top of the next shop render
+  let friendsFilter = "all";
   let dialogueQueue = [];
+  let dialogueMeta = { character: null, expression: "neutral", choices: null, choicesTitle: "Choose a reply", onDone: null };
+  let dialogueTyping = { fullText: "", shown: 0, accum: 0, cps: 46, blipTick: 0, pitch: 1.0 };
+  let selectedChoiceIdx = 0;
   let toastTimer = 0;
   let exitCooldown = 0;
   const keys = {};
+  const dirStack = [];
+  let pendingUse = null; // { smart: boolean } buffered when Space/E pressed mid-step
+  function heldMoveDir() {
+    return dirStack.length ? dirStack[dirStack.length - 1] : null;
+  }
 
   function zoneDisplayName(zid = state.zone) {
     return (world.zones[zid] || world.zones.farm).name;
@@ -560,29 +747,98 @@ async function main() {
 
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
+    const moveDir = KEY_TO_DIR[k];
+    if (moveDir && !keys[k]) {
+      const idx = dirStack.indexOf(moveDir);
+      if (idx !== -1) dirStack.splice(idx, 1);
+      dirStack.push(moveDir);
+    }
     keys[k] = true;
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
 
-    if (activeModal === "dialogue" && (k === " " || k === "e" || k === "enter")) {
-      advanceDialogue();
+    if (activeModal === "dialogue") {
+      if (dialogueTyping.shown < dialogueTyping.fullText.length) {
+        if (k === " " || k === "e" || k === "enter") {
+          completeDialogueTyping();
+          return;
+        }
+        if (k === "escape") {
+          closeModals();
+          return;
+        }
+        return;
+      }
+      const choices = dialogueQueue.length === 0 ? dialogueMeta.choices : null;
+      if (choices && choices.length) {
+        if (k === "arrowup" || k === "w") {
+          selectedChoiceIdx = (selectedChoiceIdx - 1 + choices.length) % choices.length;
+          renderDialogueChoices();
+          return;
+        }
+        if (k === "arrowdown" || k === "s") {
+          selectedChoiceIdx = (selectedChoiceIdx + 1) % choices.length;
+          renderDialogueChoices();
+          return;
+        }
+        if (k >= "1" && k <= String(Math.min(9, choices.length))) {
+          pickDialogueChoice(Number(k) - 1);
+          return;
+        }
+        if (k === " " || k === "e" || k === "enter") {
+          pickDialogueChoice(selectedChoiceIdx);
+          return;
+        }
+        if (k === "escape") {
+          closeModals();
+          return;
+        }
+      } else if (k === " " || k === "e" || k === "enter") {
+        advanceDialogue();
+        return;
+      } else if (k === "escape") {
+        closeModals();
+        return;
+      }
       return;
     }
     if (activeModal) {
-      if (k === "escape" || (k === "f" && activeModal === "friends") || (k === "b" && activeModal === "bag")) closeModals();
+      if (k === "escape" || (k === "f" && activeModal === "friends") || (k === "b" && activeModal === "bag") || (k === "g" && activeModal === "char")) {
+        if (activeModal === "char") state.characterPicked = true;
+        closeModals();
+      }
       return;
     }
 
     if (k >= "1" && k <= "9") selectTool(Number(k) - 1);
     if (k === "0") selectTool(9);
     if (k === "q") cycleSeed();
+    if (k === "g") toggleGender();
     if (k === "o") cycleOutfit();
     if (k === "m") toggleMute();
     if (k === "f") openModal("friends");
     if (k === "b") openModal("bag");
-    if (k === " ") useToolOrInteract(false);
-    if (k === "e") useToolOrInteract(true);
+    if (k === " ") {
+      if (player.step) pendingUse = { smart: false };
+      else useToolOrInteract(false);
+    }
+    if (k === "e") {
+      if (player.step) pendingUse = { smart: true };
+      else useToolOrInteract(true);
+    }
   });
-  window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+  window.addEventListener("keyup", (e) => {
+    const k = e.key.toLowerCase();
+    keys[k] = false;
+    const moveDir = KEY_TO_DIR[k];
+    if (moveDir && !DIR_KEYS[moveDir].some((dk) => keys[dk])) {
+      const idx = dirStack.indexOf(moveDir);
+      if (idx !== -1) dirStack.splice(idx, 1);
+    }
+  });
+  window.addEventListener("blur", () => {
+    for (const k of Object.keys(keys)) keys[k] = false;
+    dirStack.length = 0;
+  });
   window.addEventListener("wheel", (e) => {
     if (activeModal) return;
     const step = e.deltaY > 0 ? 1 : -1;
@@ -594,6 +850,7 @@ async function main() {
     b.addEventListener("click", () => selectTool(Number(b.dataset.tool)));
   });
   $("seed-pill").addEventListener("click", cycleSeed);
+  $("btn-farmer").addEventListener("click", () => openModal("char"));
   $("btn-outfit").addEventListener("click", cycleOutfit);
   $("btn-mute").addEventListener("click", toggleMute);
   $("btn-help").addEventListener("click", () => openModal("help"));
@@ -603,36 +860,68 @@ async function main() {
   $("bag-close").addEventListener("click", closeModals);
   $("inv-pill").addEventListener("click", () => openModal("bag"));
   $("shop-close").addEventListener("click", closeModals);
-  $("dialogue-box").addEventListener("click", advanceDialogue);
+  $("dialogue-box").addEventListener("click", () => {
+    if (dialogueTyping.shown < dialogueTyping.fullText.length) {
+      completeDialogueTyping();
+      return;
+    }
+    if (dialogueQueue.length === 0 && dialogueMeta.choices?.length) return;
+    advanceDialogue();
+  });
+  $("char-close").addEventListener("click", () => {
+    state.characterPicked = true;
+    closeModals();
+    saveGame();
+  });
+  $("char-start").addEventListener("click", () => {
+    state.characterPicked = true;
+    sfx.heart();
+    closeModals();
+    syncHud();
+    saveGame();
+  });
+  document.querySelectorAll(".char-pick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.gender = btn.dataset.gender === "male" ? "male" : "female";
+      renderCharCreator();
+      syncHud();
+      saveGame();
+    });
+  });
+  document.querySelectorAll(".char-outfit-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.outfitIdx = Number(btn.dataset.outfit) || 0;
+      renderCharCreator();
+      syncHud();
+      saveGame();
+    });
+  });
+  document.querySelectorAll(".friends-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      friendsFilter = btn.dataset.filter || "all";
+      document.querySelectorAll(".friends-tab").forEach((b) => b.classList.toggle("active", b === btn));
+      renderFriends();
+    });
+  });
   $("sleep-continue").addEventListener("click", finishSleep);
   $("btn-reset").addEventListener("click", () => {
     if (confirm("Start a fresh Wickstead Hollow save? Your current farm will be lost.")) {
       localStorage.removeItem("mineral_town_v2");
       localStorage.removeItem("mineral_town_hd_v1");
       state = createInitialState();
-      player.x = world.zones.farm.defaultSpawn.x * SCALE;
-      player.y = world.zones.farm.defaultSpawn.y * SCALE;
+      zoneActors.farm.animals = world.zones.farm.animals.map(initAnimalActor);
+      const rtx = Math.floor((world.zones.farm.defaultSpawn.x * SCALE) / TILE);
+      const rty = Math.floor((world.zones.farm.defaultSpawn.y * SCALE) / TILE);
+      snapPlayerToTile(rtx, rty);
+      player.dir = "down";
+      player.action = null;
       player.fishing = null;
+      pendingUse = null;
       closeModals();
       showZoneToast(zoneDisplayName("farm"));
       syncHud();
+      openModal("char");
     }
-  });
-
-  canvas.addEventListener("click", (e) => {
-    if (activeModal) return;
-    const rect = canvas.getBoundingClientRect();
-    const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
-    const cy = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
-    const wx = cx + cam.x;
-    const wy = cy + cam.y;
-    if (!player.fishing) {
-      const dx = wx - player.x;
-      const dy = wy - (player.y - 8);
-      if (Math.abs(dx) > Math.abs(dy)) player.dir = dx >= 0 ? "right" : "left";
-      else player.dir = dy >= 0 ? "down" : "up";
-    }
-    useToolOrInteract(false);
   });
 
   function selectTool(idx) {
@@ -651,9 +940,18 @@ async function main() {
     }
     syncHud();
   }
+  function toggleGender() {
+    state.gender = state.gender === "female" ? "male" : "female";
+    state.characterPicked = true;
+    if (activeModal === "char") renderCharCreator();
+    syncHud();
+    saveGame();
+  }
   function cycleOutfit() {
     state.outfitIdx = (state.outfitIdx + 1) % OUTFITS.length;
+    if (activeModal === "char") renderCharCreator();
     syncHud();
+    saveGame();
   }
   function toggleMute() {
     sfx.muted = !sfx.muted;
@@ -661,6 +959,40 @@ async function main() {
   }
   function saveGame() {
     try { localStorage.setItem("mineral_town_v2", JSON.stringify(state)); } catch {}
+  }
+
+  function currentFarmerPortraitObj() {
+    const g = state.gender === "female" ? "female" : "male";
+    const oIdx = Math.max(0, Math.min(2, Number(state.outfitIdx) || 0));
+    const key = `farmer_${g}_${oIdx}`;
+    return {
+      id: key,
+      portraitKey: key,
+      gender: g,
+      portrait: window.farmerPortraitSpec ? farmerPortraitSpec(g, oIdx) : null,
+    };
+  }
+
+  function renderCharCreator() {
+    document.querySelectorAll(".char-pick-btn").forEach((b) =>
+      b.classList.toggle("active", b.dataset.gender === state.gender)
+    );
+    document.querySelectorAll(".char-outfit-btn").forEach((b) =>
+      b.classList.toggle("active", Number(b.dataset.outfit) === state.outfitIdx)
+    );
+    const spCanvas = $("char-preview-sprite");
+    if (spCanvas) {
+      const g = spCanvas.getContext("2d");
+      g.clearRect(0, 0, spCanvas.width, spCanvas.height);
+      g.imageSmoothingEnabled = false;
+      const prefix = state.gender === "female" ? "farmer_f_" : "farmer_";
+      const sheet = imgs[`${prefix}${OUTFITS[state.outfitIdx]}`];
+      if (sheet) g.drawImage(sheet, 0, 0, 24, 32, 8, 8, 48, 64);
+    }
+    const pCanvas = $("char-preview-portrait");
+    if (pCanvas && window.renderCharacterPortrait) {
+      renderCharacterPortrait(pCanvas, currentFarmerPortraitObj(), "happy");
+    }
   }
 
   function openModal(name, mode = "seeds") {
@@ -674,6 +1006,9 @@ async function main() {
       $("sleep-modal").classList.remove("hidden");
     } else if (name === "help") {
       $("help-modal").classList.remove("hidden");
+    } else if (name === "char") {
+      renderCharCreator();
+      $("char-modal").classList.remove("hidden");
     } else if (name === "bag") {
       bagMode = mode === "ship" ? "ship" : "use";
       renderBag();
@@ -682,30 +1017,204 @@ async function main() {
       renderFriends();
       $("friends-modal").classList.remove("hidden");
     } else if (name === "dialogue") {
-      $("dialogue-box").classList.remove("hidden");
+      $("dialogue-overlay").classList.remove("hidden");
     }
   }
   function closeModals() {
     activeModal = null;
-    ["dialogue-box", "shop-modal", "sleep-modal", "help-modal", "friends-modal", "bag-modal"].forEach((id) =>
-      $(id).classList.add("hidden")
+    ["dialogue-overlay", "dlg-choices", "char-modal", "shop-modal", "sleep-modal", "help-modal", "friends-modal", "bag-modal"].forEach((id) => {
+      const el = $(id);
+      if (el) el.classList.add("hidden");
+    });
+  }
+
+  function isTypingDialogue() {
+    return dialogueTyping.shown < dialogueTyping.fullText.length;
+  }
+
+  function startDialogueTyping(text) {
+    const clean = String(text || "...");
+    const npcPitch = dialogueMeta.character?.voicePitch || 1.0;
+    const pitch = dialogueMeta.isPlayerTurn ? (state.gender === "female" ? 1.18 : 0.94) : npcPitch;
+    dialogueTyping = { fullText: clean, shown: 0, accum: 0, cps: 46, blipTick: 0, pitch };
+    $("dlg-text").textContent = "";
+    renderDialogueChoices();
+    renderDialoguePortrait();
+  }
+
+  function completeDialogueTyping() {
+    dialogueTyping.shown = dialogueTyping.fullText.length;
+    $("dlg-text").textContent = dialogueTyping.fullText;
+    renderDialogueChoices();
+    renderDialoguePortrait();
+  }
+
+  function renderDialoguePortrait(now = performance.now()) {
+    const dlgBox = $("dialogue-box");
+    const spEl = $("dlg-speaker");
+    const playerWrap = $("dlg-player-portrait-wrap");
+    const wrap = $("dlg-portrait-wrap");
+    const bondWrap = $("dlg-bond-wrap");
+    const playerSpeaking = $("dlg-player-speaking");
+    const npcSpeaking = $("dlg-npc-speaking");
+    const c = dialogueMeta.character;
+    if (!c || !window.renderCharacterPortrait) {
+      playerWrap.classList.add("hidden");
+      wrap.classList.add("hidden");
+      bondWrap.classList.add("hidden");
+      dlgBox.classList.remove("has-dual-portraits");
+      spEl.classList.remove("is-player");
+      return;
+    }
+
+    const typing = isTypingDialogue();
+    const choicesVisible = !typing && dialogueQueue.length === 0 && Boolean(dialogueMeta.choices?.length);
+    const playerReplying = Boolean(dialogueMeta.isPlayerTurn);
+    const playerHighlighted = playerReplying || choicesVisible;
+
+    dlgBox.classList.add("has-dual-portraits");
+    spEl.classList.toggle("is-player", playerReplying);
+    $("dlg-player-name").textContent = "You";
+    $("dlg-npc-name").textContent = c.name;
+
+    playerSpeaking.classList.toggle("hidden", !(playerReplying && typing) && !choicesVisible);
+    playerSpeaking.textContent = choicesVisible && !playerReplying ? "Your Turn" : "Talking";
+    npcSpeaking.classList.toggle("hidden", playerHighlighted || !typing);
+
+    playerWrap.classList.remove("hidden");
+    playerWrap.classList.toggle("portrait-active", playerHighlighted);
+    playerWrap.classList.toggle("portrait-listening", !playerHighlighted);
+    renderCharacterPortrait(
+      $("dlg-player-portrait"),
+      currentFarmerPortraitObj(),
+      playerReplying ? (dialogueMeta.playerExpression || "happy") : "neutral",
+      { now, talking: playerReplying && typing }
     );
+
+    wrap.classList.remove("hidden");
+    wrap.classList.toggle("portrait-active", !playerHighlighted);
+    wrap.classList.toggle("portrait-listening", playerHighlighted);
+    renderCharacterPortrait(
+      $("dlg-portrait"),
+      c,
+      dialogueMeta.expression || "neutral",
+      { now, talking: !playerHighlighted && typing }
+    );
+
+    if (c.romanceable) {
+      const f = friend(c.id);
+      const tier = heartTierOf(f.pts);
+      const isPartner = f.status === "dating" || f.status === "engaged";
+      bondWrap.classList.remove("hidden");
+      if (window.renderBondBloom) renderBondBloom($("dlg-bond"), tier.hex, tier.border, isPartner);
+      const statusTxt = f.status === "engaged" ? " 💍" : f.status === "dating" ? " Dating" : "";
+      $("dlg-bond-label").textContent = `${tier.hearts}★${statusTxt}`;
+    } else {
+      bondWrap.classList.add("hidden");
+    }
   }
-  function say(speaker, lines, onDone = null) {
-    dialogueQueue = lines.map((text) => ({ speaker, text }));
-    dialogueQueue._onDone = onDone;
+
+  function renderDialogueChoices() {
+    const box = $("dlg-choices");
+    const list = $("dlg-choices-list");
+    if (isTypingDialogue()) {
+      box.classList.add("hidden");
+      $("dlg-star").classList.add("hidden");
+      $("dlg-hint").textContent = "[Space / E to finish line]";
+      return;
+    }
+    const choices = dialogueQueue.length === 0 ? dialogueMeta.choices : null;
+    if (!choices || !choices.length) {
+      box.classList.add("hidden");
+      $("dlg-star").classList.remove("hidden");
+      $("dlg-hint").textContent = "[Space / E / Click to continue]";
+      return;
+    }
+    selectedChoiceIdx = Math.max(0, Math.min(choices.length - 1, selectedChoiceIdx));
+    $("dlg-choices-title").textContent = dialogueMeta.choicesTitle || "Choose a reply";
+    list.innerHTML = "";
+    choices.forEach((ch, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dlg-choice-btn" + (idx === selectedChoiceIdx ? " selected" : "");
+      btn.innerHTML = `<span class="dlg-choice-arrow">▶</span><span class="dlg-choice-label"></span><span class="dlg-choice-num">${idx + 1}</span>`;
+      btn.querySelector(".dlg-choice-label").textContent = ch.label;
+      btn.addEventListener("mouseenter", () => {
+        selectedChoiceIdx = idx;
+        list.querySelectorAll(".dlg-choice-btn").forEach((b, i) => b.classList.toggle("selected", i === idx));
+      });
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        pickDialogueChoice(idx);
+      });
+      list.appendChild(btn);
+    });
+    box.classList.remove("hidden");
+    $("dlg-star").classList.add("hidden");
+    $("dlg-hint").textContent = "[↑/↓ + E or Click an option]";
+  }
+
+  function pickDialogueChoice(idx) {
+    const choices = dialogueMeta.choices;
+    if (!choices || !choices[idx]) return;
+    const picked = choices[idx];
+    dialogueMeta.choices = null;
+    $("dlg-choices").classList.add("hidden");
+    if (picked.action) picked.action();
+    else closeModals();
+  }
+
+  function say(speaker, lines, onDone = null, opts = {}) {
+    const cleanLines = Array.isArray(lines) && lines.length ? lines : ["..."];
+    dialogueQueue = cleanLines.map((entry) =>
+      typeof entry === "string"
+        ? { speaker, text: entry, isPlayer: false }
+        : {
+            speaker: entry.isPlayer ? (entry.speaker || "You") : (entry.speaker || speaker),
+            text: entry.text,
+            expression: entry.expression,
+            isPlayer: Boolean(entry.isPlayer),
+          }
+    );
+    dialogueMeta = {
+      character: opts.character || null,
+      expression: opts.expression || "neutral",
+      playerExpression: opts.playerExpression || "happy",
+      isPlayerTurn: false,
+      choices: opts.choices || null,
+      choicesTitle: opts.choicesTitle || "Choose a reply",
+      onDone,
+    };
+    selectedChoiceIdx = 0;
     const first = dialogueQueue.shift();
+    dialogueMeta.isPlayerTurn = Boolean(first.isPlayer);
+    if (first.isPlayer) {
+      if (first.expression) dialogueMeta.playerExpression = first.expression;
+    } else if (first.expression) {
+      dialogueMeta.expression = first.expression;
+    }
     $("dlg-speaker").textContent = first.speaker;
-    $("dlg-text").textContent = first.text;
     openModal("dialogue");
+    startDialogueTyping(first.text);
   }
+
   function advanceDialogue() {
+    if (isTypingDialogue()) {
+      completeDialogueTyping();
+      return;
+    }
     if (dialogueQueue.length > 0) {
       const next = dialogueQueue.shift();
+      dialogueMeta.isPlayerTurn = Boolean(next.isPlayer);
+      if (next.isPlayer) {
+        if (next.expression) dialogueMeta.playerExpression = next.expression;
+      } else if (next.expression) {
+        dialogueMeta.expression = next.expression;
+      }
       $("dlg-speaker").textContent = next.speaker;
-      $("dlg-text").textContent = next.text;
+      startDialogueTyping(next.text);
     } else {
-      const done = dialogueQueue._onDone;
+      const done = dialogueMeta.onDone;
       closeModals();
       if (done) done();
     }
@@ -769,7 +1278,7 @@ async function main() {
         row.innerHTML = `
           <div>
             <strong>${c.name} Seeds</strong> (Owned: ${owned})
-            <small>Sells for ${c.sellPrice} G · ${c.days} days${c.regrow ? ` · Regrows every ${c.regrow} days` : ""} · ${seasons}</small>
+            <small>Sells for ${c.sellPrice} G · ${c.growthHours}h${c.regrowHours ? ` · Regrows every ${c.regrowHours}h (×${c.maxPicks})` : ""} · ${seasons}</small>
           </div>
           <button ${state.gold < c.seedPrice ? "disabled" : ""}>Buy (${c.seedPrice} G)</button>
         `;
@@ -851,51 +1360,154 @@ async function main() {
         { name: "Berry Shortcake", desc: "Restores full 100 Stamina immediately.", sta: 100, price: 120 },
       ];
       for (const m of menu) {
-        const row = document.createElement("div");
-        row.className = "shop-row";
-        row.innerHTML = `
-          <div>
-            <strong>${m.name}</strong>
-            <small>${m.desc}</small>
-          </div>
-          <button ${state.gold < m.price ? "disabled" : ""}>Order (${m.price} G)</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => {
-          if (state.gold < m.price) return;
+        addShopRow(m.name, m.desc, `Order (${m.price} G)`, state.gold >= m.price, () => {
           state.gold -= m.price;
           state.stamina = Math.min(100, state.stamina + m.sta);
           sfx.heart();
-          renderShop();
-          syncHud();
-          saveGame();
         });
-        list.appendChild(row);
       }
+    } else if (shopMode === "poultry") {
+      $("shop-title").textContent = "Meadowbrook Livestock & Poultry — One-Stop Farm Shop";
+      addShopNote("New animals settle straight into your farm Pasture, Pigpen, or Horse Ranch!");
+      const PET_NAMES = ["Sunny", "Biscuit", "Nutmeg", "Pebble", "Mochi", "Buttercup", "Rosy", "Dandelion", "Pepper", "Bramble", "Clover", "Chestnut"];
+      const buyAnimal = (kind, sheet, label, price, homeDesc) => {
+        addShopRow(label, homeDesc, `${price} G`, state.gold >= price, () => {
+          state.gold -= price;
+          const idx = state.boughtAnimals.length + 1;
+          const name = `${PET_NAMES[idx % PET_NAMES.length]}${idx >= PET_NAMES.length ? " " + idx : ""}`;
+          let bounds;
+          if (kind === "pig") {
+            bounds = {
+              x: (5.5 + (idx % 5)) * SRC_TILE,
+              y: 22.5 * SRC_TILE,
+              minX: 5.2 * SRC_TILE,
+              maxX: 11.2 * SRC_TILE,
+              minY: 21.8 * SRC_TILE,
+              maxY: 23.6 * SRC_TILE,
+            };
+          } else if (kind === "horse") {
+            bounds = {
+              x: (25.8 + (idx % 6)) * SRC_TILE,
+              y: 22.4 * SRC_TILE,
+              minX: 25.5 * SRC_TILE,
+              maxX: 32 * SRC_TILE,
+              minY: 21.2 * SRC_TILE,
+              maxY: 23.8 * SRC_TILE,
+            };
+          } else {
+            bounds = {
+              x: (25 + (idx % 9)) * SRC_TILE,
+              y: (12 + (idx % 4)) * SRC_TILE,
+              minX: 24 * SRC_TILE,
+              maxX: 34 * SRC_TILE,
+              minY: 11 * SRC_TILE,
+              maxY: 16 * SRC_TILE,
+            };
+          }
+          const rec = {
+            id: `pet_${Date.now()}_${idx}`,
+            name,
+            kind,
+            sheet,
+            ...bounds,
+          };
+          state.boughtAnimals.push(rec);
+          state.animalAffection[rec.id] = 0;
+          zoneActors.farm.animals.push(initAnimalActor(rec));
+          sfx.heart();
+          const penName = kind === "pig" ? "Pigpen" : kind === "horse" ? "Horse Ranch" : "pasture";
+          shopMsg = `${name} arrived at your farm ${penName}!`;
+        });
+      };
+      buyAnimal("chicken", "chicken_white", "White Laying Hen", 400, "Lays fresh morning Eggs in your Coop pasture.");
+      buyAnimal("chicken", "chicken_brown", "Brown Laying Hen", 450, "Lays fresh morning Eggs in your Coop pasture.");
+      buyAnimal("cow", "cow_white", "Dairy Cow", 1200, "Produces rich Fresh or Gold Milk in your Barn pasture.");
+      buyAnimal("pig", "animals_exp", "Pink Truffle Pig", 900, "Joins your Farm Pigpen & roots up Forest Truffles (260 G) each morning.");
+      buyAnimal("horse", "animals_exp", "Chestnut Ranch Horse", 1800, "Joins your Horse Ranch paddock outside the Farm Stable.");
+      addShopRow("Bag of Fodder (×5)", "Add +5 Fodder for Workbench Compost.", "20 G", state.gold >= 20, () => {
+        state.gold -= 20;
+        state.fodder += 5;
+        sfx.coin();
+      });
+    } else if (shopMode === "clinic") {
+      $("shop-title").textContent = "Brindlewick Clinic — Care & Tonics";
+      addShopRow("Full Medical Checkup", "Restores full 100 Stamina on the spot.", "100 G", state.gold >= 100, () => {
+        state.gold -= 100;
+        state.stamina = 100;
+        sfx.morning();
+      });
+      for (const [id, price, desc] of [
+        ["tonic", 90, "Herbal Tonic (+40 Stamina from your bag)."],
+        ["bodigizer-xl", 220, "Dr. Iris's strongest tonic (+100 Stamina from your bag)."],
+      ]) {
+        const room = bagRoom(state.bag, id) > 0;
+        addShopRow(ITEMS[id].label, desc, room ? `${price} G` : "Bag full", state.gold >= price && room, () => {
+          state.gold -= price;
+          bagAdd(state.bag, id, 1);
+          sfx.coin();
+        });
+      }
+    } else if (shopMode === "winery" || shopMode === "bakery") {
+      $("shop-title").textContent = shopMode === "winery" ? "Suncrest Winery — Vintage Cellar" : "Sweet Hearth Bakery — Fresh Ovens";
+      const stock = shopMode === "winery"
+        ? [["grape-juice", 80, "Refreshing juice (+35 Stamina from bag)."], ["apple-cider", 110, "Warm spiced orchard cider (+45 Stamina)."], ["vintage-wine", 180, "Fine aged Suncrest bottle (+60 Stamina or loved gift)."]]
+        : [["country-bread", 50, "Crisp crusted loaf (+30 Stamina from bag)."], ["honey-muffin", 85, "Sweet golden muffin (+50 Stamina)."], ["berry-tart", 160, "Rich strawberry tart (+90 Stamina)."]];
+      for (const [id, price, desc] of stock) {
+        const room = bagRoom(state.bag, id) > 0;
+        addShopRow(ITEMS[id].label, desc, room ? `${price} G` : "Bag full", state.gold >= price && room, () => {
+          state.gold -= price;
+          bagAdd(state.bag, id, 1);
+          sfx.coin();
+        });
+      }
+    } else if (shopMode === "carpenter") {
+      $("shop-title").textContent = "Oden's Woodshop — Lumber & Supplies";
+      addShopRow("Seasoned Timber (×10)", "Adds +10 Wood for forging & Workbench crafting.", "80 G", state.gold >= 80, () => {
+        state.gold -= 80;
+        state.wood += 10;
+        sfx.hammer();
+      });
+      addShopRow("Quarried Stone (×10)", "Adds +10 Stone for Sprinklers & crafting.", "90 G", state.gold >= 90, () => {
+        state.gold -= 90;
+        state.stone += 10;
+        sfx.hammer();
+      });
+      addShopRow("Aged Soil Compost", "Add 1 Compost to your bag for crops.", "35 G", state.gold >= 35 && bagRoom(state.bag, "compost") > 0, () => {
+        state.gold -= 35;
+        bagAdd(state.bag, "compost", 1);
+        sfx.coin();
+      });
     }
   }
 
-  function currentSeason() { return seasonAt(state.worldSeed, state.dayNum); }
+  function currentSeason() { return weeklyState(nowMs()).season; }
 
   function shopClosedLine(v) {
     const h = v.hours;
-    const hour = (state.minute / 60) % 24;
+    const now = nowMs();
+    const hour = (cosmeticMinuteOfDay(now) / 60) % 24;
     const fmt = (hr) => `${hr % 12 || 12} ${hr < 12 ? "AM" : "PM"}`;
     const dayName = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][h.closedDay];
     const hours = `We're open ${fmt(h.open)} – ${fmt(h.close)}${dayName ? `, closed ${dayName}s` : ""}.`;
-    if (dateOf(state.dayNum).weekday === h.closedDay || hour < h.open || hour >= h.close) return `Sorry, we're closed right now. ${hours}`;
+    if (weeklyState(now).weekday === h.closedDay || hour < h.open || hour >= h.close) return `Sorry, we're closed right now. ${hours}`;
     return null;
   }
 
-  // --- Friendship ---
+  // --- Friendship & Romance ---
   function friend(id) {
-    return (state.friends[id] ||= { pts: 0, met: false, talked: -1, gifted: -1, rewarded: false });
+    const f = (state.friends[id] ||= { pts: 0, met: false, talked: -1, gifted: -1, chatted: -1, flirted: -1, dated: -1, status: "friend", rewarded: false });
+    if (f.chatted == null) f.chatted = -1;
+    if (f.flirted == null) f.flirted = -1;
+    if (f.dated == null) f.dated = -1;
+    if (!f.status) f.status = "friend";
+    return f;
   }
   function heartsLabel(id) {
     const h = heartsOf(friend(id).pts);
-    return "♥".repeat(h) + "♡".repeat(MAX_HEARTS - h);
+    return "★".repeat(h) + "☆".repeat(MAX_HEARTS - h);
   }
   function isBirthday(c) {
-    const d = dateOf(state.dayNum);
+    const d = weeklyState(nowMs());
     return d.month === c.birthday[0] && d.day === c.birthday[1];
   }
   function addPoints(c, pts) {
@@ -917,51 +1529,294 @@ async function main() {
     return [c.reward.text];
   }
 
+  function hasRingItem() {
+    if (state.held && (state.held.id === "jewel-diamond" || state.held.id === "jewel-silver")) return state.held.id;
+    if (bagCount(state.bag, "jewel-diamond") > 0) return "jewel-diamond";
+    if (bagCount(state.bag, "jewel-silver") > 0) return "jewel-silver";
+    return null;
+  }
+  function consumeRingItem(id) {
+    if (state.held && state.held.id === id) { state.held = null; return; }
+    bagRemove(state.bag, id, 1);
+  }
+
+  function startTopicChat(v) {
+    const today = weeklyState(nowMs()).utcDay;
+    const topics = getChatTopics(v);
+    const topic = topics[Math.abs(today + friend(v.id).pts) % topics.length];
+    const choices = topic.options.map((opt) => ({
+      label: opt.label,
+      action: () => {
+        const f = friend(v.id);
+        let ptsMsg = "";
+        if (f.chatted !== today) {
+          f.chatted = today;
+          addPoints(v, opt.pts || 20);
+          sfx.heart();
+          spawnParticles(v.x, v.y - 70, "#ffaa33", 1, "✦");
+        } else {
+          ptsMsg = "";
+        }
+        const replyLines = [
+          { isPlayer: true, speaker: "You", expression: opt.playerExpr || "happy", text: `"${opt.label}"` },
+          { speaker: v.name, expression: opt.expr || "happy", text: opt.reply + ptsMsg },
+          ...rewardLines(v).map((t) => ({ speaker: v.name, expression: "happy", text: t })),
+        ];
+        say(v.name, replyLines, null, {
+          character: v,
+          expression: opt.expr || "happy",
+          choicesTitle: `${v.name}`,
+          choices: [
+            { label: "Talk some more", action: () => openNpcMenu(v, "What else is on your mind?", "happy") },
+            { label: "Goodbye", action: () => closeModals() },
+          ],
+        });
+        syncHud();
+        saveGame();
+      },
+    }));
+    say(v.name, [topic.prompt], null, {
+      character: v,
+      expression: topic.expr || "happy",
+      choicesTitle: "Your Reply to " + v.name,
+      choices,
+    });
+  }
+
+  function startNpcDate(v) {
+    const today = weeklyState(nowMs()).utcDay;
+    const rom = v.romance;
+    if (!rom) return;
+    const choices = rom.dateOptions.map((opt) => ({
+      label: opt.label,
+      action: () => {
+        const f = friend(v.id);
+        if (f.dated !== today) {
+          f.dated = today;
+          addPoints(v, opt.pts || 35);
+          sfx.heart();
+          spawnParticles(v.x, v.y - 70, "#ff8fb8", 1, "✿✦");
+        }
+        say(v.name, [
+          { isPlayer: true, speaker: "You", expression: opt.playerExpr || "blush", text: `"${opt.label}"` },
+          { speaker: v.name, expression: opt.expr || "blush", text: opt.reply },
+          ...rewardLines(v).map((t) => ({ speaker: v.name, expression: "happy", text: t })),
+        ], null, {
+          character: v,
+          expression: opt.expr || "blush",
+        });
+        syncHud();
+        saveGame();
+      },
+    }));
+    choices.push({ label: "Maybe another time", action: () => openNpcMenu(v, "Anytime! Just let me know.", "happy") });
+    say(v.name, [rom.datePrompt], null, {
+      character: v,
+      expression: "blush",
+      choicesTitle: "Outing Invitation",
+      choices,
+    });
+  }
+
+  function openNpcMenu(v, promptText, extraExpr = "neutral") {
+    const today = weeklyState(nowMs()).utcDay;
+    const f = friend(v.id);
+    const hearts = heartsOf(f.pts);
+    const choices = [];
+
+    choices.push({ label: "Chat", action: () => startTopicChat(v) });
+
+    if (v.slot?.shop) {
+      choices.push({
+        label: "Browse Shop",
+        action: () => {
+          const closed = shopClosedLine(v);
+          if (closed) say(v.name, [closed], null, { character: v, expression: "neutral" });
+          else openModal("shop", SHOP_MODE[v.id]);
+        },
+      });
+    }
+
+    if (state.held) {
+      choices.push({ label: `Give ${state.held.label}`, action: () => giveGift(v) });
+    }
+
+    if (v.romanceable && v.romance) {
+      choices.push({
+        label: "Compliment / Flirt ✦",
+        action: () => {
+          const tierIdx = Math.min(2, Math.floor(hearts / 3));
+          if (f.flirted !== today) {
+            f.flirted = today;
+            addPoints(v, 20);
+            sfx.heart();
+            spawnParticles(v.x, v.y - 70, "#ff8fb8", 1, "✿");
+          }
+          say(v.name, [
+            { isPlayer: true, speaker: "You", expression: "blush", text: `"You always make Brindlewick brighter, ${v.name}!"` },
+            { speaker: v.name, expression: "blush", text: v.romance.flirt[tierIdx] },
+            ...rewardLines(v).map((t) => ({ speaker: v.name, expression: "happy", text: t })),
+          ], null, {
+            character: v,
+            expression: "blush",
+            choicesTitle: `${v.name}`,
+            choices: [
+              { label: "Keep talking", action: () => openNpcMenu(v, "Hehe, what else did you want to say?", "laughing") },
+              { label: "Goodbye", action: () => closeModals() },
+            ],
+          });
+          syncHud();
+          saveGame();
+        },
+      });
+
+      if (hearts >= 4) {
+        choices.push({ label: "Invite Outing ✦", action: () => startNpcDate(v) });
+      }
+      if (hearts >= 6 && f.status === "friend") {
+        choices.push({
+          label: "Confess Feelings ✦",
+          action: () => {
+            f.status = "dating";
+            addPoints(v, 50);
+            sfx.heart();
+            spawnParticles(v.x, v.y - 70, "#ff8fb8", 8, "✿ Partners!");
+            say(v.name, [
+              { isPlayer: true, speaker: "You", expression: "blush", text: `"${v.name}... I've fallen for you. Will you go out with me?"` },
+              { speaker: v.name, expression: "blush", text: v.romance.confess },
+              ...rewardLines(v).map((t) => ({ speaker: v.name, expression: "happy", text: t })),
+            ], null, {
+              character: v,
+              expression: "blush",
+            });
+            syncHud();
+            saveGame();
+          },
+        });
+      }
+      if (hearts >= 8 && f.status === "dating") {
+        choices.push({
+          label: "Propose Marriage 💍",
+          action: () => {
+            const ringId = hasRingItem();
+            if (!ringId && hearts < 10) {
+              say(v.name, ["Wait... are you asking what I think you're asking? Craft a Silver or Diamond Ring at your Workbench first!"], null, {
+                character: v,
+                expression: "surprised",
+              });
+              return;
+            }
+            if (ringId) consumeRingItem(ringId);
+            f.status = "engaged";
+            addPoints(v, 100);
+            sfx.morning();
+            spawnParticles(v.x, v.y - 70, "#ffe066", 12, "💍 Engaged!");
+            say(v.name, [
+              { isPlayer: true, speaker: "You", expression: "blush", text: `"${v.name}, I want to spend my life on the farm with you. Will you marry me?"` },
+              { speaker: v.name, expression: "happy", text: v.romance.propose },
+              ...rewardLines(v).map((t) => ({ speaker: v.name, expression: "happy", text: t })),
+            ], null, {
+              character: v,
+              expression: "happy",
+            });
+            syncHud();
+            saveGame();
+          },
+        });
+      }
+    }
+
+    if (v.id === "sable") {
+      choices.push({
+        label: "Ask Weather Almanac",
+        action: () => say(v.name, [
+          { isPlayer: true, speaker: "You", expression: "happy", text: '"What does the sky say about this week\'s weather, Sable?"' },
+          ...forecastLines().map((t) => ({ speaker: v.name, expression: "happy", text: t })),
+        ], null, { character: v, expression: "happy" }),
+      });
+    } else if (v.id === "johnny") {
+      choices.push({
+        label: "Ask Town Report",
+        action: () => say(v.name, [
+          { isPlayer: true, speaker: "You", expression: "happy", text: '"How is Brindlewick doing lately, Mayor?"' },
+          { speaker: v.name, expression: "happy", text: `Wickstead Hollow has shipped ${state.totalShippedGold || 0} G since you arrived. Splendid!` },
+          { speaker: v.name, expression: "happy", text: "Curious when the weekly seasons turn? Ask Sable in Pinewood Forest for the global weather almanac." },
+        ], null, { character: v, expression: "happy" }),
+      });
+    } else {
+      const favLabel = v.loves?.[0] ? (ITEMS[v.loves[0]]?.label || v.loves[0]) : "homegrown crops";
+      choices.push({
+        label: "Ask Schedule & Favorites",
+        action: () => say(v.name, [
+          { isPlayer: true, speaker: "You", expression: "happy", text: `"Where do you usually hang out, ${v.name}, and what do you like?"` },
+          { speaker: v.name, expression: "happy", text: `My usual spots: ${v.hint}.` },
+          { speaker: v.name, expression: "happy", text: `If you're curious, my birthday is ${MONTHS[v.birthday[0]]} ${v.birthday[1]}, and I especially love ${favLabel}!` },
+        ], null, { character: v, expression: "happy" }),
+      });
+    }
+
+    choices.push({ label: "Goodbye", action: () => closeModals() });
+
+    say(v.name, [promptText], null, {
+      character: v,
+      expression: extraExpr,
+      choicesTitle: `${v.name} · ${v.role}`,
+      choices,
+    });
+  }
+
   function talkTo(v) {
+    const today = weeklyState(nowMs()).utcDay;
     const f = friend(v.id);
     const firstMeeting = !f.met;
+    const dx = player.x - v.x;
+    const dy = player.y - v.y;
+    if (Math.abs(dx) > Math.abs(dy)) v.dir = dx >= 0 ? "right" : "left";
+    else v.dir = "down";
+
     const lines = [];
     if (firstMeeting) lines.push(v.intro);
     else if (isBirthday(v)) lines.push("It's my birthday today! Thanks for stopping by.");
     else {
       const tier = v.lines[Math.min(2, Math.floor(heartsOf(f.pts) / 3))];
-      lines.push(tier[state.dayNum % tier.length]);
+      lines.push(tier[Math.abs(today) % tier.length]);
     }
     f.met = true;
-    if (f.talked !== state.dayNum) {
-      f.talked = state.dayNum;
+    if (f.talked !== today) {
+      f.talked = today;
       addPoints(v, TALK_PTS);
     }
 
-    let onDone = null;
-    if (v.slot?.shop) {
-      const closed = shopClosedLine(v);
-      if (closed) lines.push(closed);
-      else onDone = () => openModal("shop", SHOP_MODE[v.id]);
-    }
-    if (v.id === "johnny") {
-      lines.push(`Wickstead Hollow has shipped ${state.totalShippedGold || 0} G since you arrived. Splendid!`);
-      if (!friend("sable").met) lines.push("Curious when the seasons will turn? Ask Sable. She lives in the cottage in Pinewood Forest.");
-    }
     if (v.id === "finn" && firstMeeting) lines.push("Cast your Rod (9) off either pier for Sea Bream and Golden Carp. Bring me any fish you're holding and I'll pay a harbor bonus!");
-    if (v.id === "sable") lines.push(...forecastLines());
     lines.push(...rewardLines(v));
-    say(`${v.name}  ${heartsLabel(v.id)}`, lines, onDone);
+
+    const openingExpr = firstMeeting || isBirthday(v) ? "happy" : "neutral";
+    if (lines.length === 1) {
+      openNpcMenu(v, lines[0], openingExpr);
+    } else {
+      const lead = lines.slice(0, -1);
+      const last = lines[lines.length - 1];
+      say(v.name, lead, () => openNpcMenu(v, last, openingExpr), {
+        character: v,
+        expression: openingExpr,
+      });
+    }
     syncHud();
     saveGame();
   }
 
   function giveGift(v) {
+    const today = weeklyState(nowMs()).utcDay;
     const f = friend(v.id);
-    if (f.gifted === state.dayNum) {
-      say(`${v.name}  ${heartsLabel(v.id)}`, ["You already gave me something today. Save it for tomorrow!"]);
+    if (f.gifted === today) {
+      say(v.name, ["You already gave me something today. Save it for tomorrow!"], null, { character: v, expression: "neutral" });
       return;
     }
     const item = state.held;
     const reaction = giftReaction(v, item.id);
     const bday = isBirthday(v);
     f.met = true;
-    f.gifted = state.dayNum;
+    f.gifted = today;
     addPoints(v, giftPoints(reaction, bday) * (ITEMS[item.id]?.gift || 1));
     state.held = null;
     const text = {
@@ -970,12 +1825,20 @@ async function main() {
       neutral: `${item.label}? Thanks, I'm sure I can use it.`,
       dislike: `Um... ${item.label}. Not really my thing, but thanks.`,
     }[reaction];
+    const expr = { love: "blush", like: "happy", neutral: "neutral", dislike: "angry" }[reaction];
     if (reaction === "dislike") spawnParticles(v.x, v.y - 70, "#9aa0a6", 1, "...");
     else {
       sfx.heart();
-      spawnParticles(v.x, v.y - 70, "#ff6b91", 1, reaction === "love" ? "♥♥" : "♥");
+      spawnParticles(v.x, v.y - 70, "#ffaa33", 1, reaction === "love" ? "✿✦" : "✦");
     }
-    say(`${v.name}  ${heartsLabel(v.id)}`, [bday && reaction !== "dislike" ? `On my birthday, too? ${text}` : text, ...rewardLines(v)]);
+    say(v.name, [
+      { isPlayer: true, speaker: "You", expression: "happy", text: `"Here, I brought this ${item.label} for you!"` },
+      { speaker: v.name, expression: expr, text: bday && reaction !== "dislike" ? `On my birthday, too? ${text}` : text },
+      ...rewardLines(v).map((t) => ({ speaker: v.name, expression: "happy", text: t })),
+    ], null, {
+      character: v,
+      expression: expr,
+    });
     syncHud();
     saveGame();
   }
@@ -1079,21 +1942,43 @@ async function main() {
   }
 
   function renderFriends() {
-    $("friends-list").innerHTML = CHARACTERS.map((c) => {
+    const today = weeklyState(nowMs()).utcDay;
+    const list = CHARACTERS.filter((c) => {
+      if (friendsFilter === "love") return Boolean(c.romanceable);
+      if (friendsFilter === "town") return !c.romanceable;
+      return true;
+    });
+    $("friends-list").innerHTML = list.map((c) => {
       const f = friend(c.id);
-      if (!f.met) return `<div class="shop-row"><div><strong>???</strong><small>Not met yet. Try: ${c.hint}</small></div></div>`;
-      const today = [f.talked === state.dayNum && "Talked today", f.gifted === state.dayNum && "Gift given"].filter(Boolean).join(" · ");
-      return `<div class="shop-row"><div><strong>${c.name}</strong> <span class="hearts">${heartsLabel(c.id)}</span>
-        <small>${c.role} · Birthday ${MONTHS[c.birthday[0]]} ${c.birthday[1]} · ${c.hint}</small></div><small>${today}</small></div>`;
+      const homeName = INTERIOR_ZONES[c.home]?.name || c.home || "Brindlewick";
+      const loveBadge = c.romanceable
+        ? (f.status === "engaged"
+          ? `<span class="romance-badge" style="background:#ffe082;color:#6e3a00;">Engaged 💍</span>`
+          : f.status === "dating"
+            ? `<span class="romance-badge" style="background:#ffd4e2;color:#8f183d;">Partner ✦</span>`
+            : `<span class="romance-badge" style="background:#f3e5f5;color:#6a1b9a;">${c.gender === "female" ? "♀" : "♂"} Special Bond</span>`)
+        : "";
+      if (!f.met) return `<div class="shop-row"><div><strong>???</strong>${loveBadge}<small>Home: ${homeName} (${c.household || "Resident"}) · Try: ${c.hint}</small></div></div>`;
+      const tier = heartTierOf(f.pts);
+      const avatar = window.portraitDataURL ? `<img class="friend-avatar" src="${portraitDataURL(c, f.status !== "friend" ? "blush" : "neutral")}" alt="" />` : "";
+      const todayFlags = [f.talked === today && "Talked", f.chatted === today && "Chatted", f.gifted === today && "Gifted"].filter(Boolean).join(" · ");
+      const ageLabel = c.ageGroup === "elder" ? " · Elder" : c.ageGroup === "child" ? " · Child" : "";
+      return `<div class="shop-row"><div class="friend-row-main">${avatar}<div><strong>${c.name}</strong>${loveBadge} <span class="hearts" style="color:${tier.hex}">${heartsLabel(c.id)}</span>
+        <small>${c.role}${ageLabel} · ${c.household || homeName} (${homeName}) · Birthday ${MONTHS[c.birthday[0]]} ${c.birthday[1]}</small></div></div><small>${todayFlags}</small></div>`;
     }).join("");
   }
 
   function syncHud() {
+    const now = nowMs();
+    const ws = weeklyState(now);
     $("zone-badge").textContent = zoneDisplayName();
-    const season = currentSeason();
+    const season = ws.season;
     $("hud-season").textContent = SEASON_NAMES[season].toUpperCase();
     $("hud-season").dataset.season = season;
-    $("hud-day").textContent = `${formatDate(state.dayNum, true)} · Year ${dateOf(state.dayNum).year}`;
+    const rainTag = isRainActive(now) ? " · Rain" : "";
+    const graceTag = ws.inGraceWindow ? " · Grace" : "";
+    $("hud-day").textContent = `Day ${ws.seasonDay}/7 · ${formatCountdown(ws.msLeftInSeason)} left · Yr ${ws.year}${graceTag}${rainTag}`;
+    state.minute = cosmeticMinuteOfDay(now);
     const hh24 = Math.floor(state.minute / 60) % 24;
     const mm = Math.floor(state.minute % 60);
     const ampm = hh24 >= 12 ? "PM" : "AM";
@@ -1111,6 +1996,7 @@ async function main() {
     $("inv-label").textContent = `${state.bag.slots.length}/${bagSize(state.bag)}`;
     const binTotal = state.shipped.reduce((s, it) => s + it.price, 0);
     $("res-bin").textContent = `${binTotal} G`;
+    $("btn-farmer").textContent = `Farmer: ${state.gender === "female" ? "Female" : "Male"}`;
     $("btn-outfit").textContent = `Outfit: ${OUTFIT_LABELS[OUTFITS[state.outfitIdx]]}`;
     document.querySelectorAll(".tool-btn").forEach((b, i) => {
       b.classList.toggle("active", i === state.toolIdx);
@@ -1134,7 +2020,9 @@ async function main() {
 
   function isWaterTile(tx, ty) {
     const z = activeZone();
-    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return true;
+    if (z.isInterior) return false;
+    const w = zoneW(z), h = zoneH(z);
+    if (tx < 0 || ty < 0 || tx >= w || ty >= h) return true;
     if (isBridgeTile(z, tx, ty)) return false;
     const v = z.vx;
     return v[ty][tx] === 0 && v[ty][tx + 1] === 0 && v[ty + 1][tx] === 0 && v[ty + 1][tx + 1] === 0;
@@ -1142,10 +2030,18 @@ async function main() {
 
   function isBlockedPoint(wx, wy) {
     const z = activeZone();
+    const w = zoneW(z), h = zoneH(z);
     const tx = Math.floor(wx / TILE);
     const ty = Math.floor(wy / TILE);
-    if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return true;
+    if (tx < 0 || ty < 0 || tx >= w || ty >= h) return true;
+    if ((z.exits || []).some((ex) => tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1)) return false;
     if (z.stone[ty][tx]) return true;
+    if (z.isInterior) {
+      for (const f of z.furniture || []) {
+        if (f.solid && tx >= f.tx && tx < f.tx + f.w && ty >= f.ty && ty < f.ty + f.h) return true;
+      }
+      return false;
+    }
     if (isWaterTile(tx, ty)) return true;
     const p = zonePropsMap()[`${tx},${ty}`];
     if (p && ["rock-big", "stump", "bush", "mine-rock"].includes(p.kind)) return true;
@@ -1158,20 +2054,68 @@ async function main() {
     return false;
   }
 
-  function canStand(cx, cy) {
-    const hw = 10, hh = 6;
-    return (
-      !isBlockedPoint(cx - hw, cy - hh) &&
-      !isBlockedPoint(cx + hw, cy - hh) &&
-      !isBlockedPoint(cx - hw, cy + hh) &&
-      !isBlockedPoint(cx + hw, cy + hh)
-    );
+  function canEnterTile(tx, ty) {
+    const z = activeZone();
+    if (tx < 0 || ty < 0 || tx >= zoneW(z) || ty >= zoneH(z)) return false;
+    return !isBlockedPoint(tx * TILE + TILE / 2, ty * TILE + TILE / 2);
+  }
+
+  function snapPlayerToTile(tx, ty) {
+    const z = activeZone();
+    const w = zoneW(z), h = zoneH(z);
+    let bestTx = Math.max(0, Math.min(w - 1, tx));
+    let bestTy = Math.max(0, Math.min(h - 1, ty));
+    if (!canEnterTile(bestTx, bestTy)) {
+      const seen = new Set([`${bestTx},${bestTy}`]);
+      const q = [[bestTx, bestTy]];
+      let head = 0;
+      while (head < q.length && seen.size < 64) {
+        const [cx, cy] = q[head++];
+        if (canEnterTile(cx, cy)) { bestTx = cx; bestTy = cy; break; }
+        for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+          const nx = cx + dx, ny = cy + dy;
+          const key = `${nx},${ny}`;
+          if (nx >= 0 && ny >= 0 && nx < w && ny < h && !seen.has(key)) {
+            seen.add(key);
+            q.push([nx, ny]);
+          }
+        }
+      }
+    }
+    player.tx = bestTx;
+    player.ty = bestTy;
+    player.x = bestTx * TILE + TILE_CENTER_X;
+    player.y = bestTy * TILE + TILE_FOOT_Y;
+    player.step = null;
+    player.moving = false;
+  }
+
+  function tryStartStep(dir) {
+    player.dir = dir;
+    if (player.fishing) player.fishing = null;
+    const [dx, dy] = DIR_VEC[dir];
+    const ntx = player.tx + dx;
+    const nty = player.ty + dy;
+    if (!canEnterTile(ntx, nty)) return false;
+    player.step = {
+      fromX: player.x,
+      fromY: player.y,
+      toX: ntx * TILE + TILE_CENTER_X,
+      toY: nty * TILE + TILE_FOOT_Y,
+      toTx: ntx,
+      toTy: nty,
+      dir,
+      dist: 0,
+    };
+    return true;
   }
 
   function getTargetTile() {
-    const off = { down: [0, 26], up: [0, -26], left: [-26, 0], right: [26, 0] }[player.dir];
-    const tx = Math.floor((player.x + off[0]) / TILE);
-    const ty = Math.floor((player.y - 4 + off[1]) / TILE);
+    const [dx, dy] = DIR_VEC[player.dir];
+    const baseTx = player.step ? player.step.toTx : player.tx;
+    const baseTy = player.step ? player.step.toTy : player.ty;
+    const tx = baseTx + dx;
+    const ty = baseTy + dy;
     return { tx, ty, key: `${tx},${ty}` };
   }
 
@@ -1225,40 +2169,129 @@ async function main() {
   }
 
   // --- Zone & Interior Transitions ---
-  function enterZone(zid, sx, sy, dir) {
+  const chimneySmoke = [];
+  let chimneyClock = 0;
+  let smokeSpawnAccum = 0;
+  let zoneTransition = null;
+
+  const ZONE_SUBTITLES = {
+    farm: "Homestead, Crops, Pigpen & Horse Ranch",
+    town: "Grand Fountain, Grocery, Town Hall, Inn & Bakery",
+    town_north: "Blacksmith Forge, Clinic, Library & Woodshop",
+    town_east: "Meadowbrook Livestock, Suncrest Winery & Cottages",
+    forest: "Foraging Trails, Old Mine & Hot Spring",
+    harbor: "Fishing Piers, Lighthouse & Seaside Villas",
+    int_farmhouse: "Wickstead Hollow — Home & Bed",
+    int_barn: "Dairy Barn & Hay Lofts",
+    int_coop: "Warm Henhouse & Nesting Boxes",
+    int_stable: "Horse Stalls, Saddlery & Grooming Bench",
+    int_grocery: "Fresh Produce, Seasonal Seeds & Knapsacks",
+    int_grocery_2f: "Mei & Family's Upstairs Residence",
+    int_townhall: "Civic Charter, Ledgers & Mayor's Desk",
+    int_townhall_2f: "Mayor Johnny & Family Apartments",
+    int_inn: "Hot Meals, Hearth & Guest Parlour",
+    int_inn_2f: "Hana, Kenji & Guest Quarters",
+    int_bakery: "Brick Ovens, Pastries & Fresh Breads",
+    int_bakery_2f: "Marta, Toby & Pippa's Residence",
+    int_clinic: "Tonics, Checkups & Herbal Apothecary",
+    int_clinic_2f: "Dr. Iris & Julian's Residence",
+    int_library: "Brindlewick Archives & Rare Tomes",
+    int_library_2f: "Evelyn & Felix's Upstairs Study",
+    int_smithy: "Tool Upgrades & Ore Smelting Forge",
+    int_smithy_b1: "Bram's Underground Blast Furnace · B1",
+    int_carpenter: "Seasoned Timber, Stone & Compost",
+    int_craftsmen: "Bram & Oden's Timber & Iron Residence",
+    int_poultry: "Hens, Cows, Truffle Pigs, Horses & Fodder",
+    int_poultry_2f: "Henrietta, Theo & Pippin's Residence",
+    int_winery: "Oak Casks, Grape Juice & Aged Vintages",
+    int_winery_2f: "Corwin & Delphine's Vineyard Apartment",
+    int_elders: "Arthur, Martha, Leo & Daisy's Cottage",
+    int_willow: "Rowan, Willow, Sam & Rosie's Cottage",
+    int_stargazer: "Clara's Pinewood Cottage",
+    int_boathouse: "Captain Finn & Willa's Boathouse",
+    int_garrick: "Garrick's Seaside Cabin",
+  };
+
+  function zoneTransitionMeta(zid) {
+    const z = world.zones[zid];
+    const title = z ? z.name : zoneDisplayName(zid);
+    let kicker = "ENTERING AREA";
+    if (zid === "mine") kicker = "DESCENDING INTO MINE";
+    else if (zid.endsWith("_2f")) kicker = "SECOND FLOOR · 2F";
+    else if (zid.endsWith("_b1")) kicker = "UNDERGROUND CELLAR · B1";
+    else if (zid === "int_farmhouse" || zid === "int_barn" || zid === "int_coop" || zid === "int_stable") kicker = "FARM BUILDING";
+    else if (z?.isInterior) kicker = z.isHomeOnly || zid.startsWith("int_elders") || zid.startsWith("int_willow") || zid.startsWith("int_craftsmen") || zid.startsWith("int_stargazer") || zid.startsWith("int_boathouse") || zid.startsWith("int_garrick") ? "ENTERING RESIDENCE" : "ENTERING ESTABLISHMENT";
+    else if (zid.startsWith("town")) kicker = "BRINDLEWICK DISTRICT";
+    else if (zid === "farm") kicker = "WICKSTEAD HOLLOW";
+    const subtitle = (z && z.subtitle) || ZONE_SUBTITLES[zid] || "";
+    return { kicker, title, subtitle };
+  }
+
+  function applyZoneSwap(zid, sx, sy, dir) {
+    const wasInterior = Boolean(activeZone().isInterior);
     state.zone = zid;
-    player.x = sx;
-    player.y = sy;
+    const isInterior = Boolean(activeZone().isInterior);
+    snapPlayerToTile(Math.floor(sx / TILE), Math.floor(sy / TILE));
+    pendingUse = null;
     player.dir = dir || player.dir;
     player.fishing = null;
     player.action = null;
     particles.length = 0;
-    exitCooldown = 0.65;
+    chimneySmoke.length = 0;
+    smokeSpawnAccum = 0;
+    exitCooldown = isInterior || wasInterior ? 0.35 : 0.65;
     showZoneToast(zoneDisplayName(zid));
     syncHud();
     saveGame();
   }
 
+  function enterZone(zid, sx, sy, dir, opts = {}) {
+    if (opts.instant) {
+      if (Boolean(activeZone().isInterior) || Boolean(world.zones[zid]?.isInterior)) sfx.door();
+      applyZoneSwap(zid, sx, sy, dir);
+      zoneTransition = null;
+      return;
+    }
+    if (zoneTransition) return;
+    if (Boolean(activeZone().isInterior) || Boolean(world.zones[zid]?.isInterior)) sfx.door();
+    const meta = zoneTransitionMeta(zid);
+    zoneTransition = {
+      phase: "out",
+      t: 0,
+      outDur: 0.22,
+      holdDur: 0.50,
+      inDur: 0.24,
+      targetZone: zid,
+      spawnX: sx,
+      spawnY: sy,
+      dir,
+      swapped: false,
+      ...meta,
+    };
+  }
+
   // --- Old Mine: a fresh, seeded floor each time you arrive. Deeper floors hold rarer ore. ---
   const MINE_SPAWN = { tx: 16, ty: 4 }; // the ladder back up is the tile above
   function buildMineFloor(floor) {
+    const MW = 34, MH = 24;
     let n = 0;
-    const rnd = () => seedRand(state.worldSeed, state.dayNum * 97 + floor, n++);
-    const vx = Array.from({ length: MAP_H + 1 }, () => Array(MAP_W + 1).fill(2));
-    const stone = Array.from({ length: MAP_H }, (_, y) =>
-      Array.from({ length: MAP_W }, (_, x) => (x === 0 || x === MAP_W - 1 || y <= 2 || y === MAP_H - 1 ? 1 : 0))
+    const utcDay = weeklyState(nowMs()).utcDay;
+    const rnd = () => seedRand(state.worldSeed, utcDay * 97 + floor, n++);
+    const vx = Array.from({ length: MH + 1 }, () => Array(MW + 1).fill(2));
+    const stone = Array.from({ length: MH }, (_, y) =>
+      Array.from({ length: MW }, (_, x) => (x === 0 || x === MW - 1 || y <= 2 || y === MH - 1 ? 1 : 0))
     );
     const nearSpawn = (x, y) => Math.abs(x - MINE_SPAWN.tx) <= 2 && y <= MINE_SPAWN.ty + 2;
     for (let i = 0; i < 9; i++) {
-      const x = 2 + Math.floor(rnd() * (MAP_W - 4));
-      const y = 4 + Math.floor(rnd() * (MAP_H - 6));
+      const x = 2 + Math.floor(rnd() * (MW - 4));
+      const y = 4 + Math.floor(rnd() * (MH - 6));
       if (!nearSpawn(x, y)) stone[y][x] = stone[y][x + (rnd() < 0.5 ? 1 : 0)] = 1;
     }
     const props = {};
     const count = 22 + Math.floor(rnd() * 10);
     for (let tries = 0; Object.keys(props).length < count && tries < 500; tries++) {
-      const x = 1 + Math.floor(rnd() * (MAP_W - 2));
-      const y = 3 + Math.floor(rnd() * (MAP_H - 4));
+      const x = 1 + Math.floor(rnd() * (MW - 2));
+      const y = 3 + Math.floor(rnd() * (MH - 4));
       if (stone[y][x] || nearSpawn(x, y)) continue;
       props[`${x},${y}`] = { kind: "mine-rock", drop: mineDrop(floor, rnd()) };
     }
@@ -1270,6 +2303,8 @@ async function main() {
     return {
       id: "mine",
       name: `Old Mine — Floor ${floor}`,
+      width: MW,
+      height: MH,
       vx,
       stone,
       bridges: [],
@@ -1278,7 +2313,7 @@ async function main() {
       npcs: [],
       animals: [],
       defaultSpawn: { x: MINE_SPAWN.tx * SRC_TILE + 8, y: MINE_SPAWN.ty * SRC_TILE + 10 },
-      exits: [{ x0: MINE_SPAWN.tx, y0: MINE_SPAWN.ty - 1, x1: MINE_SPAWN.tx, y1: MINE_SPAWN.ty - 1, to: "forest", spawnX: 88, spawnY: 60, dir: "down" }],
+      exits: [{ x0: MINE_SPAWN.tx, y0: MINE_SPAWN.ty - 1, x1: MINE_SPAWN.tx, y1: MINE_SPAWN.ty - 1, to: "forest", spawnX: 6 * SRC_TILE + 8, spawnY: 3 * SRC_TILE + 8, dir: "down" }],
     };
   }
   function enterMine(floor) {
@@ -1311,9 +2346,9 @@ async function main() {
   }
 
   function checkExits() {
-    if (exitCooldown > 0) return;
-    const tx = Math.floor(player.x / TILE);
-    const ty = Math.floor(player.y / TILE);
+    if (exitCooldown > 0 || zoneTransition) return;
+    const tx = player.tx;
+    const ty = player.ty;
     for (const ex of activeZone().exits) {
       if (tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1) {
         if (ex.to === "mine") enterMine(1);
@@ -1323,103 +2358,138 @@ async function main() {
     }
   }
 
-  // --- Sleep & Day Cycle ---
-  // reason: "sleep" (bed), "passout" (2 AM) or "faint" (worked at 0 stamina) — the last two wake you at half stamina
+  // --- Rest & Ship + Real-Time Global Sync ---
+  // reason: "sleep" (bed rest) or "faint" (worked at 0 stamina) — never skips the global UTC season
   function triggerSleep(reason = "sleep") {
+    const now = nowMs();
+    const ws = weeklyState(now);
     const items = [...state.shipped];
     const earned = items.reduce((s, it) => s + it.price, 0);
-    state._pendingSleep = { items, earned, wakeStamina: reason === "sleep" ? 100 : 50 };
+    const alreadyRestedToday = state.restedUtcDay === ws.utcDay;
+    const wakeStamina = reason === "faint"
+      ? 50
+      : (alreadyRestedToday ? Math.min(100, Math.round(state.stamina) + 50) : 100);
+    state._pendingSleep = { items, earned, wakeStamina, reason, utcDay: ws.utcDay };
     const lines = items.length
       ? items.map((it) => `• ${it.name}: +${it.price} G`).join("<br/>")
-      : "No items shipped today.";
-    const why = {
-      passout: "<p>It's 2 AM… you collapse from exhaustion. You'll wake up with only half your Stamina.</p>",
-      faint: "<p>You pushed yourself too hard and fainted! You'll wake up with only half your Stamina.</p>",
-    }[reason] || "";
+      : "No items in the Shipping Bin.";
+    const why = reason === "faint"
+      ? "<p>You pushed yourself too hard and fainted! You'll recover to 50 Stamina.</p>"
+      : (alreadyRestedToday
+        ? "<p>Short rest at the cottage (+50 Stamina) and Shipping Bin collection.</p>"
+        : "<p>Daily full rest at the cottage (100 Stamina) and Shipping Bin collection.</p>");
     $("sleep-summary").innerHTML = `
       ${why}
-      <p><strong>${formatDate(state.dayNum, true)}</strong> complete!</p>
+      <p><strong>${formatUtcDate(now, true)}</strong> · ${ws.seasonName} Day ${ws.seasonDay}/7 (${formatCountdown(ws.msLeftInSeason)} left)</p>
       <div style="max-height:140px;overflow:auto;font-size:12px;margin-bottom:8px;">${lines}</div>
-      <div><strong>Total Earned: +${earned} G</strong></div>
+      <div><strong>Bin Payout: +${earned} G</strong></div>
     `;
+    const btn = $("sleep-continue");
+    if (btn) btn.textContent = "Collect & Continue";
     openModal("sleep");
   }
 
   function finishSleep() {
-    const pending = state._pendingSleep || { earned: 0 };
+    const pending = state._pendingSleep || { earned: 0, wakeStamina: 100, reason: "sleep", utcDay: weeklyState(nowMs()).utcDay };
     delete state._pendingSleep;
     state.gold += pending.earned;
     state.totalShippedGold = (state.totalShippedGold || 0) + pending.earned;
     state.shipped = [];
-    const seasonBefore = currentSeason();
-    const yearBefore = dateOf(state.dayNum).year;
-    state.dayNum += 1;
-    state.minute = 6 * 60;
     state.stamina = pending.wakeStamina ?? 100;
-    state.soaked = false;
-    state.animalPetted = {};
-    state.cowBrushed = {};
-    state.cowMilked = {};
-    state.eggs = spawnMorningEggs();
-    const fresh = spawnZoneProps();
-    state.zoneProps.forest = fresh.forest;
-    state.zoneProps.harbor = fresh.harbor;
-
-    for (const [key, crop] of Object.entries(state.crops)) {
-      const def = CROPS[crop.type];
-      if (state.watered[key] && crop.grown < def.days) {
-        crop.grown += state.fertile[key] ? 1.5 : 1;
-        crop.stage = cropStage(def, crop.grown);
-      }
-    }
-    state.watered = {};
-    for (const [key, id] of Object.entries(state.sprinklers)) {
-      const [sx, sy] = key.split(",").map(Number);
-      for (const [x, y] of sprinklerTiles(id, sx, sy)) if (state.tilled[`${x},${y}`]) state.watered[`${x},${y}`] = true;
-    }
-    state.tillWork = {};
-    for (const k of Object.keys(state.propHp)) if (!k.startsWith("farm:")) delete state.propHp[k];
-
-    const news = [];
-    const year = dateOf(state.dayNum).year;
-    if (year !== yearBefore) news.push(`Happy New Year! Year ${year} begins today.`);
-    const season = currentSeason();
-    if (season !== seasonBefore) {
-      let withered = 0;
-      for (const [key, crop] of Object.entries(state.crops)) {
-        if (!CROPS[crop.type].seasons.includes(season)) {
-          delete state.crops[key];
-          withered += 1;
-        }
-      }
-      news.push(`${SEASON_NAMES[season]} has arrived in the valley!`);
-      if (withered) news.push(`${withered} crop${withered > 1 ? "s" : ""} that couldn't take the change withered overnight.`);
-    }
-    for (const c of CHARACTERS) {
-      if (isBirthday(c)) news.push(`Today is ${c.name}'s birthday! A gift would make their day.`);
-    }
+    if (pending.reason === "sleep") state.restedUtcDay = pending.utcDay;
 
     closeModals();
     enterZone(
       "farm",
       world.zones.farm.defaultSpawn.x * SCALE,
       world.zones.farm.defaultSpawn.y * SCALE,
-      "down"
+      "down",
+      { instant: true }
     );
     sfx.morning();
-    if (news.length) say(formatDate(state.dayNum, true), news);
+  }
+
+  function syncRealtimeWorld(now = nowMs(), showNews = true) {
+    const ws = weeklyState(now);
+    const rainActive = isRainActive(now);
+    state.minute = cosmeticMinuteOfDay(now);
+
+    // Sprinklers keep adjacent tilled tiles watered in 6h real-time windows.
+    for (const [key, id] of Object.entries(state.sprinklers)) {
+      const [sx, sy] = key.split(",").map(Number);
+      for (const [x, y] of sprinklerTiles(id, sx, sy)) {
+        const tk = `${x},${y}`;
+        if (!state.tilled[tk]) continue;
+        const until = Math.max(state.watered[tk] || 0, now + WATER_BUFF_MS);
+        state.watered[tk] = until;
+        if (state.crops[tk]) state.crops[tk].wateredUntilMs = Math.max(state.crops[tk].wateredUntilMs || 0, until);
+      }
+    }
+
+    // Integrate real-time crop growth across elapsed ms (including offline time).
+    for (const [key, crop] of Object.entries(state.crops)) {
+      const def = CROPS[crop.type];
+      if (!def) {
+        delete state.crops[key];
+        continue;
+      }
+      advanceCrop(crop, def, now, { rainActive });
+    }
+
+    // Expire dried tiles.
+    for (const [key, until] of Object.entries(state.watered)) {
+      if (typeof until !== "number" || until <= now) delete state.watered[key];
+    }
+
+    const news = [];
+
+    // 00:00 UTC daily reset (animals, foraging, mine seeds).
+    if (state.lastUtcDay !== ws.utcDay) {
+      state.lastUtcDay = ws.utcDay;
+      state.soaked = false;
+      state.animalPetted = {};
+      state.cowBrushed = {};
+      state.cowMilked = {};
+      state.eggs = spawnMorningEggs(state.boughtAnimals);
+      state.truffles = spawnMorningTruffles(state.boughtAnimals);
+      const fresh = spawnZoneProps();
+      state.zoneProps.forest = fresh.forest;
+      state.zoneProps.harbor = fresh.harbor;
+      state.tillWork = {};
+      for (const k of Object.keys(state.propHp)) if (!k.startsWith("farm:")) delete state.propHp[k];
+      for (const c of CHARACTERS) {
+        if (isBirthday(c)) news.push(`Today is ${c.name}'s birthday! A gift would make their day.`);
+      }
+    }
+
+    // Weekly Sunday 00:00 UTC season flip + 24h Monday Frost grace resolution.
+    if (state.lastYear !== ws.year) {
+      state.lastYear = ws.year;
+      news.push(`Happy New Year! Year ${ws.year} begins in the valley.`);
+    }
+    if (state.lastSeason !== ws.season) {
+      state.lastSeason = ws.season;
+      news.push(`${ws.seasonName} week has arrived globally! (Next season in ${formatCountdown(ws.msLeftInSeason)})`);
+    }
+
+    const { autoShipped, withered } = resolveSeasonRollover(state.crops, CROPS, now);
+    if (autoShipped.length) {
+      for (const item of autoShipped) {
+        state.shipped.push({ name: `${item.name} (Auto-Shipped)`, price: item.price });
+      }
+      news.push(`${autoShipped.length} ripe out-of-season crop${autoShipped.length > 1 ? "s were" : " was"} auto-shipped to your Shipping Bin after the Monday Frost grace window.`);
+    }
+    if (withered.length) {
+      news.push(`${withered.length} unripe out-of-season crop${withered.length > 1 ? "s" : ""} cleared after the 24h grace window.`);
+    }
+
+    if (showNews && news.length && !activeModal) {
+      say(`${formatUtcDate(now, true)} — ${ws.seasonName}`, news);
+    }
   }
 
   function forecastLines() {
-    const f = forecastWindow(state.worldSeed, state.dayNum);
-    const next = SEASON_NAMES[f.idx];
-    if (f.lo === null) {
-      return [`${SEASON_NAMES[currentSeason()]} has a good while left to run. No sign of ${next} yet — ask me again in a few weeks.`];
-    }
-    const when = f.lo === f.hi
-      ? `${next} arrives on ${formatDate(f.lo, true)}${f.until === 1 ? " — that's tomorrow" : ""}.`
-      : `${next} should arrive between ${formatDate(f.lo)} and ${formatDate(f.hi)}.`;
-    return [when, "Anything in your fields that can't handle the change will wither, so plan your planting!"];
+    return sableForecast(nowMs());
   }
 
   // Put the held sprinkler or compost down on the field tile you're facing.
@@ -1545,6 +2615,7 @@ async function main() {
   }
 
   function useToolOrInteract(smartInteract) {
+    if (player.step || zoneTransition) return;
     if (player.fishing) {
       reelFishing();
       return;
@@ -1556,11 +2627,11 @@ async function main() {
     const cy = ty * TILE + TILE / 2;
     const propsHere = zonePropsMap();
 
-    // 1. Held item shipping at Shipping Bin (farm tx: 7..9, ty: 4..6) OR Captain Finn fish sale
+    // 1. Held item shipping at Shipping Bin (farm tx: 10..12, ty: 6..8) OR Captain Finn fish sale
     if (state.held) {
-      if (state.zone === "farm" && tx >= 7 && tx <= 9 && ty >= 4 && ty <= 6) {
+      if (state.zone === "farm" && tx >= 10 && tx <= 12 && ty >= 6 && ty <= 8) {
         state.shipped.push({ name: state.held.label, price: state.held.price });
-        spawnParticles(8 * TILE + 12, 5 * TILE, "#fae05a", 6, `+${state.held.price}G`);
+        spawnParticles(11 * TILE + 12, 7 * TILE, "#fae05a", 6, `+${state.held.price}G`);
         state.held = null;
         sfx.coin();
         syncHud();
@@ -1569,7 +2640,7 @@ async function main() {
       }
       if (state.zone === "harbor" && state.held.id.startsWith("fish-")) {
         const finn = npcsHere().find((n) => n.id === "finn");
-        if (finn && Math.hypot(finn.x - player.x, finn.y - player.y) < 56) {
+        if (finn && Math.hypot(finn.x - player.x, finn.y - player.y) < 78) {
           const val = state.held.price + 20;
           const label = state.held.label;
           state.gold += val;
@@ -1585,28 +2656,89 @@ async function main() {
         placeHeld(ITEMS[state.held.id].place, tx, ty);
         return;
       }
-      const near = npcsHere().find((n) => Math.hypot(n.x - player.x, n.y - player.y) < 56);
+      const near = npcsHere().find((n) => Math.hypot(n.x - player.x, n.y - player.y) < 78);
       if (near) {
         giveGift(near);
         return;
       }
-    } else if (state.zone === "farm" && tx >= 7 && tx <= 9 && ty >= 4 && ty <= 6 && (smartInteract || TOOLS[state.toolIdx].id === "hand")) {
+    } else if (state.zone === "farm" && tx >= 10 && tx <= 12 && ty >= 6 && ty <= 8 && (smartInteract || TOOLS[state.toolIdx].id === "hand")) {
       if (state.bag.slots.length) openModal("bag", "ship");
       else spawnParticles(player.x, player.y - 44, "#fff", 1, "Nothing to ship");
       return;
     }
 
-    // 2. NPCs across all zones
+    // 2. NPCs across all zones (including across shop counters)
     for (const npc of npcsHere()) {
-      if (Math.hypot(npc.x - player.x, npc.y - player.y) < 56) {
+      if (Math.hypot(npc.x - player.x, npc.y - player.y) < 82) {
         talkTo(npc);
         return;
       }
     }
 
+    // 2b. Enter indoor door OR indoor staircase directly with E / Hand
+    if (smartInteract || TOOLS[state.toolIdx].id === "hand") {
+      const doorExit = (z.exits || []).find(
+        (ex) => ex.to.startsWith("int_") && tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1
+      );
+      if (doorExit) {
+        enterZone(doorExit.to, doorExit.spawnX * SCALE, doorExit.spawnY * SCALE, doorExit.dir);
+        return;
+      }
+      if (z.isInterior) {
+        const stairHit = (z.furniture || []).find(
+          (f) => (f.kind === "stairs-up" || f.kind === "stairs-down") && tx >= f.tx && tx < f.tx + f.w && ty >= f.ty && ty < f.ty + f.h
+        );
+        const stairExit = stairHit && (z.exits || []).find((ex) => ex.to.startsWith("int_") && ex.y0 === stairHit.ty);
+        if (stairExit) {
+          enterZone(stairExit.to, stairExit.spawnX * SCALE, stairExit.spawnY * SCALE, stairExit.dir);
+          return;
+        }
+      }
+    }
+
+    // 2c. Interior Furniture Interactions (Farmhouse bed, Bookshelves, Town Ledger, Shop Counters, Flavor)
+    if (z.isInterior && (smartInteract || TOOLS[state.toolIdx].id === "hand")) {
+      const hitFurn = (z.furniture || []).find((f) => tx >= f.tx && tx < f.tx + f.w && ty >= f.ty && ty < f.ty + f.h);
+      if (hitFurn) {
+        if (hitFurn.sleep) {
+          triggerSleep();
+          return;
+        }
+        if (hitFurn.bookIdx !== undefined && LIBRARY_BOOKS[hitFurn.bookIdx]) {
+          const bk = LIBRARY_BOOKS[hitFurn.bookIdx];
+          say(bk.title, bk.pages);
+          return;
+        }
+        if (hitFurn.ledger) {
+          const metCount = CHARACTERS.filter((c) => friend(c.id).met).length;
+          say("Brindlewick Town Charter & Ledger", [
+            `Population: ${CHARACTERS.length} residents across 15 homes & shops (${metCount}/${CHARACTERS.length} met).`,
+            `Wickstead Hollow Lifetime Shipments: ${state.totalShippedGold || 0} G · Active Crops: ${Object.keys(state.crops).length}.`,
+            "Press F anytime to check your Friends Journal and locate where any villager lives!",
+          ]);
+          return;
+        }
+        if (hitFurn.shop) {
+          const keeper = npcsHere().find((n) => SHOP_MODE[n.id] === hitFurn.shop && n.hours);
+          if (keeper) {
+            const closed = shopClosedLine(keeper);
+            if (closed) say(keeper.name, [closed]);
+            else openModal("shop", hitFurn.shop);
+          } else {
+            say(z.name, ["Nobody's behind the counter at this hour. Check back during shop hours!"]);
+          }
+          return;
+        }
+        if (hitFurn.inspect) {
+          say(hitFurn.label || z.name, [hitFurn.inspect]);
+          return;
+        }
+      }
+    }
+
     // 3. Hot Spring in Pinewood Forest
     if (state.zone === "forest" && (smartInteract || TOOLS[state.toolIdx].id === "hand")) {
-      if (tx >= 23 && tx <= 29 && ty >= 14 && ty <= 18) {
+      if (tx >= 27 && tx <= 34 && ty >= 17 && ty <= 22) {
         if (state.soaked) {
           say("Pinewood Hot Spring", ["You've already had a long soak today. Come back tomorrow!"]);
           return;
@@ -1622,21 +2754,17 @@ async function main() {
       }
     }
 
-    // 4. Farmhouse Front Door (sleep) & Mailbox & Signposts
+    // 4. Farmhouse Door hint, Workbench Crafting & Mailbox
     if (state.zone === "farm" && (smartInteract || TOOLS[state.toolIdx].id === "hand")) {
-      if ((tx >= 4 && tx <= 5 && ty === 5) || (Math.hypot(player.x - 5 * TILE, player.y - 6.9 * TILE) < 38 && player.dir === "up")) {
-        triggerSleep();
-        return;
-      }
       const bench = z.objects.find((o) => o.kind === "workbench");
       if (bench && Math.hypot((bench.x + 12) * SCALE - player.x, (bench.y + 16) * SCALE - player.y) < 56) {
         openModal("shop", "craft");
         return;
       }
-      if (tx === 2 && (ty === 5 || ty === 6)) {
+      if (tx === 3 && (ty === 6 || ty === 7)) {
         say("Farm Mailbox", [
-          "Welcome Postcard: 'Rest at your Farmhouse door to start a new day, or explore East to Brindlewick Square, North to Pinewood Forest, and South across the bridge to Breezy Harbor!'",
-          "P.S. 'The seasons here don't keep to a fixed date. Sable the stargazer in Pinewood Forest reads the almanac — ask her before you plant!'",
+          "Welcome Postcard: 'Step inside your Farmhouse, Barn, Coop, Horse Stable, or any building in town anytime! Rest in your Farmhouse bed to collect Shipping Bin Gold and recover Stamina.'",
+          "P.S. 'Your farm now has a Pigpen (Truffles roots Forest Truffles daily!) and Horse Ranch. Brindlewick is now 3 connected districts: Rose Plaza & Market, Craftsman & Scholar Quarter, and Vineyard & Livestock Lane!'",
         ]);
         return;
       }
@@ -1672,7 +2800,7 @@ async function main() {
           state.animalAffection[a.id] = (state.animalAffection[a.id] || 0) + 2;
           state.stamina = Math.max(0, state.stamina - 2);
           sfx.brush();
-          spawnParticles(a.x, a.y - 34, "#ffe066", 7, "Sparkle! ♥");
+          spawnParticles(a.x, a.y - 34, "#ffe066", 7, "Sparkle! ✦");
           syncHud();
           saveGame();
         } else {
@@ -1702,7 +2830,7 @@ async function main() {
       return;
     }
 
-    // 6. Egg pickup & Petting
+    // 6. Egg & Truffle pickup + Petting
     if (state.zone === "farm" && (smartInteract || tool.id === "hand")) {
       for (let i = 0; i < state.eggs.length; i++) {
         const egg = state.eggs[i];
@@ -1711,6 +2839,18 @@ async function main() {
           state.eggs.splice(i, 1);
           sfx.pickup();
           spawnParticles(egg.x, egg.y - 12, "#fffcf2", 5, "Egg!");
+          syncHud();
+          saveGame();
+          return;
+        }
+      }
+      for (let i = 0; i < (state.truffles || []).length; i++) {
+        const truf = state.truffles[i];
+        if (Math.hypot(truf.x - player.x, truf.y - player.y) < 44) {
+          if (!take("truffle")) return;
+          state.truffles.splice(i, 1);
+          sfx.pickup();
+          spawnParticles(truf.x, truf.y - 12, "#f2cf66", 6, "Truffle!");
           syncHud();
           saveGame();
           return;
@@ -1725,29 +2865,39 @@ async function main() {
           state.animalPetted[a.id] = true;
           state.animalAffection[a.id] = (state.animalAffection[a.id] || 0) + 1;
           sfx.heart();
-          spawnParticles(a.x, a.y - 34, "#ff6b91", 4, "♥");
+          spawnParticles(a.x, a.y - 34, "#ff8fb8", 4, "✿");
           syncHud();
           saveGame();
         } else {
-          spawnParticles(a.x, a.y - 34, "#fff2a6", 1, `${a.name} ♥`);
+          spawnParticles(a.x, a.y - 34, "#fff2a6", 1, `${a.name} ✦`);
         }
         return;
       }
     }
 
-    // 7. Harvest ripe crops or forage wildflowers
+    // 7. Harvest ripe crops, inspect growing crops, or forage wildflowers
     const crop = state.zone === "farm" ? state.crops[key] : null;
     if ((smartInteract || tool.id === "hand") && crop && crop.stage === 3) {
       const def = CROPS[crop.type];
       if (!take(crop.type, cx, cy - 20)) return;
-      if (def.regrow) {
-        crop.grown = def.days - def.regrow;
-        crop.stage = cropStage(def, crop.grown);
+      const now = nowMs();
+      if (def.regrowHours && (crop.picksLeft == null || crop.picksLeft > 1)) {
+        crop.picksLeft = (crop.picksLeft || def.maxPicks || 2) - 1;
+        crop.progressMs = 0;
+        crop.targetMs = Math.max(1000, Math.round(def.regrowHours * HOUR_MS * (state.fertile[key] ? COMPOST_DURATION_MULT : 1)));
+        crop.lastTickMs = now;
+        crop.stage = 0;
       } else delete state.crops[key];
       sfx.pickup();
       spawnParticles(cx, cy - 8, "#a8e36b", 6, def.name);
       syncHud();
       saveGame();
+      return;
+    }
+    if ((smartInteract || tool.id === "hand") && crop && crop.stage < 3) {
+      const now = nowMs();
+      const rem = remainingCropMs(crop, now, { rainActive: isRainActive(now) });
+      spawnParticles(cx, cy - 12, "#fff2a6", 1, `${CROPS[crop.type].name}: ${formatCountdown(rem)}`);
       return;
     }
 
@@ -1831,7 +2981,7 @@ async function main() {
         sfx.hammer();
       }
     } else if (tool.id === "water") {
-      if ((state.zone === "farm" && tx >= 16 && tx <= 17 && ty >= 10 && ty <= 11) || isWaterTile(tx, ty)) {
+      if ((state.zone === "farm" && tx >= 18 && tx <= 20 && ty >= 12 && ty <= 14) || isWaterTile(tx, ty)) {
         startToolAction("water", tool, tx, ty, 0.36);
         state.water = waterCap();
         sfx.water();
@@ -1846,8 +2996,11 @@ async function main() {
       }
       startToolAction("water", tool, tx, ty, 0.38);
       if (state.zone === "farm" && state.tilled[key]) {
+        const now = nowMs();
+        const until = now + WATER_BUFF_MS;
         state.water -= 1;
-        state.watered[key] = true;
+        state.watered[key] = until;
+        if (state.crops[key]) state.crops[key].wateredUntilMs = Math.max(state.crops[key].wateredUntilMs || 0, until);
         state.stamina = Math.max(0, state.stamina - 1);
         sfx.water();
         spawnParticles(cx, cy, "#5baae8", 6);
@@ -1866,20 +3019,25 @@ async function main() {
         spawnParticles(player.x, player.y - 44, "#ffe066", 1, "Buy at Mei's!");
         return;
       }
-      if (!CROPS[sk].seasons.includes(currentSeason())) {
+      const now = nowMs();
+      const season = currentSeason();
+      if (!CROPS[sk].seasons.includes(season)) {
         spawnParticles(player.x, player.y - 44, "#ffe066", 1, "Out of season!");
         return;
       }
       startToolAction("work", tool, tx, ty, 0.3);
       state.seeds[sk] -= 1;
-      state.crops[key] = { type: sk, stage: 0, grown: 0 };
+      const fertile = Boolean(state.fertile[key]);
+      const wateredUntilMs = state.watered[key] > now ? state.watered[key] : 0;
+      state.crops[key] = createCropState(sk, CROPS[sk], now, { fertile, wateredUntilMs, seasonIndex: season });
+      const seasonCheck = willFinishBeforeSeasonEnd(CROPS[sk], now, { fertile, watered: wateredUntilMs > now });
       sfx.seed();
-      spawnParticles(cx, cy, "#edd09a", 5);
+      spawnParticles(cx, cy, "#edd09a", 5, seasonCheck.finishesInSeason ? null : "Near season end!");
     } else if (tool.id === "rod") {
       if (isWaterTile(tx, ty)) {
         const off = { down: [0, 44], up: [0, -44], left: [-44, 0], right: [44, 0] }[player.dir];
-        const wx = Math.max(TILE, Math.min((MAP_W - 1) * TILE, player.x + off[0]));
-        const wy = Math.max(TILE, Math.min((MAP_H - 1) * TILE, player.y + off[1]));
+        const wx = Math.max(TILE, Math.min((zoneW() - 1) * TILE, player.x + off[0]));
+        const wy = Math.max(TILE, Math.min((zoneH() - 1) * TILE, player.y + off[1]));
         startToolAction("swing", tool, tx, ty, 0.22, () => {
           player.fishing = { wx, wy, phase: "wait", timer: 1.1 + Math.random() * 1.5 };
           sfx.splash();
@@ -1911,9 +3069,49 @@ async function main() {
     ctx.fill();
   }
 
-  function drawObject(o) {
+  const isStreetlampLit = () => state.minute >= 18 * 60 || state.minute < 6 * 60;
+
+  function drawObject(o, now = performance.now()) {
     const sx = o.x * SCALE;
     const sy = o.y * SCALE;
+    if (o.sheet === "buildings_exp") {
+      const fName = o.frame === "farmhouse" && state.minute >= 18 * 60 ? "farmhouse-night" : o.frame;
+      drawPixelFrame("buildings_exp", fName, sx, sy, SCALE);
+      return;
+    }
+    if (o.sheet === "props_exp") {
+      if (o.frame === "fountain-grand") {
+        const fName = Math.floor(now / 280) % 2 === 0 ? "fountain-grand-a" : "fountain-grand-b";
+        drawPixelFrame("props_exp", fName, sx, sy, SCALE);
+        // Sparkling animated fountain jets & falling droplets
+        ctx.fillStyle = "rgba(232, 251, 255, 0.85)";
+        const phase = (now * 0.006) % (Math.PI * 2);
+        for (let i = 0; i < 6; i++) {
+          const a = phase + (i * Math.PI) / 3;
+          const dx = Math.round(sx + 64 + Math.cos(a) * 18);
+          const dy = Math.round(sy + 48 + Math.sin(a) * 8);
+          ctx.fillRect(dx, dy, 3, 2);
+        }
+        return;
+      }
+      if (o.frame.startsWith("tree-")) {
+        drawShadow(sx + 56, sy + 126, 32, 9);
+      } else if (o.frame === "picnic-table" || o.frame === "boat-docked") {
+        drawShadow(sx + 40, sy + 44, 34, 7);
+      } else if (o.frame === "market-cart") {
+        drawShadow(sx + 36, sy + 48, 30, 7);
+      } else if (o.frame === "hay-bale" || o.frame === "hedge-bush") {
+        drawShadow(sx + 24, sy + 36, 20, 5);
+      } else if (o.frame === "birdbath") {
+        drawShadow(sx + 20, sy + 44, 14, 5);
+      } else if (o.frame === "lamp-post-tall") {
+        drawShadow(sx + 20, sy + 92, 12, 4);
+        drawPixelFrame("props_exp", isStreetlampLit() ? "lamp-post-tall-night" : "lamp-post-tall-day", sx, sy, SCALE);
+        return;
+      }
+      drawPixelFrame("props_exp", o.frame, sx, sy, SCALE);
+      return;
+    }
     if (o.sheet === "trees") {
       drawShadow((o.x + 20) * SCALE, (o.y + 44) * SCALE, 18, 6);
       if (RETRO_TREE_INDEX[o.frame] !== undefined && imgs.trees_retro) {
@@ -2019,7 +3217,8 @@ async function main() {
   }
 
   function drawNpcSprite(npc, now) {
-    drawShadow(npc.x, npc.y + 1, 12, 4);
+    const srx = npc.ageGroup === "child" ? 9 : 12;
+    drawShadow(npc.x, npc.y + 1, srx, npc.ageGroup === "child" ? 3 : 4);
     const frames = catalog.sheets[npc.sheet].frames;
     const moving = Math.abs(npc.vx) > 0.5;
     const step = Math.floor(now / 220) % 2 ? "b" : "a";
@@ -2044,12 +3243,20 @@ async function main() {
   function drawAnimalSprite(a, now) {
     const moving = Math.hypot(a.vx, a.vy) > 0.5;
     const animBit = Math.floor(now / (moving ? 220 : 480)) % 2 ? "b" : "a";
-    const prefix = a.kind === "cow" ? "cow" : "hen";
-    const frame = `${prefix}-${a.dir}-${moving ? "walk" : "idle"}-${animBit}`;
-    if (a.kind === "cow") {
+    if (a.kind === "pig") {
+      drawShadow(a.x, a.y + 1, 14, 5);
+      const frame = `pig-${a.dir}-${moving ? "walk" : "idle"}-${animBit}`;
+      drawPixelFrame(a.sheet || "animals_exp", frame, Math.round(a.x - 24), Math.round(a.y - 40), SCALE);
+    } else if (a.kind === "horse") {
+      drawShadow(a.x, a.y + 1, 22, 6);
+      const frame = `horse-${a.dir}-${moving ? "walk" : "idle"}-${animBit}`;
+      drawPixelFrame(a.sheet || "animals_exp", frame, Math.round(a.x - 32), Math.round(a.y - 54), SCALE);
+    } else if (a.kind === "cow") {
+      const frame = `cow-${a.dir}-${moving ? "walk" : "idle"}-${animBit}`;
       drawShadow(a.x, a.y + 1, 20, 6);
       drawPixelFrame(a.sheet, frame, Math.round(a.x - 32), Math.round(a.y - 52), SCALE);
     } else {
+      const frame = `hen-${a.dir}-${moving ? "walk" : "idle"}-${animBit}`;
       drawShadow(a.x, a.y + 1, 10, 4);
       drawPixelFrame(a.sheet, frame, Math.round(a.x - 16), Math.round(a.y - 28), SCALE);
     }
@@ -2235,7 +3442,8 @@ async function main() {
     }
 
     const row = stateRow * 4 + dirRow;
-    const fSheet = imgs[`farmer_${style}`];
+    const prefix = state.gender === "female" ? "farmer_f_" : "farmer_";
+    const fSheet = imgs[`${prefix}${style}`];
 
     // Tool layer goes behind the body when facing away, or when the swing pose says so.
     let drawTool = null;
@@ -2270,6 +3478,7 @@ async function main() {
 
   const cam = { x: 0, y: 0 };
   let lastT = performance.now();
+  let syncAccum = 0;
   showZoneToast(zoneDisplayName());
 
   function tick(now) {
@@ -2283,12 +3492,14 @@ async function main() {
     if (exitCooldown > 0) exitCooldown -= dt;
 
     if (!activeModal) {
-      state.minute += dt * 1.8;
-      if (state.minute >= PASS_OUT_MINUTE) {
-        state.minute = PASS_OUT_MINUTE;
-        player.action = null;
-        player.fishing = null;
-        triggerSleep("passout");
+      const realNow = nowMs();
+      state.minute = cosmeticMinuteOfDay(realNow);
+      syncAccum += dt;
+      if (syncAccum >= 1) {
+        syncAccum = 0;
+        syncRealtimeWorld(realNow, true);
+        syncHud();
+        saveGame();
       }
 
       if (player.action) {
@@ -2313,34 +3524,71 @@ async function main() {
         }
       }
 
-      let mx = 0, my = 0;
-      if (!player.action) {
-        if (keys["w"] || keys["arrowup"]) my -= 1;
-        if (keys["s"] || keys["arrowdown"]) my += 1;
-        if (keys["a"] || keys["arrowleft"]) mx -= 1;
-        if (keys["d"] || keys["arrowright"]) mx += 1;
-      }
-
-      player.moving = mx !== 0 || my !== 0;
-      player.running = Boolean(keys["shift"]);
-      if (player.moving) {
-        if (player.fishing) player.fishing = null;
-        const len = Math.hypot(mx, my);
-        mx /= len;
-        my /= len;
-        if (Math.abs(mx) > Math.abs(my)) player.dir = mx > 0 ? "right" : "left";
-        else player.dir = my > 0 ? "down" : "up";
-        const spd = player.running ? 200 : 128;
-        const nx = player.x + mx * spd * dt;
-        const ny = player.y + my * spd * dt;
-        if (canStand(nx, player.y)) player.x = nx;
-        if (canStand(player.x, ny)) player.y = ny;
-        checkExits();
-        if (state.zone === "mine" && state.mine?.ladderOpen && exitCooldown <= 0) {
-          const { tx: ltx, ty: lty } = state.mine.ladder;
-          if (Math.floor(player.x / TILE) === ltx && Math.floor(player.y / TILE) === lty) enterMine(state.mine.floor + 1);
+      if (zoneTransition) {
+        zoneTransition.t += dt;
+        if (zoneTransition.phase === "out" && zoneTransition.t >= zoneTransition.outDur) {
+          applyZoneSwap(zoneTransition.targetZone, zoneTransition.spawnX, zoneTransition.spawnY, zoneTransition.dir);
+          zoneTransition.swapped = true;
+          zoneTransition.phase = "hold";
+          zoneTransition.t = 0;
+        } else if (zoneTransition.phase === "hold" && zoneTransition.t >= zoneTransition.holdDur) {
+          zoneTransition.phase = "in";
+          zoneTransition.t = 0;
+        } else if (zoneTransition.phase === "in" && zoneTransition.t >= zoneTransition.inDur) {
+          zoneTransition = null;
         }
       }
+
+      player.running = Boolean(keys["shift"]);
+      const spd = player.running ? 200 : 128;
+      let moveBudget = spd * dt;
+      const wantDir = !player.action && !zoneTransition ? heldMoveDir() : null;
+
+      if (!player.step && wantDir) {
+        tryStartStep(wantDir);
+      }
+
+      let stepsThisFrame = 0;
+      while (player.step && moveBudget > 0 && stepsThisFrame < 2) {
+        const st = player.step;
+        const remain = TILE - st.dist;
+        if (moveBudget < remain) {
+          st.dist += moveBudget;
+          moveBudget = 0;
+          const frac = st.dist / TILE;
+          player.x = st.fromX + (st.toX - st.fromX) * frac;
+          player.y = st.fromY + (st.toY - st.fromY) * frac;
+        } else {
+          moveBudget -= remain;
+          player.tx = st.toTx;
+          player.ty = st.toTy;
+          player.x = st.toX;
+          player.y = st.toY;
+          player.step = null;
+          stepsThisFrame++;
+
+          const zoneBefore = state.zone;
+          const floorBefore = state.mine?.floor;
+          checkExits();
+          if (state.zone === "mine" && state.mine?.ladderOpen && exitCooldown <= 0) {
+            const { tx: ltx, ty: lty } = state.mine.ladder;
+            if (player.tx === ltx && player.ty === lty) enterMine(state.mine.floor + 1);
+          }
+          if (state.zone !== zoneBefore || state.mine?.floor !== floorBefore) break;
+
+          if (pendingUse) {
+            const act = pendingUse;
+            pendingUse = null;
+            useToolOrInteract(act.smart);
+            break;
+          }
+
+          const nextDir = !player.action ? heldMoveDir() : null;
+          if (!nextDir || !tryStartStep(nextDir)) break;
+        }
+      }
+
+      player.moving = Boolean(player.step);
       player.animT += dt;
 
       updateSchedules();
@@ -2367,7 +3615,7 @@ async function main() {
           const roll = Math.random();
           if (roll < 0.45) { a.vx = 0; a.vy = 0; }
           else {
-            const sp = a.kind === "chicken" ? 28 : 18;
+            const sp = a.kind === "horse" ? 32 : a.kind === "chicken" ? 28 : a.kind === "pig" ? 22 : 18;
             const ang = Math.random() * Math.PI * 2;
             a.vx = Math.cos(ang) * sp;
             a.vy = Math.sin(ang) * sp * 0.6;
@@ -2390,70 +3638,100 @@ async function main() {
         if (p.life <= 0) particles.splice(i, 1);
       }
 
+      // Intermittent Blacksmith chimney smoke puffs
+      const smithyObj = activeZone().objects?.find((o) => o.frame === "smithy");
+      if (smithyObj) {
+        chimneyClock = (chimneyClock + dt) % 10.0;
+        if (chimneyClock < 4.6) {
+          smokeSpawnAccum += dt;
+          while (smokeSpawnAccum >= 0.24) {
+            smokeSpawnAccum -= 0.24;
+            chimneySmoke.push({
+              x: (smithyObj.x + 78) * SCALE + (Math.random() - 0.5) * 6,
+              y: (smithyObj.y + 4) * SCALE,
+              vx: 7 + Math.random() * 6,
+              vy: -24 - Math.random() * 10,
+              size: 7 + Math.random() * 4,
+              life: 2.3,
+              maxLife: 2.3,
+              phase: Math.random() * Math.PI * 2,
+              ember: Math.random() < 0.28 && state.minute >= 7 * 60 && state.minute < 21 * 60,
+            });
+          }
+        } else {
+          smokeSpawnAccum = 0;
+        }
+      }
+      for (let i = chimneySmoke.length - 1; i >= 0; i--) {
+        const p = chimneySmoke[i];
+        p.x += (p.vx + Math.sin(now * 0.003 + p.phase) * 5) * dt;
+        p.y += p.vy * dt;
+        p.size += 5.5 * dt;
+        p.life -= dt;
+        if (p.life <= 0) chimneySmoke.splice(i, 1);
+      }
+
       syncHud();
+    } else if (activeModal === "dialogue") {
+      if (isTypingDialogue()) {
+        dialogueTyping.accum += dt * dialogueTyping.cps;
+        const step = Math.floor(dialogueTyping.accum);
+        if (step > 0) {
+          dialogueTyping.accum -= step;
+          const prevShown = dialogueTyping.shown;
+          dialogueTyping.shown = Math.min(dialogueTyping.fullText.length, prevShown + step);
+          $("dlg-text").textContent = dialogueTyping.fullText.slice(0, dialogueTyping.shown);
+          for (let i = prevShown; i < dialogueTyping.shown; i++) {
+            const ch = dialogueTyping.fullText[i];
+            if (ch && ch.trim()) {
+              dialogueTyping.blipTick++;
+              if (dialogueTyping.blipTick % 2 === 1) sfx.talkBlip(dialogueTyping.pitch);
+            }
+          }
+          if (!isTypingDialogue()) {
+            renderDialogueChoices();
+          }
+        }
+      }
+      renderDialoguePortrait(now);
     }
 
-    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.fillStyle = "#141018";
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-    // --- RENDER: PURE 2D PIXEL ZONE ---
+    // --- RENDER: PURE 2D PIXEL ZONE / INTERIOR ---
     const z = activeZone();
-    cam.x = Math.max(0, Math.min(MAP_W * TILE - CANVAS_W, Math.round(player.x - CANVAS_W / 2)));
-    cam.y = Math.max(0, Math.min(MAP_H * TILE - CANVAS_H, Math.round(player.y - CANVAS_H / 2)));
+    const zw = zoneW(z), zh = zoneH(z);
+    cam.x = zw * TILE <= CANVAS_W
+      ? Math.round((zw * TILE - CANVAS_W) / 2)
+      : Math.max(0, Math.min(zw * TILE - CANVAS_W, Math.round(player.x - CANVAS_W / 2)));
+    cam.y = zh * TILE <= CANVAS_H
+      ? Math.round((zh * TILE - CANVAS_H) / 2)
+      : Math.max(0, Math.min(zh * TILE - CANVAS_H, Math.round(player.y - CANVAS_H / 2)));
 
     ctx.save();
     ctx.translate(-cam.x, -cam.y);
     ctx.imageSmoothingEnabled = false;
 
     const tx0 = Math.max(0, Math.floor(cam.x / TILE));
-    const tx1 = Math.min(MAP_W - 1, Math.ceil((cam.x + CANVAS_W) / TILE));
+    const tx1 = Math.min(zw - 1, Math.ceil((cam.x + CANVAS_W) / TILE));
     const ty0 = Math.max(0, Math.floor(cam.y / TILE));
-    const ty1 = Math.min(MAP_H - 1, Math.ceil((cam.y + CANVAS_H) / TILE));
+    const ty1 = Math.min(zh - 1, Math.ceil((cam.y + CANVAS_H) / TILE));
 
-    const v = z.vx;
-    for (let ty = ty0; ty <= ty1; ty++) {
-      for (let tx = tx0; tx <= tx1; tx++) {
-        const tl = v[ty][tx], tr = v[ty][tx + 1], bl = v[ty + 1][tx], br = v[ty + 1][tx + 1];
-        const variant = Math.floor(hash2(tx, ty) * 4);
-        const wIdx = variant * 81 + tl * 27 + tr * 9 + bl * 3 + br;
-        ctx.drawImage(
-          imgs.terrain_wang81_retro,
-          (wIdx % 9) * TILE,
-          Math.floor(wIdx / 9) * TILE,
-          TILE,
-          TILE,
-          tx * TILE,
-          ty * TILE,
-          TILE,
-          TILE
-        );
-
-        if (tl === 0 && tr === 0 && bl === 0 && br === 0 && !isBridgeTile(z, tx, ty)) {
-          const phase = (now * 0.002 + hash2(tx * 13, ty * 29) * 6.28) % 6.28;
-          if (Math.sin(phase) > 0.72 && hash2(tx + 5, ty + 19) < 0.35) {
-            ctx.fillStyle = "#c4eeff";
-            ctx.fillRect(tx * TILE + 8 + Math.floor(hash2(tx, ty + 3) * 14), ty * TILE + 12, 4, 2);
-          }
-        }
-
-        if (tl === 1 && tr === 1 && bl === 1 && br === 1 && !inField(tx, ty) && !z.stone[ty][tx]) {
-          if (hash2(tx + 99, ty + 31) < 0.06) {
-            const fCol = hash2(tx + 7, ty + 13) < 0.5 ? 4 : 5;
-            ctx.drawImage(imgs.terrain_extras_retro, fCol * TILE, 0, TILE, TILE, tx * TILE, ty * TILE, TILE, TILE);
-          }
-        }
-
-        if (z.stone[ty][tx]) {
-          const n = ty > 0 ? z.stone[ty - 1][tx] : 1;
-          const e = tx < MAP_W - 1 ? z.stone[ty][tx + 1] : 1;
-          const s = ty < MAP_H - 1 ? z.stone[ty + 1][tx] : 1;
-          const w = tx > 0 ? z.stone[ty][tx - 1] : 1;
-          const mask = (n ? 1 : 0) | (e ? 2 : 0) | (s ? 4 : 0) | (w ? 8 : 0);
-          const sv = Math.floor(hash2(tx + 17, ty + 53) * 4);
-          const bIdx = sv * 16 + mask;
+    if (z.isInterior) {
+      drawInteriorBackground(ctx, z, now, state.minute >= 18 * 60, TILE);
+    } else {
+      const v = z.vx;
+      const pav = z.pavement;
+      for (let ty = ty0; ty <= ty1; ty++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const tl = v[ty][tx], tr = v[ty][tx + 1], bl = v[ty + 1][tx], br = v[ty + 1][tx + 1];
+          const variant = Math.floor(hash2(tx, ty) * 4);
+          const wIdx = variant * 81 + tl * 27 + tr * 9 + bl * 3 + br;
           ctx.drawImage(
-            imgs.stone_bevel_retro,
-            (bIdx % 4) * TILE,
-            Math.floor(bIdx / 4) * TILE,
+            imgs.terrain_wang81_retro,
+            (wIdx % 9) * TILE,
+            Math.floor(wIdx / 9) * TILE,
             TILE,
             TILE,
             tx * TILE,
@@ -2461,21 +3739,115 @@ async function main() {
             TILE,
             TILE
           );
-        }
 
-        if (state.zone === "farm") {
-          const key = `${tx},${ty}`;
-          if (state.tilled[key]) {
-            const sCol = state.watered[key] ? 3 : 2;
-            ctx.drawImage(imgs.terrain_extras_retro, sCol * TILE, 0, TILE, TILE, tx * TILE, ty * TILE, TILE, TILE);
-            if (state.fertile[key]) {
-              ctx.fillStyle = "rgba(58, 34, 14, 0.45)";
-              for (const [dx, dy] of [[6, 7], [18, 5], [11, 16], [24, 20], [7, 24], [20, 13]]) ctx.fillRect(tx * TILE + dx, ty * TILE + dy, 3, 2);
+          const pKind = pav && pav[ty] ? pav[ty][tx] : 0;
+          if (pKind > 0 && !isBridgeTile(z, tx, ty)) {
+            const px = tx * TILE, py = ty * TILE;
+            if (pKind === 1) {
+              ctx.fillStyle = "#b8a990";
+              ctx.fillRect(px, py, TILE, TILE);
+              ctx.fillStyle = (tx + ty) % 2 === 0 ? "#cabaa0" : "#aa9a82";
+              ctx.fillRect(px + 2, py + 2, 13, 13);
+              ctx.fillRect(px + 17, py + 17, 13, 13);
+              ctx.fillStyle = (tx + ty) % 2 === 0 ? "#b2a189" : "#d4c5aa";
+              ctx.fillRect(px + 17, py + 2, 13, 13);
+              ctx.fillRect(px + 2, py + 17, 13, 13);
+              ctx.fillStyle = "#6e6151";
+              ctx.fillRect(px, py + 15, TILE, 2);
+              ctx.fillRect(px + 15, py, 2, TILE);
+            } else if (pKind === 2) {
+              ctx.fillStyle = "#cfc3b4";
+              ctx.fillRect(px, py, TILE, TILE);
+              ctx.fillStyle = "#dfd4c5";
+              ctx.fillRect(px + 1, py + 1, TILE - 2, 14);
+              ctx.fillStyle = "#b8ab9c";
+              ctx.fillRect(px + 1, py + 17, TILE - 2, 14);
+              ctx.fillStyle = "#7a6d5f";
+              ctx.fillRect(px, py + 15, TILE, 2);
+              ctx.fillRect(px + (ty % 2 ? 8 : 22), py, 2, 16);
+              ctx.fillRect(px + (ty % 2 ? 22 : 8), py + 16, 2, 16);
+            } else {
+              ctx.fillStyle = "#9e8d74";
+              ctx.fillRect(px + 3, py + 4, 12, 10);
+              ctx.fillRect(px + 17, py + 18, 12, 10);
+              ctx.fillStyle = "#c7b89c";
+              ctx.fillRect(px + 4, py + 5, 10, 7);
+              ctx.fillRect(px + 18, py + 19, 10, 7);
             }
-          } else if (state.tillWork[key]) {
-            ctx.globalAlpha = 0.25 + (0.5 * state.tillWork[key]) / TILL_WORK;
-            ctx.drawImage(imgs.terrain_extras_retro, 2 * TILE, 0, TILE, TILE, tx * TILE, ty * TILE, TILE, TILE);
-            ctx.globalAlpha = 1;
+            if (pKind === 1 || pKind === 2) {
+              const has = (ox, oy) => {
+                const ny = ty + oy, nx = tx + ox;
+                return ny >= 0 && ny < zh && nx >= 0 && nx < zw && pav[ny][nx] > 0;
+              };
+              ctx.fillStyle = "#5c5042";
+              if (!has(0, -1)) ctx.fillRect(px, py, TILE, 3);
+              if (!has(0, 1)) ctx.fillRect(px, py + TILE - 3, TILE, 3);
+              if (!has(-1, 0)) ctx.fillRect(px, py, 3, TILE);
+              if (!has(1, 0)) ctx.fillRect(px + TILE - 3, py, 3, TILE);
+            }
+          }
+
+          if (tl === 0 && tr === 0 && bl === 0 && br === 0 && !isBridgeTile(z, tx, ty)) {
+            const phase = (now * 0.002 + hash2(tx * 13, ty * 29) * 6.28) % 6.28;
+            if (Math.sin(phase) > 0.72 && hash2(tx + 5, ty + 19) < 0.35) {
+              ctx.fillStyle = "#c4eeff";
+              ctx.fillRect(tx * TILE + 8 + Math.floor(hash2(tx, ty + 3) * 14), ty * TILE + 12, 4, 2);
+            }
+          }
+
+          if (tl === 1 && tr === 1 && bl === 1 && br === 1 && !pKind && !inField(tx, ty) && !z.stone[ty][tx]) {
+            const hGrass = hash2(tx + 99, ty + 31);
+            if (hGrass < 0.08) {
+              const fCol = hash2(tx + 7, ty + 13) < 0.5 ? 4 : 5;
+              ctx.drawImage(imgs.terrain_extras_retro, fCol * TILE, 0, TILE, TILE, tx * TILE, ty * TILE, TILE, TILE);
+            } else if (hGrass > 0.86) {
+              // Subtle grass blade tufts so wide lawns feel organic
+              const gx = tx * TILE + Math.floor(hash2(tx + 3, ty + 41) * 20) + 4;
+              const gy = ty * TILE + Math.floor(hash2(tx + 17, ty + 9) * 20) + 6;
+              ctx.fillStyle = "#5aa847";
+              ctx.fillRect(gx, gy, 2, 4);
+              ctx.fillRect(gx + 4, gy + 2, 2, 3);
+              ctx.fillStyle = "#7fd160";
+              ctx.fillRect(gx, gy - 1, 2, 2);
+            }
+          }
+
+          if (z.stone[ty][tx]) {
+            const n = ty > 0 ? z.stone[ty - 1][tx] : 1;
+            const e = tx < zw - 1 ? z.stone[ty][tx + 1] : 1;
+            const s = ty < zh - 1 ? z.stone[ty + 1][tx] : 1;
+            const w = tx > 0 ? z.stone[ty][tx - 1] : 1;
+            const mask = (n ? 1 : 0) | (e ? 2 : 0) | (s ? 4 : 0) | (w ? 8 : 0);
+            const sv = Math.floor(hash2(tx + 17, ty + 53) * 4);
+            const bIdx = sv * 16 + mask;
+            ctx.drawImage(
+              imgs.stone_bevel_retro,
+              (bIdx % 4) * TILE,
+              Math.floor(bIdx / 4) * TILE,
+              TILE,
+              TILE,
+              tx * TILE,
+              ty * TILE,
+              TILE,
+              TILE
+            );
+          }
+
+          if (state.zone === "farm") {
+            const key = `${tx},${ty}`;
+            if (state.tilled[key]) {
+              const nowReal = nowMs();
+              const sCol = (state.watered[key] > nowReal || isRainActive(nowReal)) ? 3 : 2;
+              ctx.drawImage(imgs.terrain_extras_retro, sCol * TILE, 0, TILE, TILE, tx * TILE, ty * TILE, TILE, TILE);
+              if (state.fertile[key]) {
+                ctx.fillStyle = "rgba(58, 34, 14, 0.45)";
+                for (const [dx, dy] of [[6, 7], [18, 5], [11, 16], [24, 20], [7, 24], [20, 13]]) ctx.fillRect(tx * TILE + dx, ty * TILE + dy, 3, 2);
+              }
+            } else if (state.tillWork[key]) {
+              ctx.globalAlpha = 0.25 + (0.5 * state.tillWork[key]) / TILL_WORK;
+              ctx.drawImage(imgs.terrain_extras_retro, 2 * TILE, 0, TILE, TILE, tx * TILE, ty * TILE, TILE, TILE);
+              ctx.globalAlpha = 1;
+            }
           }
         }
       }
@@ -2486,8 +3858,8 @@ async function main() {
     }
 
     if (state.zone === "forest") {
-      // Old Mine entrance: a timber-framed opening in the north rock wall (tiles 5–6)
-      const ex = 5 * TILE, ew = 2 * TILE;
+      // Old Mine entrance: a timber-framed opening in the north rock wall (tiles 6–7)
+      const ex = 6 * TILE, ew = 2 * TILE;
       ctx.fillStyle = "#0c0807";
       ctx.fillRect(ex + 4, 0.35 * TILE, ew - 8, 1.65 * TILE);
       ctx.fillStyle = "#6b4324";
@@ -2506,25 +3878,26 @@ async function main() {
     if (state.zone === "forest") {
       ctx.fillStyle = "rgba(255,255,255,0.46)";
       for (let i = 0; i < 6; i++) {
-        const sx = (25.2 + i * 0.65) * TILE + Math.sin(now * 0.002 + i) * 5;
-        const sy = 15.6 * TILE - ((now * 0.025 + i * 9) % 24);
+        const sx = (29.2 + i * 0.75) * TILE + Math.sin(now * 0.002 + i) * 5;
+        const sy = 19.2 * TILE - ((now * 0.025 + i * 9) % 24);
         ctx.fillRect(Math.round(sx), Math.round(sy), 4, 4);
-      }
-    }
-
-    if (!activeModal) {
-      const tgt = getTargetTile();
-      if (tgt.tx >= 0 && tgt.ty >= 0 && tgt.tx < MAP_W && tgt.ty < MAP_H) {
-        ctx.strokeStyle = "rgba(255, 244, 150, 0.85)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(tgt.tx * TILE + 1, tgt.ty * TILE + 1, TILE - 2, TILE - 2);
       }
     }
 
     const drawList = [];
 
+    if (z.isInterior) {
+      for (const f of z.furniture || []) {
+        const isFloor = !f.solid && (f.kind.startsWith("rug") || f.kind === "stairs-up" || f.kind === "stairs-down");
+        drawList.push({
+          sortY: isFloor ? 0 : (f.ty + f.h) * TILE - 1,
+          draw: () => drawInteriorFurniture(ctx, f, now, state.minute >= 18 * 60, TILE),
+        });
+      }
+    }
+
     for (const o of z.objects) {
-      drawList.push({ sortY: o.sortY * SCALE, draw: () => drawObject(o) });
+      drawList.push({ sortY: o.sortY * SCALE, draw: () => drawObject(o, now) });
     }
 
     for (const [key, prop] of Object.entries(zonePropsMap())) {
@@ -2544,6 +3917,12 @@ async function main() {
         drawList.push({
           sortY: egg.y,
           draw: () => drawPixelFrame("tools", "item-egg", egg.x - 16, egg.y - 26, SCALE),
+        });
+      }
+      for (const truf of state.truffles || []) {
+        drawList.push({
+          sortY: truf.y,
+          draw: () => drawPixelFrame("mats", "truffle", truf.x - 16, truf.y - 26, SCALE),
         });
       }
       for (const [key, crop] of Object.entries(state.crops)) {
@@ -2568,6 +3947,24 @@ async function main() {
 
     drawList.sort((a, b) => a.sortY - b.sortY);
     for (const item of drawList) item.draw();
+
+    for (const p of chimneySmoke) {
+      const a = Math.max(0, p.life / p.maxLife);
+      const sz = Math.round(p.size);
+      const px = Math.round(p.x - sz / 2);
+      const py = Math.round(p.y - sz / 2);
+      ctx.globalAlpha = a * 0.55;
+      ctx.fillStyle = "#8d95a6";
+      ctx.fillRect(px, py, sz, sz);
+      ctx.globalAlpha = a * 0.38;
+      ctx.fillStyle = "#e6ebf2";
+      ctx.fillRect(px + 2, py + 2, Math.max(2, sz - 4), Math.max(2, sz - 4));
+      if (p.ember && a > 0.55) {
+        ctx.globalAlpha = a * 0.85;
+        ctx.fillStyle = "#ffaa33";
+        ctx.fillRect(Math.round(p.x), Math.round(p.y + 3), 3, 3);
+      }
+    }
 
     for (const p of particles) {
       const alpha = Math.max(0, p.life / p.maxLife);
@@ -2594,22 +3991,105 @@ async function main() {
       dark.addColorStop(1, "rgba(6, 4, 10, 0.88)");
       ctx.fillStyle = dark;
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-    } else if (state.minute >= 16 * 60) {
-      const t = Math.min(1, (state.minute - 16 * 60) / (5 * 60));
-      if (state.minute < 18.5 * 60) {
+    } else if (z.isBasement) {
+      const lx = player.x - cam.x, ly = player.y - 28 - cam.y;
+      const warm = ctx.createRadialGradient(lx, ly, 160, lx, ly, 460);
+      warm.addColorStop(0, "rgba(18, 10, 8, 0)");
+      warm.addColorStop(1, "rgba(18, 10, 12, 0.36)");
+      ctx.fillStyle = warm;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    } else if (!z.isInterior && (state.minute >= 16 * 60 || state.minute < 6 * 60)) {
+      if (state.minute >= 16 * 60 && state.minute < 18.5 * 60) {
+        const t = Math.min(1, (state.minute - 16 * 60) / (2.5 * 60));
         ctx.fillStyle = `rgba(255, 165, 75, ${(t * 0.22).toFixed(3)})`;
       } else {
-        const nt = Math.min(1, (state.minute - 18.5 * 60) / 180);
-        ctx.fillStyle = `rgba(28, 34, 88, ${(0.12 + nt * 0.28).toFixed(3)})`;
+        let nightAlpha = 0.44;
+        if (state.minute >= 18.5 * 60) {
+          const nt = Math.min(1, (state.minute - 18.5 * 60) / 180);
+          nightAlpha = 0.16 + nt * 0.30;
+        } else if (state.minute >= 4.5 * 60) {
+          nightAlpha = 0.44 * Math.max(0, 1 - (state.minute - 4.5 * 60) / 90);
+        }
+        ctx.fillStyle = `rgba(20, 26, 74, ${nightAlpha.toFixed(3)})`;
       }
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      if (isStreetlampLit()) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const o of z.objects) {
+          if (o.sheet !== "props_exp" || o.frame !== "lamp-post-tall") continue;
+          const lx = Math.round(o.x * SCALE + 20 - cam.x);
+          const ly = Math.round(o.y * SCALE + 18 - cam.y);
+          if (lx < -120 || lx > CANVAS_W + 120 || ly < -120 || ly > CANVAS_H + 120) continue;
+          const halo = ctx.createRadialGradient(lx, ly, 4, lx, ly, 86);
+          halo.addColorStop(0, "rgba(255, 224, 130, 0.42)");
+          halo.addColorStop(0.45, "rgba(255, 185, 85, 0.18)");
+          halo.addColorStop(1, "rgba(255, 160, 60, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 86, 0, Math.PI * 2);
+          ctx.fill();
+
+          const gx = lx;
+          const gy = Math.round(o.y * SCALE + 84 - cam.y);
+          const pool = ctx.createRadialGradient(gx, gy, 6, gx, gy, 72);
+          pool.addColorStop(0, "rgba(255, 210, 120, 0.24)");
+          pool.addColorStop(1, "rgba(255, 175, 70, 0)");
+          ctx.fillStyle = pool;
+          ctx.beginPath();
+          ctx.ellipse(gx, gy, 72, 42, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    if (zoneTransition) {
+      let veilAlpha = 1;
+      if (zoneTransition.phase === "out") veilAlpha = Math.min(1, zoneTransition.t / zoneTransition.outDur);
+      else if (zoneTransition.phase === "in") veilAlpha = Math.max(0, 1 - zoneTransition.t / zoneTransition.inDur);
+      ctx.save();
+      ctx.fillStyle = `rgba(16, 12, 20, ${(veilAlpha * 0.92).toFixed(3)})`;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      const cardAlpha = zoneTransition.phase === "hold" ? 1 : veilAlpha;
+      ctx.globalAlpha = Math.max(0, Math.min(1, cardAlpha));
+      const cw = 460, ch = 122;
+      const cx0 = Math.round((CANVAS_W - cw) / 2);
+      const cy0 = Math.round((CANVAS_H - ch) / 2);
+      ctx.fillStyle = "#1c1420";
+      ctx.fillRect(cx0 - 4, cy0 - 4, cw + 8, ch + 8);
+      ctx.fillStyle = "#8a5a32";
+      ctx.fillRect(cx0, cy0, cw, ch);
+      ctx.fillStyle = "#faf0d7";
+      ctx.fillRect(cx0 + 6, cy0 + 6, cw - 12, ch - 12);
+      ctx.strokeStyle = "#c99858";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx0 + 11, cy0 + 11, cw - 22, ch - 22);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#8c572b";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(zoneTransition.kicker, CANVAS_W / 2, cy0 + 34);
+      ctx.fillStyle = "#2b1c12";
+      ctx.font = "bold 24px Georgia, serif";
+      ctx.fillText(zoneTransition.title, CANVAS_W / 2, cy0 + 68);
+      if (zoneTransition.subtitle) {
+        ctx.fillStyle = "#6e4e37";
+        ctx.font = "14px sans-serif";
+        ctx.fillText(zoneTransition.subtitle, CANVAS_W / 2, cy0 + 96);
+      }
+      ctx.textAlign = "left";
+      ctx.restore();
     }
 
     requestAnimationFrame(tick);
   }
 
+  snapPlayerToTile(startTx, startTy);
+  syncRealtimeWorld(nowMs(), true);
   updateSchedules();
   syncHud();
+  if (!state.characterPicked && !activeModal) openModal("char");
   requestAnimationFrame(tick);
 }
 

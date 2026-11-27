@@ -1,0 +1,96 @@
+/* Meadowbrook Livestock & Poultry — 1F Shop Counter & 2F Family Apartment.
+   Registers specs on root.ESTABLISHMENT_SPECS and exports them for CommonJS checks. */
+
+(function (root) {
+  const specs = [
+    {
+      id: "int_poultry",
+      name: "Meadowbrook Livestock & Poultry",
+      w: 18,
+      h: 14,
+      mx: 9,
+      ix: 9,
+      iy: 12,
+      to: "town_east",
+      rtx: 6,
+      rty: 9,
+      floorStyle: "wood-warm",
+      wallStyle: "timber",
+      residents: "Livestock & Poultry Counter (1F)",
+      extraExits: [
+        {
+          x0: 15,
+          y0: 2,
+          x1: 16,
+          y1: 2,
+          to: "int_poultry_2f",
+          spawnX: 13 * 16 + 8,
+          spawnY: 4 * 16 + 8,
+          dir: "down",
+        },
+      ],
+      furniture: [
+        { tx: 7, ty: 7, w: 4, h: 3, kind: "rug-floral", solid: false },
+        { tx: 15, ty: 2, w: 2, h: 2, kind: "stairs-up", solid: false, label: "Stairs to 2F Family Home" },
+        {
+          tx: 7,
+          ty: 5,
+          w: 4,
+          h: 1,
+          kind: "counter-cashier",
+          solid: true,
+          shop: "poultry",
+          label: "Livestock, Horses & Poultry Counter",
+          inspect: "Meadowbrook Livestock & Poultry — Brindlewick's one-stop shop for Hens, Dairy Cows, Truffle Pigs, Ranch Horses, and Fodder!",
+        },
+        { tx: 2, ty: 2, w: 1, h: 1, kind: "incubator", solid: true, label: "Golden Egg Hatcher", inspect: "A glowing brass incubator dome keeping prized fertilized eggs cozy." },
+        { tx: 3, ty: 2, w: 2, h: 1, kind: "brooder-lamp", solid: true, label: "Warm Chick Brooder", inspect: "Amber heat lamps glow warmly over soft straw and peeping chicks." },
+        { tx: 5, ty: 2, w: 1, h: 1, kind: "incubator", solid: true, label: "Speckled Hatchery Dome", inspect: "Warm amber light bathes speckled farm eggs nearing hatch day." },
+        { tx: 12, ty: 2, w: 2, h: 1, kind: "feed-sacks", solid: true, label: "Milled Corn & Fodder Sacks", inspect: "Plump burlap sacks of cracked corn, oats, and laying mash." },
+        { tx: 2, ty: 7, w: 2, h: 1, kind: "egg-crates", solid: true, label: "Packed Egg Crates", inspect: "Cedar crates cushioned with straw, brimming with farm-fresh eggs." },
+        { tx: 14, ty: 6, w: 2, h: 1, kind: "saddle-rack", solid: true, label: "Ranch Horse Saddle & Tack", inspect: "Supple oiled leather saddles and braided bridles for farm mounts." },
+        { tx: 14, ty: 8, w: 2, h: 1, kind: "egg-crates", solid: true, label: "Market Egg Crates", inspect: "Sorted white and brown eggs packed neatly for market." },
+        { tx: 2, ty: 10, w: 2, h: 1, kind: "nest-box", solid: true, label: "Sample Cedar Nest Boxes", inspect: "Hand-joined cedar nesting cubbies lined with fragrant straw." },
+        { tx: 5, ty: 10, w: 2, h: 1, kind: "feed-trough", solid: true, label: "Demo Feed Trough", inspect: "A sturdy oak feeding trough built for busy backyard flocks." },
+        { tx: 11, ty: 11, w: 2, h: 1, kind: "chalkboard-menu", solid: true, label: "Livestock & Fodder Board", inspect: "Daily rates for Hens, Dairy Cows, Truffle Pigs, and Ranch Horses." },
+        { tx: 14, ty: 10, w: 2, h: 1, kind: "feed-sacks", solid: true, label: "Oat & Clover Mash", inspect: "Freshly milled poultry grain stacked ready for farm pickup." },
+      ],
+    },
+    {
+      id: "int_poultry_2f",
+      name: "Cluck & Feather — 2F Home",
+      w: 16,
+      h: 12,
+      mx: null,
+      ix: 13,
+      iy: 4,
+      floorStyle: "wood-warm",
+      wallStyle: "plaster",
+      residents: "Henrietta, Theo & Pippin",
+      exits: [
+        {
+          x0: 13,
+          y0: 2,
+          x1: 14,
+          y1: 2,
+          to: "int_poultry",
+          spawnX: 15 * 16 + 8,
+          spawnY: 4 * 16 + 8,
+          dir: "down",
+        },
+      ],
+      furniture: [
+        { tx: 6, ty: 7, w: 4, h: 2, kind: "rug-floral", solid: false },
+        { tx: 13, ty: 2, w: 2, h: 2, kind: "stairs-down", solid: false, label: "Stairs to 1F Shop" },
+        { tx: 2, ty: 3, w: 3, h: 2, kind: "bed-double", solid: true, label: "Henrietta & Theo's Bed", inspect: "A quilt stitched with cheerful feather motifs covers the bed." },
+        { tx: 2, ty: 9, w: 2, h: 2, kind: "bed-kid", solid: true, label: "Pippin's Bed", inspect: "A yellow chick plushie perches on Pippin's blanket." },
+        { tx: 8, ty: 2, w: 3, h: 1, kind: "kitchen", solid: true, label: "Family Kitchen", inspect: "A cast-iron kettle and skillet sit ready for morning omelets." },
+        { tx: 11, ty: 8, w: 1, h: 1, kind: "chair", facing: "right", solid: true },
+        { tx: 12, ty: 8, w: 2, h: 1, kind: "table", solid: true, label: "Family Dining Table", inspect: "Warm mugs of cocoa and a basket of rolls wait on the oak table." },
+        { tx: 14, ty: 8, w: 1, h: 1, kind: "chair", facing: "left", solid: true },
+      ],
+    },
+  ];
+  root.ESTABLISHMENT_SPECS = (root.ESTABLISHMENT_SPECS || []).concat(specs);
+  if (typeof module !== "undefined" && module.exports) module.exports = specs;
+})(typeof globalThis !== "undefined" ? globalThis : window);

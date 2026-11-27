@@ -108,6 +108,9 @@ def main() -> None:
     shutil.copy2(UNITY_DIR / "catalog.json", GAME_ASSETS_DIR / "catalog.json")
     print("CATALOG_OK", UNITY_DIR / "catalog.json")
 
+    exp_script = MT_ROOT / "build_town_expansion.py"
+    if exp_script.is_file():
+        subprocess.run([sys.executable, str(exp_script)], check=True)
     subprocess.run([sys.executable, str(MT_ROOT / "build_world.py")], check=True)
 
 

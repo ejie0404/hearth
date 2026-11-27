@@ -33,6 +33,7 @@ const ITEMS = {
   egg: { label: "Farm Egg", price: 50, sheet: "tools", frame: "item-egg" },
   "fresh-milk": { label: "Fresh Milk", price: 100, sheet: "tools", frame: "item-milk" },
   "gold-milk": { label: "Gold Milk", price: 150, sheet: "tools", frame: "item-milk" },
+  truffle: { label: "Forest Truffle", price: 260, sheet: "mats", frame: "truffle" },
   diamond: { label: "Diamond", price: 500, sheet: "mats", frame: "diamond" },
 };
 Object.entries(METALS).forEach(([m, _], i) => {
@@ -50,6 +51,13 @@ Object.assign(ITEMS, {
   tonic: { label: "Herbal Tonic", price: 60, sheet: "mats", frame: "tonic", use: { stamina: 40 } },
   "jewel-silver": { label: "Silver Ring", price: 400, sheet: "mats", frame: "jewel-silver", gift: 1 },
   "jewel-diamond": { label: "Diamond Ring", price: 1200, sheet: "mats", frame: "jewel-diamond", gift: 2 },
+  "bodigizer-xl": { label: "Bodigizer XL", price: 140, sheet: "mats", frame: "bodigizer-xl", use: { stamina: 100 } },
+  "grape-juice": { label: "Wild Grape Juice", price: 50, sheet: "mats", frame: "grape-juice", use: { stamina: 35 } },
+  "vintage-wine": { label: "Vintage Wine", price: 120, sheet: "mats", frame: "vintage-wine", use: { stamina: 60 } },
+  "apple-cider": { label: "Spiced Cider", price: 75, sheet: "mats", frame: "apple-cider", use: { stamina: 45 } },
+  "country-bread": { label: "Country Bread", price: 35, sheet: "mats", frame: "country-bread", use: { stamina: 30 } },
+  "honey-muffin": { label: "Honey Muffin", price: 60, sheet: "mats", frame: "honey-muffin", use: { stamina: 50 } },
+  "berry-tart": { label: "Strawberry Tart", price: 110, sheet: "mats", frame: "berry-tart", use: { stamina: 90 } },
 });
 
 // Workbench recipes (on the farm, next to the Shipping Bin). needs = bag items; res = wood/stone/fodder counters.
