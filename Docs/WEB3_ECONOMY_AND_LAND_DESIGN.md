@@ -146,13 +146,22 @@ Upgrading a Land NFT permanently mutates its on-chain Metaplex Core `Attributes`
 
 *(Exact `$HEARTH` amounts may be dynamically USD-banded via governance/oracle before Mainnet so upgrade costs stay fair across market cycles.)*
 
-### 4.5 Sharecropping & Helper Permission System
+### 4.5 Dual Land Rental System: Direct P2P (Manager ↔ Scholar) & Public Marketplace
 
-Built on the permission tiers defined in [unity_farming_rpg_solana_master_prompt.txt](../unity_farming_rpg_solana_master_prompt.txt) (`Visitor`, `Friend`, `Farm Helper`, `Co-owner`, `Administrator`):
+Land NFT owners can rent out their Biome Estates through **both** private **Direct P2P Manager ↔ Scholar** invites and an open **Public Pegaxy-style Rental Marketplace**—with the Land NFT never leaving the owner's wallet and zero password sharing:
 
-* **How Sharecropping Works:** Landowners list open **Helper Contracts** on their Biome Estate with a bounded split (**50%–85% to Helper / 15%–50% to Owner**; minimum 50% Helper floor prevents exploitative sweatshop contracts).
-* **Helper Rewards:** Free-to-play players accept a contract, till/water/harvest/maintain Soil Memory on the estate, and automatically earn their share of harvested produce (`Coins`/materials) and **Season Points** (which qualify for weekly/year-end `$HEARTH` pools).
-* **Hard Anti-Griefing Rules:** `Farm Helpers` can only plant approved seeds, water, fertilize, and harvest designated Helper beds. They can **never** demolish buildings, uproot perennial trees, empty private storage chests, or alter land permissions.
+* **Open Market Splits (Any `%` You Want) + Fixed Rent:**
+  * **Profit-Share Lease (`0` upfront):** Owners freely set any profit-sharing ratio (`0%–100%` Scholar / Renter, e.g., `60/40`, `70/30`, `50/50`) with automatic backend payroll splitting earned Season Points and produce (`Coins`/materials).
+  * **Fixed-Rent Lease:** Renters pay an upfront `$HEARTH` fee for a fixed term (e.g., `7 days`), streamed daily from escrow to the owner, and keep `100%` of the estate's output.
+* **Two Rental Channels:**
+  1. **Direct P2P Manager ↔ Scholar:** Managers invite a specific player by username/wallet or generate a 1-use Discord/Telegram invite link, then track all Scholars in a **Manager Dashboard** (`Last Active`, `Plots Watered`, `Weekly Season Points`, `Earned Split`).
+  2. **Public Rental Marketplace:** Solo owners post open listings filtered by biome, tier, split `%`, and `min_renter_activity_pct`, displaying transparent **Owner Reliability** (`Completed Leases` / `Early Recalls`) and **Renter 7-Day Activity %** badges.
+* **Owner's Right to Reclaim Anytime + 5 Anti-Rug Guardrails:**
+  1. **AFK Instant Reclaim (`0` Cooldown):** If a Renter/Scholar has `0` farming actions for `24h–36h`, the owner can reclaim immediately with zero cooldown or penalty.
+  2. **Active Wind-Down Recall (`24h`):** If the renter is active, the owner can trigger a `24h` wind-down that blocks new planting while letting in-ground crops finish ripening.
+  3. **Force Instant Recall with Zero-Theft Escrow:** Even if the owner reclaims immediately from an active renter, they can never steal crops or gear—placed Sprinklers return to the Renter's Mailbox, ripe crops auto-split at the original agreed `%`, and unripe seed/`Coins` + Compost costs refund to the Renter.
+  4. **Streamed Fixed-Rent Refund + `24h` Relist Cooldown:** Unused days of a `fixed_rent` escrow refund pro-rata on early recall, and force-recalling an active renter imposes a `24-hour` relist cooldown on the Land NFT.
+  5. **Hard Anti-Griefing Rules:** Renters/Scholars can only plant approved seeds, water, fertilize, and harvest designated beds; they can **never** demolish buildings, uproot perennial trees, empty private storage chests, or alter land permissions.
 
 ### 4.6 Secondary NFT Collections
 * **Cosmetic Collection (Metaplex Core):** Farmhouse/barn skins, fence styles, Ancestral Tool skins, Character Outfits (extending `OUTFITS` in `MineralTown2D/game.js`), and Hearth Spirit familiars. Zero pay-to-win stats.
@@ -273,8 +282,10 @@ Right now, `LocalSaveService` (Unity) and `localStorage` (`MineralTown2D`) are c
 | `farm_tiles` | `farm_id`, `grid_x`, `grid_y`, `tilled`, `fertilizer_id`, `last_crop_ids[3]`, `crop_id`, `planted_at_utc`, `watered_until_utc`, `ready_at_utc` | Authoritative Soil Memory + real-time crop timestamps |
 | `inventory_stacks` | `account_id`, `slot_idx`, `item_id`, `qty`, `quality`, `metadata_json` | Server-authoritative inventory, chests, and mailbox |
 | `ledger_entries` | `id`, `tx_group_id`, `account_id`, `currency` (`COINS` / `HEARTH`), `delta`, `reason`, `idempotency_key` | Immutable double-entry financial ledger |
-| `land_nfts` | `mint_pubkey`, `biome_id`, `tier`, `attuned_until_utc`, `owner_wallet`, `locked_hearth` | Synced Metaplex Core Land state |
-| `land_permissions` | `farm_id`, `helper_account_id`, `role`, `helper_share_bps` | Sharecropping contracts & visitor permissions |
+| `land_nfts` | `mint_pubkey`, `biome_id`, `tier`, `attuned_until_utc`, `transfer_cooldown_until_utc`, `relist_cooldown_until_utc`, `owner_wallet`, `locked_hearth` | Synced Metaplex Core Land state & anti-abuse cooldowns |
+| `land_permissions` | `farm_id`, `guest_account_id`, `role`, `status` | Non-commercial social roles (`visitor`, `friend`, `co_owner`) |
+| `land_leases` | `id`, `land_nft_mint`, `owner_account_id`, `renter_account_id`, `visibility`, `lease_type`, `renter_share_bps`, `status` | Direct P2P Manager ↔ Scholar & Public Marketplace leases (0%–100% splits, streamed escrow, AFK tracking) |
+| `rental_reputation` | `account_id`, `owner_completed_leases`, `owner_early_recalls`, `renter_activity_7d_pct` | Marketplace trust scores & minimum-activity filters |
 | `market_orders` | `id`, `seller_id`, `item_id`, `qty`, `quality`, `unit_price_hearth`, `status` | P2P marketplace orderbook |
 | `withdrawal_vouchers` | `nonce`, `account_id`, `pubkey`, `amount`, `expiry_utc`, `status`, `claim_tx` | Tracks Ed25519 claim lifecycle |
 | `season_points` | `epoch_week`, `account_id`, `points`, `claimed_hearth` | Weekly & Year-End closed-loop reward accounting |
@@ -305,3 +316,24 @@ Right now, `LocalSaveService` (Unity) and `localStorage` (`MineralTown2D`) are c
 | **Stage 3: Solana Devnet Contracts** | Deploy Devnet `$HEARTH` SPL (revoked mint), Metaplex Core Land & Cosmetic collections, `hearthroot_vault` Anchor program, Helius webhooks | End-to-end Devnet test: deposit → in-game P2P market trade → Ed25519 voucher withdraw → live Land transfer sync |
 | **Stage 4: Hearthroot 2D Browser MVP** | Public Devnet playtest in `MineralTown2D` with weekly real-time seasons, Biome Estates, Helper sharecropping, and P2P marketplace | At least 2 full 4-week simulated/live cycles completed with zero ledger mismatches |
 | **Stage 5: Unity 3D Integration & Mainnet** | Complete Hearthroot 3D gameplay loop (Phases 2–6+), wire `Hearthroot.Web3` + `ServerSaveService`, third-party smart contract audit, Squads Multisig setup | Audited `hearthroot_vault` deployed to Mainnet; clean Steam build + Web3 standalone/browser launch ready |
+
+---
+
+## 8. Anti-Exploit & Security Architecture
+
+The following guardrails are enforced across the PostgreSQL ledger, REST/WebSocket API, and `hearthroot_vault` Anchor program before any real `` `$HEARTH` `` or marketplace goes live:
+
+| Exploit Vector | Mitigation Implemented |
+| --- | --- |
+| **Sybil Bot Laundering ("100-Bot / 1-Pass Mule")** | P2P Market uses **anonymous price-time FIFO auto-matching** (`POST /v1/market/buy`) with bounded price bands so bots cannot target a specific seller to wash-trade or snipe `1` `` `$HEARTH` `` Diamonds; claiming `` `$HEARTH` `` from the Seasonal Pool requires withdrawal eligibility. |
+| **Unlimited Farmhouse Stamina Loop** | In online mode, Farmhouse `rest` is capped to **once per UTC day** (`rested_utc_day` / `rest_cooldown_until_utc`), paired with slow passive regen and `Coins`/foraged Tonics. |
+| **Client Clock, Save & Mine RNG Tampering** | All crop timestamps, seasons, and Old Mine rock/ladder generation run server-side using `serverNowUtc` and a secret server RNG seed; mine drops are revealed only after a validated Hammer swing deducts stamina. |
+| **Soil Memory "Sickle Cheating"** | `last_crop_ids[3]` updates **only** when a crop is harvested at maturity (`stage = 3`), never on planting or sickling. |
+| **Alt-Account Helper Multiplication** | Total Season Points and yields are capped **per Land Estate (`mint_pubkey`) per week**, preventing a landowner from multiplying rewards with 4 self-owned Scholar/Renter alts. |
+| **Rental Bait-and-Switch & Hostage NFTs** | Owners can reclaim AFK renters (`24h+` idle) instantly with `0` cooldown; active-renter early recalls trigger a `24h` wind-down or **Zero-Theft Escrow** (Sprinklers & seed costs refund to Renter, ripe crops split at original `%`, unused fixed rent refunds pro-rata, `24h` relist cooldown). |
+| **Land NFT "Musical Chairs" & Bait-and-Switch** | Cooldowns and `weekly_season_points_used` bind to the NFT, newly transferred Land Deeds enter a **48-hour settling cooldown** (`transfer_cooldown_until_utc`), and Land NFTs transfer **bare soil + Tier 1–5 upgrades** while removable sprinklers/crops escrow to the seller's Mailbox. |
+| **Solana Fake Deposit Spoofing & Reorgs** | Helius webhook consumer accepts **`finalized`** transactions only, verifies `programId === VAULT_PROGRAM_ID`, and verifies the actual SPL `postTokenBalances - preTokenBalances` delta on the exact `vault_token_account` and `HEARTH_MINT_PUBKEY`. |
+| **Voucher Expiry vs. Claim Double-Spend Race** | Backend waits `expiry_utc + 5 minutes` (`refund_eligible_after_utc`) **and** checks on-chain RPC (`getAccountInfo(claim_nonce_pda) == null`) before refunding any expired withdrawal voucher. |
+| **Concurrent Request Double-Spend** | All Postgres balance debits use atomic conditional `UPDATE ... WHERE available >= $1` or `SELECT ... FOR UPDATE` in deterministic `account_id ASC` order. |
+| **Vault Tumbling Cap Burst & Replay** | `hearthroot_vault` enforces **both hourly and 24-hour on-chain outflow caps**, strict Ed25519 header/signature bounds checks (`data[1] == 0`, `sig_offset + 64 <= len`), and permanent non-closable `ClaimNonce` PDAs. |
+
