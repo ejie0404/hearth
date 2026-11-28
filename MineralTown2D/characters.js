@@ -13,7 +13,7 @@ const CHARACTERS = [
   // === 1. int_grocery / int_grocery_2f — Mei's Family (3) ===
   {
     id: "mei", name: "Mei", ageGroup: "adult", home: "int_grocery_2f", household: "Mei's Family",
-    role: "General Store", shopMode: "seeds", sheet: "npcs", prefix: "mei",
+    role: "General Store", shopMode: "seeds", sheet: "npcs", prefix: "mei2",
     birthday: [3, 12], hint: "General Store (Mon–Sat); Pinewood Forest & Rose Plaza (Sun)",
     hours: { open: 9, close: 17, closedDay: 0 },
     loves: ["strawberry", "flower-pink", "berry-tart"],
@@ -720,8 +720,7 @@ const CHARACTERS = [
   {
     id: "poppy", name: "Poppy", ageGroup: "adult", gender: "female", romanceable: true,
     home: "int_willow", household: "Willow Cottage",
-    role: "Florist & Beekeeper", sheet: "npcs", prefix: "mei",
-    recolor: { "#523030": "#f072a8", "#361d22": "#b83b72", "#7d4f49": "#ffaad0", "#f28598": "#c7a4f2", "#c44f6b": "#8660bd" },
+    role: "Florist & Beekeeper", sheet: "npcs", prefix: "poppy",
     birthday: [2, 16], hint: "Rose Plaza flowerbeds mornings; Pinewood Forest afternoons; Willow Cottage nights",
     loves: ["flower-pink", "honey-muffin", "strawberry", "berry-tart"],
     likes: ["flower-blue", "fresh-milk", "melon", "apple-cider"],

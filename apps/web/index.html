@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Hearthroot — Wickstead Hollow</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#2b1c12" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Preserve full 18-interior, 34-villager, & AI cutout portrait system -->
+    <script src="/legacy/interiors/bakery.js"></script>
+    <script src="/legacy/interiors/carpenter.js"></script>
+    <script src="/legacy/interiors/clinic.js"></script>
+    <script src="/legacy/interiors/grocery.js"></script>
+    <script src="/legacy/interiors/inn.js"></script>
+    <script src="/legacy/interiors/library.js"></script>
+    <script src="/legacy/interiors/poultry.js"></script>
+    <script src="/legacy/interiors/smithy.js"></script>
+    <script src="/legacy/interiors/townhall.js"></script>
+    <script src="/legacy/interiors/winery.js"></script>
+    <script src="/legacy/interiors.js"></script>
+    <script src="/legacy/characters.js"></script>
+    <script src="/legacy/portraits.js"></script>
+    <script>
+      window.__HEARTH_LEGACY__ = {
+        INTERIOR_ZONES: typeof INTERIOR_ZONES !== "undefined" ? INTERIOR_ZONES : {},
+        LIBRARY_BOOKS: typeof LIBRARY_BOOKS !== "undefined" ? LIBRARY_BOOKS : [],
+        buildInteriorZone: typeof buildInteriorZone !== "undefined" ? buildInteriorZone : null,
+        drawInteriorBackground: typeof drawInteriorBackground !== "undefined" ? drawInteriorBackground : null,
+        drawInteriorFurniture: typeof drawInteriorFurniture !== "undefined" ? drawInteriorFurniture : null,
+        CHARACTERS: typeof CHARACTERS !== "undefined" ? CHARACTERS : [],
+        HEART_TIERS: typeof HEART_TIERS !== "undefined" ? HEART_TIERS : [],
+        heartTierOf: typeof heartTierOf !== "undefined" ? heartTierOf : null,
+        scheduleSlot: typeof scheduleSlot !== "undefined" ? scheduleSlot : null,
+        heartsOf: typeof heartsOf !== "undefined" ? heartsOf : null,
+        giftReaction: typeof giftReaction !== "undefined" ? giftReaction : null,
+        giftPoints: typeof giftPoints !== "undefined" ? giftPoints : null,
+        getChatTopics: typeof getChatTopics !== "undefined" ? getChatTopics : null,
+        TALK_PTS: typeof TALK_PTS !== "undefined" ? TALK_PTS : 10,
+        PTS_PER_HEART: typeof PTS_PER_HEART !== "undefined" ? PTS_PER_HEART : 100,
+        renderCharacterPortrait: typeof renderCharacterPortrait !== "undefined" ? renderCharacterPortrait : null,
+        renderBondBloom: typeof renderBondBloom !== "undefined" ? renderBondBloom : null,
+        portraitDataURL: typeof portraitDataURL !== "undefined" ? portraitDataURL : null,
+        farmerPortraitSpec: typeof farmerPortraitSpec !== "undefined" ? farmerPortraitSpec : null,
+      };
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

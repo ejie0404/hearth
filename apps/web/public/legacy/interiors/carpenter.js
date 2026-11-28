@@ -1,0 +1,65 @@
+/* Hearthroot 2D — Oden's Woodshop (pure business) & Timber & Iron Lodge (Bram & Oden's home). */
+(function (root) {
+  const specs = [
+    {
+      id: "int_carpenter",
+      name: "Oden's Woodshop",
+      w: 18,
+      h: 14,
+      mx: 9,
+      ix: 9,
+      iy: 12,
+      to: "town_north",
+      rtx: 30,
+      rty: 20,
+      floorStyle: "wood-dark",
+      wallStyle: "timber",
+      residents: "Oden's Woodshop",
+      furniture: [
+        { tx: 7, ty: 8, w: 4, h: 2, kind: "rug-red", solid: false },
+        { tx: 7, ty: 5, w: 4, h: 1, kind: "counter-cashier", solid: true, shop: "carpenter", label: "Lumber & Supplies Counter" },
+        { tx: 2, ty: 2, w: 3, h: 1, kind: "sawbench", solid: true, label: "Cross-Cut Sawbench", inspect: "A heavy steel rip-saw sits poised above fresh cedar offcuts and golden sawdust." },
+        { tx: 11, ty: 2, w: 1, h: 1, kind: "tool-rack", solid: true, label: "Chisels & Mallets", inspect: "Gouges, bevel chisels, and ashwood mallets hang in exact size order." },
+        { tx: 13, ty: 2, w: 3, h: 1, kind: "lumber-rack", solid: true, label: "Cedar & Oak Planks", inspect: "Straight-grained planks stacked by length and air-dried for sturdy framing." },
+        { tx: 2, ty: 6, w: 3, h: 1, kind: "workbench-in", solid: true, label: "Master Joinery Bench", inspect: "Curled pine shavings and brass try-squares rest beside mortise joints." },
+        { tx: 2, ty: 8, w: 2, h: 1, kind: "sawhorse", solid: true, label: "Cedar Sawhorse & Shavings", inspect: "Fresh golden curls scatter underneath a hand-planed cedar beam." },
+        { tx: 14, ty: 6, w: 2, h: 1, kind: "lumber-rack", solid: true, label: "Seasoned Beam Rack", inspect: "Heavy kiln-dried timber beams cut and ready for barn and coop upgrades." },
+        { tx: 14, ty: 8, w: 2, h: 1, kind: "sawhorse", solid: true, label: "Joiner's Trestle", inspect: "Sturdy oak trestle supporting notched barn rafters." },
+        { tx: 2, ty: 10, w: 2, h: 1, kind: "display-case", solid: true, label: "Hand-Carved Songbirds", inspect: "Tiny basswood songbirds with delicate wings carved during quiet evenings." },
+        { tx: 12, ty: 10, w: 1, h: 1, kind: "chair", facing: "right", solid: true },
+        { tx: 13, ty: 10, w: 2, h: 1, kind: "blueprint-desk", solid: true, label: "Blueprint Drafting Desk", inspect: "Rolled blueprints for farmhouse expansions, coops, and reinforced barns." },
+      ],
+    },
+    {
+      id: "int_craftsmen",
+      name: "Timber & Iron Lodge",
+      w: 16,
+      h: 13,
+      mx: 8,
+      ix: 8,
+      iy: 11,
+      to: "town_east",
+      rtx: 30,
+      rty: 22,
+      floorStyle: "wood-dark",
+      wallStyle: "timber",
+      residents: "Bram & Oden",
+      furniture: [
+        { tx: 6, ty: 6, w: 4, h: 3, kind: "rug-red", solid: false },
+        { tx: 2, ty: 3, w: 2, h: 2, kind: "bed-single", solid: true, label: "Bram's Bed", inspect: "A stout oak-framed bunk neatly made with a heavy wool blanket." },
+        { tx: 5, ty: 2, w: 1, h: 1, kind: "tool-rack", solid: true, label: "Forged & Carved Tools", inspect: "Bram's spare tongs hang beside Oden's favorite drawknife." },
+        { tx: 7, ty: 2, w: 2, h: 1, kind: "fireplace", solid: true, label: "Timber & Iron Hearth", inspect: "Dry oak logs crackle warmly behind an iron grate Bram hammered himself." },
+        { tx: 10, ty: 2, w: 1, h: 1, kind: "display-case", solid: true, label: "Trophy Forged Hammer & Bird", inspect: "A miniature silver-inlaid hammer perched beside a hand-carved cedar wren." },
+        { tx: 12, ty: 3, w: 2, h: 2, kind: "bed-single", solid: true, label: "Oden's Bed", inspect: "A clean joiner's bed smelling faintly of cedar shavings and pine." },
+        { tx: 2, ty: 9, w: 3, h: 1, kind: "kitchen", solid: true, label: "Lodge Kitchen", inspect: "Cast-iron skillets and a simmering kettle sit ready for evening supper." },
+        { tx: 5, ty: 9, w: 1, h: 1, kind: "stew-pot", solid: true, label: "Bram's Iron Stew Cauldron", inspect: "Hearty beef-and-potato stew bubbling softly for supper." },
+        { tx: 10, ty: 9, w: 1, h: 1, kind: "chair", facing: "right", solid: true },
+        { tx: 11, ty: 9, w: 2, h: 1, kind: "table", solid: true, label: "Craftsman Dining Table", inspect: "A thick slab-oak table built together from iron brackets and timber." },
+        { tx: 13, ty: 9, w: 1, h: 1, kind: "chair", facing: "left", solid: true },
+      ],
+    },
+  ];
+
+  root.ESTABLISHMENT_SPECS = (root.ESTABLISHMENT_SPECS || []).concat(specs);
+  if (typeof module !== "undefined" && module.exports) module.exports = specs;
+})(typeof globalThis !== "undefined" ? globalThis : window);

@@ -1,0 +1,47 @@
+{
+  "sheets": {
+    "buildings_retro": {
+      "file": "buildings_retro.png",
+      "cellSize": [
+        128,
+        128
+      ],
+      "names": [
+        "shop-general",
+        "smithy",
+        "inn"
+      ]
+    },
+    "props_retro": {
+      "file": "props_retro.png",
+      "cellSize": [
+        48,
+        48
+      ],
+      "names": [
+        "fountain"
+      ]
+    },
+    "fences_retro": {
+      "file": "fences_retro.png",
+      "cellSize": [
+        32,
+        32
+      ],
+      "names": [
+        "fence-h",
+        "fence-v",
+        "fence-corner-bl",
+        "fence-corner-br",
+        "fence-cap-top",
+        "fence-gate-l",
+        "fence-gate-r"
+      ]
+    }
+  },
+  "terrain": {
+    "wang81": "terrain_wang81_retro.png",
+    "stone": "stone_bevel_retro.png",
+    "extras": "terrain_extras_retro.png"
+  }
+}

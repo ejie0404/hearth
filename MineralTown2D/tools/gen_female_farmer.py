@@ -46,12 +46,12 @@ STYLES = {
             (131, 163, 68), (82, 110, 40), (52, 74, 26), (170, 198, 96),
             (238, 238, 238), (242, 242, 242), (255, 255, 255), (224, 224, 224),
         },
-        "hair_hi": (184, 96, 58, 255),
-        "hair_mid": (142, 64, 38, 255),
-        "hair_sh": (94, 38, 22, 255),
-        "ribbon_hi": (132, 202, 112, 255),
-        "ribbon_mid": (78, 152, 68, 255),
-        "ribbon_sh": (46, 102, 42, 255),
+        "hair_hi": (232, 138, 70, 255),  # copper, like portrait farmer_female_1
+        "hair_mid": (192, 94, 44, 255),
+        "hair_sh": (130, 56, 28, 255),
+        "ribbon_hi": (232, 78, 84, 255),  # red headband
+        "ribbon_mid": (188, 42, 54, 255),
+        "ribbon_sh": (128, 24, 36, 255),
         "outfit_map": {
             (196, 58, 29): (228, 98, 72),
             (131, 163, 68): (86, 154, 74),
@@ -68,9 +68,9 @@ STYLES = {
             (117, 38, 20), (66, 22, 16), (181, 72, 34), (230, 128, 69),
             (135, 27, 45), (238, 238, 238), (242, 242, 242), (255, 255, 255),
         },
-        "hair_hi": (96, 58, 48, 255),
-        "hair_mid": (66, 36, 30, 255),
-        "hair_sh": (42, 22, 20, 255),
+        "hair_hi": (146, 94, 64, 255),  # medium brown, like portrait farmer_female_2
+        "hair_mid": (108, 64, 42, 255),
+        "hair_sh": (68, 38, 26, 255),
         "ribbon_hi": (236, 104, 116, 255),
         "ribbon_mid": (184, 46, 68, 255),
         "ribbon_sh": (124, 24, 42, 255),
@@ -275,6 +275,7 @@ def generate_style(style):
 
     out_path = ASSETS / f"farmer-f-spritesheet-{style}.png"
     dst.save(out_path)
+    dst.save(ROOT.parent / "apps" / "web" / "public" / "assets" / out_path.name)  # web build's copy
     print(f"Generated {out_path.name} ({dst.size})")
 
 

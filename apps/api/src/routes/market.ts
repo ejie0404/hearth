@@ -1,0 +1,61 @@
+import crypto from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import { buildRequireAuth, type JwtPayload } from "../auth/jwt.js";
+import type { HearthStore } from "../db/store.js";
+
+export function registerMarketRoutes(
+  app: FastifyInstance,
+  store: HearthStore,
+  broadcast: (channel: string, payload: unknown) => void
+) {
+  const requireAuth = buildRequireAuth(store.config.jwtSecret);
+
+  app.get("/v1/market/orderbook", async (req) => {
+    const q = (req.query || {}) as { itemId?: string };
+    return { levels: store.getOrderbook(q.itemId) };
+  });
+
+  app.post("/v1/market/orders", { preHandler: requireAuth }, async (req) => {
+    const user = (req as typeof req & { user: JwtPayload }).user;
+    const body = (req.body || {}) as {
+      itemId: string;
+      qty: number;
+      unitPriceHearth: string;
+      quality?: number;
+    };
+    const order = store.createSellOrder(
+      user.sub,
+      body.itemId,
+      Number(body.qty),
+      BigInt(body.unitPriceHearth || "0"),
+      Number(body.quality || 0)
+    );
+    broadcast("market:global", { type: "market.order_created", itemId: body.itemId });
+    return order;
+  });
+
+  app.post("/v1/market/buy", { preHandler: requireAuth }, async (req) => {
+    const user = (req as typeof req & { user: JwtPayload }).user;
+    const body = (req.body || {}) as {
+      itemId: string;
+      qty: number;
+      maxUnitPriceHearth: string;
+    };
+    const idemKey = String(req.headers["idempotency-key"] || crypto.randomUUID());
+    const result = store.buyMarketFifo(
+      user.sub,
+      body.itemId,
+      Number(body.qty),
+      BigInt(body.maxUnitPriceHearth || "0"),
+      idemKey
+    );
+    broadcast("market:global", { type: "market.trade_filled", itemId: body.itemId });
+    return result;
+  });
+
+  app.delete("/v1/market/orders/:orderId", { preHandler: requireAuth }, async (req) => {
+    const user = (req as typeof req & { user: JwtPayload }).user;
+    const { orderId } = req.params as { orderId: string };
+    return store.cancelSellOrder(user.sub, orderId);
+  });
+}

@@ -86,3 +86,10 @@ __pycache__/
 .env
 .env.*
 !.env.example
+Solana/.devnet/
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+dist/
+dist-tests/

@@ -1,0 +1,814 @@
+{
+  "art_source": "code",
+  "disclosure": "code-drawn, no image model",
+  "sheets": {
+    "buildings_exp": {
+      "file": "buildings_exp.png",
+      "frames": {
+        "farmhouse": {
+          "x": 0,
+          "y": 0,
+          "w": 96,
+          "h": 80
+        },
+        "farmhouse-night": {
+          "x": 98,
+          "y": 0,
+          "w": 96,
+          "h": 80
+        },
+        "barn": {
+          "x": 196,
+          "y": 0,
+          "w": 96,
+          "h": 80
+        },
+        "coop": {
+          "x": 294,
+          "y": 0,
+          "w": 80,
+          "h": 64
+        },
+        "grocery": {
+          "x": 376,
+          "y": 0,
+          "w": 96,
+          "h": 104
+        },
+        "smithy": {
+          "x": 0,
+          "y": 106,
+          "w": 96,
+          "h": 84
+        },
+        "clinic": {
+          "x": 98,
+          "y": 106,
+          "w": 96,
+          "h": 100
+        },
+        "library": {
+          "x": 196,
+          "y": 106,
+          "w": 96,
+          "h": 104
+        },
+        "bakery": {
+          "x": 294,
+          "y": 106,
+          "w": 96,
+          "h": 104
+        },
+        "carpenter": {
+          "x": 392,
+          "y": 106,
+          "w": 96,
+          "h": 80
+        },
+        "boathouse": {
+          "x": 0,
+          "y": 212,
+          "w": 96,
+          "h": 80
+        },
+        "inn": {
+          "x": 98,
+          "y": 212,
+          "w": 112,
+          "h": 104
+        },
+        "winery": {
+          "x": 212,
+          "y": 212,
+          "w": 112,
+          "h": 100
+        },
+        "poultry": {
+          "x": 326,
+          "y": 212,
+          "w": 112,
+          "h": 100
+        },
+        "townhall": {
+          "x": 0,
+          "y": 318,
+          "w": 128,
+          "h": 116
+        },
+        "cottage-elders": {
+          "x": 130,
+          "y": 318,
+          "w": 80,
+          "h": 72
+        },
+        "cottage-willow": {
+          "x": 212,
+          "y": 318,
+          "w": 80,
+          "h": 72
+        },
+        "cottage-stargazer": {
+          "x": 294,
+          "y": 318,
+          "w": 80,
+          "h": 72
+        },
+        "cottage-garrick": {
+          "x": 376,
+          "y": 318,
+          "w": 80,
+          "h": 72
+        },
+        "cottage-craftsmen": {
+          "x": 0,
+          "y": 436,
+          "w": 80,
+          "h": 72
+        },
+        "stable": {
+          "x": 82,
+          "y": 436,
+          "w": 80,
+          "h": 64
+        }
+      }
+    },
+    "props_exp": {
+      "file": "props_exp.png",
+      "frames": {
+        "fountain-grand-a": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "fountain-grand-b": {
+          "x": 66,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "tree-oak-lg": {
+          "x": 132,
+          "y": 0,
+          "w": 56,
+          "h": 68
+        },
+        "tree-pine-lg": {
+          "x": 190,
+          "y": 0,
+          "w": 56,
+          "h": 68
+        },
+        "tree-apple-lg": {
+          "x": 248,
+          "y": 0,
+          "w": 56,
+          "h": 68
+        },
+        "lamp-post-tall-day": {
+          "x": 0,
+          "y": 70,
+          "w": 20,
+          "h": 48
+        },
+        "lamp-post-tall-night": {
+          "x": 22,
+          "y": 70,
+          "w": 20,
+          "h": 48
+        },
+        "lamp-post-tall": {
+          "x": 44,
+          "y": 70,
+          "w": 20,
+          "h": 48
+        },
+        "town-fence-h": {
+          "x": 66,
+          "y": 70,
+          "w": 16,
+          "h": 16
+        },
+        "town-fence-v": {
+          "x": 84,
+          "y": 70,
+          "w": 16,
+          "h": 16
+        },
+        "town-fence-tl": {
+          "x": 102,
+          "y": 70,
+          "w": 16,
+          "h": 16
+        },
+        "town-fence-tr": {
+          "x": 120,
+          "y": 70,
+          "w": 16,
+          "h": 16
+        },
+        "town-fence-bl": {
+          "x": 138,
+          "y": 70,
+          "w": 16,
+          "h": 16
+        },
+        "town-fence-br": {
+          "x": 156,
+          "y": 70,
+          "w": 16,
+          "h": 16
+        },
+        "town-fence-post": {
+          "x": 174,
+          "y": 70,
+          "w": 16,
+          "h": 16
+        },
+        "pig-trough": {
+          "x": 192,
+          "y": 70,
+          "w": 24,
+          "h": 16
+        },
+        "mud-puddle": {
+          "x": 218,
+          "y": 70,
+          "w": 32,
+          "h": 20
+        },
+        "bench-lg": {
+          "x": 252,
+          "y": 70,
+          "w": 32,
+          "h": 20
+        },
+        "chair-outdoor": {
+          "x": 286,
+          "y": 70,
+          "w": 16,
+          "h": 19
+        },
+        "flower-bed-lg": {
+          "x": 0,
+          "y": 120,
+          "w": 32,
+          "h": 18
+        },
+        "grape-trellis": {
+          "x": 34,
+          "y": 120,
+          "w": 32,
+          "h": 32
+        },
+        "wine-barrel": {
+          "x": 68,
+          "y": 120,
+          "w": 18,
+          "h": 22
+        },
+        "scarecrow": {
+          "x": 88,
+          "y": 120,
+          "w": 20,
+          "h": 34
+        },
+        "hay-bale-lg": {
+          "x": 110,
+          "y": 120,
+          "w": 24,
+          "h": 18
+        },
+        "pig-shelter": {
+          "x": 136,
+          "y": 120,
+          "w": 36,
+          "h": 28
+        },
+        "lumber-stack": {
+          "x": 174,
+          "y": 120,
+          "w": 32,
+          "h": 20
+        },
+        "crate-produce": {
+          "x": 208,
+          "y": 120,
+          "w": 20,
+          "h": 18
+        },
+        "poultry-sign": {
+          "x": 230,
+          "y": 120,
+          "w": 20,
+          "h": 22
+        }
+      }
+    },
+    "villagers_extra": {
+      "file": "villagers_extra.png",
+      "cellSize": [
+        24,
+        32
+      ],
+      "columns": 7,
+      "rows": 7,
+      "frames": {
+        "elder_m-down-idle-a": {
+          "col": 0,
+          "row": 0,
+          "x": 0,
+          "y": 0,
+          "w": 24,
+          "h": 32
+        },
+        "elder_m-down-idle-b": {
+          "col": 1,
+          "row": 0,
+          "x": 24,
+          "y": 0,
+          "w": 24,
+          "h": 32
+        },
+        "elder_m-left-walk-a": {
+          "col": 2,
+          "row": 0,
+          "x": 48,
+          "y": 0,
+          "w": 24,
+          "h": 32
+        },
+        "elder_m-left-walk-b": {
+          "col": 3,
+          "row": 0,
+          "x": 72,
+          "y": 0,
+          "w": 24,
+          "h": 32
+        },
+        "elder_m-right-walk-a": {
+          "col": 4,
+          "row": 0,
+          "x": 96,
+          "y": 0,
+          "w": 24,
+          "h": 32
+        },
+        "elder_m-right-walk-b": {
+          "col": 5,
+          "row": 0,
+          "x": 120,
+          "y": 0,
+          "w": 24,
+          "h": 32
+        },
+        "elder_m-up-idle-a": {
+          "col": 6,
+          "row": 0,
+          "x": 144,
+          "y": 0,
+          "w": 24,
+          "h": 32
+        },
+        "elder_f-down-idle-a": {
+          "col": 0,
+          "row": 1,
+          "x": 0,
+          "y": 32,
+          "w": 24,
+          "h": 32
+        },
+        "elder_f-down-idle-b": {
+          "col": 1,
+          "row": 1,
+          "x": 24,
+          "y": 32,
+          "w": 24,
+          "h": 32
+        },
+        "elder_f-left-walk-a": {
+          "col": 2,
+          "row": 1,
+          "x": 48,
+          "y": 32,
+          "w": 24,
+          "h": 32
+        },
+        "elder_f-left-walk-b": {
+          "col": 3,
+          "row": 1,
+          "x": 72,
+          "y": 32,
+          "w": 24,
+          "h": 32
+        },
+        "elder_f-right-walk-a": {
+          "col": 4,
+          "row": 1,
+          "x": 96,
+          "y": 32,
+          "w": 24,
+          "h": 32
+        },
+        "elder_f-right-walk-b": {
+          "col": 5,
+          "row": 1,
+          "x": 120,
+          "y": 32,
+          "w": 24,
+          "h": 32
+        },
+        "elder_f-up-idle-a": {
+          "col": 6,
+          "row": 1,
+          "x": 144,
+          "y": 32,
+          "w": 24,
+          "h": 32
+        },
+        "kid_boy-down-idle-a": {
+          "col": 0,
+          "row": 2,
+          "x": 0,
+          "y": 64,
+          "w": 24,
+          "h": 32
+        },
+        "kid_boy-down-idle-b": {
+          "col": 1,
+          "row": 2,
+          "x": 24,
+          "y": 64,
+          "w": 24,
+          "h": 32
+        },
+        "kid_boy-left-walk-a": {
+          "col": 2,
+          "row": 2,
+          "x": 48,
+          "y": 64,
+          "w": 24,
+          "h": 32
+        },
+        "kid_boy-left-walk-b": {
+          "col": 3,
+          "row": 2,
+          "x": 72,
+          "y": 64,
+          "w": 24,
+          "h": 32
+        },
+        "kid_boy-right-walk-a": {
+          "col": 4,
+          "row": 2,
+          "x": 96,
+          "y": 64,
+          "w": 24,
+          "h": 32
+        },
+        "kid_boy-right-walk-b": {
+          "col": 5,
+          "row": 2,
+          "x": 120,
+          "y": 64,
+          "w": 24,
+          "h": 32
+        },
+        "kid_boy-up-idle-a": {
+          "col": 6,
+          "row": 2,
+          "x": 144,
+          "y": 64,
+          "w": 24,
+          "h": 32
+        },
+        "kid_girl-down-idle-a": {
+          "col": 0,
+          "row": 3,
+          "x": 0,
+          "y": 96,
+          "w": 24,
+          "h": 32
+        },
+        "kid_girl-down-idle-b": {
+          "col": 1,
+          "row": 3,
+          "x": 24,
+          "y": 96,
+          "w": 24,
+          "h": 32
+        },
+        "kid_girl-left-walk-a": {
+          "col": 2,
+          "row": 3,
+          "x": 48,
+          "y": 96,
+          "w": 24,
+          "h": 32
+        },
+        "kid_girl-left-walk-b": {
+          "col": 3,
+          "row": 3,
+          "x": 72,
+          "y": 96,
+          "w": 24,
+          "h": 32
+        },
+        "kid_girl-right-walk-a": {
+          "col": 4,
+          "row": 3,
+          "x": 96,
+          "y": 96,
+          "w": 24,
+          "h": 32
+        },
+        "kid_girl-right-walk-b": {
+          "col": 5,
+          "row": 3,
+          "x": 120,
+          "y": 96,
+          "w": 24,
+          "h": 32
+        },
+        "kid_girl-up-idle-a": {
+          "col": 6,
+          "row": 3,
+          "x": 144,
+          "y": 96,
+          "w": 24,
+          "h": 32
+        },
+        "woman_apron-down-idle-a": {
+          "col": 0,
+          "row": 4,
+          "x": 0,
+          "y": 128,
+          "w": 24,
+          "h": 32
+        },
+        "woman_apron-down-idle-b": {
+          "col": 1,
+          "row": 4,
+          "x": 24,
+          "y": 128,
+          "w": 24,
+          "h": 32
+        },
+        "woman_apron-left-walk-a": {
+          "col": 2,
+          "row": 4,
+          "x": 48,
+          "y": 128,
+          "w": 24,
+          "h": 32
+        },
+        "woman_apron-left-walk-b": {
+          "col": 3,
+          "row": 4,
+          "x": 72,
+          "y": 128,
+          "w": 24,
+          "h": 32
+        },
+        "woman_apron-right-walk-a": {
+          "col": 4,
+          "row": 4,
+          "x": 96,
+          "y": 128,
+          "w": 24,
+          "h": 32
+        },
+        "woman_apron-right-walk-b": {
+          "col": 5,
+          "row": 4,
+          "x": 120,
+          "y": 128,
+          "w": 24,
+          "h": 32
+        },
+        "woman_apron-up-idle-a": {
+          "col": 6,
+          "row": 4,
+          "x": 144,
+          "y": 128,
+          "w": 24,
+          "h": 32
+        },
+        "man_vest-down-idle-a": {
+          "col": 0,
+          "row": 5,
+          "x": 0,
+          "y": 160,
+          "w": 24,
+          "h": 32
+        },
+        "man_vest-down-idle-b": {
+          "col": 1,
+          "row": 5,
+          "x": 24,
+          "y": 160,
+          "w": 24,
+          "h": 32
+        },
+        "man_vest-left-walk-a": {
+          "col": 2,
+          "row": 5,
+          "x": 48,
+          "y": 160,
+          "w": 24,
+          "h": 32
+        },
+        "man_vest-left-walk-b": {
+          "col": 3,
+          "row": 5,
+          "x": 72,
+          "y": 160,
+          "w": 24,
+          "h": 32
+        },
+        "man_vest-right-walk-a": {
+          "col": 4,
+          "row": 5,
+          "x": 96,
+          "y": 160,
+          "w": 24,
+          "h": 32
+        },
+        "man_vest-right-walk-b": {
+          "col": 5,
+          "row": 5,
+          "x": 120,
+          "y": 160,
+          "w": 24,
+          "h": 32
+        },
+        "man_vest-up-idle-a": {
+          "col": 6,
+          "row": 5,
+          "x": 144,
+          "y": 160,
+          "w": 24,
+          "h": 32
+        },
+        "librarian-down-idle-a": {
+          "col": 0,
+          "row": 6,
+          "x": 0,
+          "y": 192,
+          "w": 24,
+          "h": 32
+        },
+        "librarian-down-idle-b": {
+          "col": 1,
+          "row": 6,
+          "x": 24,
+          "y": 192,
+          "w": 24,
+          "h": 32
+        },
+        "librarian-left-walk-a": {
+          "col": 2,
+          "row": 6,
+          "x": 48,
+          "y": 192,
+          "w": 24,
+          "h": 32
+        },
+        "librarian-left-walk-b": {
+          "col": 3,
+          "row": 6,
+          "x": 72,
+          "y": 192,
+          "w": 24,
+          "h": 32
+        },
+        "librarian-right-walk-a": {
+          "col": 4,
+          "row": 6,
+          "x": 96,
+          "y": 192,
+          "w": 24,
+          "h": 32
+        },
+        "librarian-right-walk-b": {
+          "col": 5,
+          "row": 6,
+          "x": 120,
+          "y": 192,
+          "w": 24,
+          "h": 32
+        },
+        "librarian-up-idle-a": {
+          "col": 6,
+          "row": 6,
+          "x": 144,
+          "y": 192,
+          "w": 24,
+          "h": 32
+        }
+      }
+    },
+    "animals_exp": {
+      "file": "animals_exp.png",
+      "frames": {
+        "pig-left-idle-a": {
+          "x": 0,
+          "y": 0,
+          "w": 24,
+          "h": 24
+        },
+        "pig-left-idle-b": {
+          "x": 26,
+          "y": 0,
+          "w": 24,
+          "h": 24
+        },
+        "pig-left-walk-a": {
+          "x": 52,
+          "y": 0,
+          "w": 24,
+          "h": 24
+        },
+        "pig-left-walk-b": {
+          "x": 78,
+          "y": 0,
+          "w": 24,
+          "h": 24
+        },
+        "pig-right-idle-a": {
+          "x": 104,
+          "y": 0,
+          "w": 24,
+          "h": 24
+        },
+        "pig-right-idle-b": {
+          "x": 130,
+          "y": 0,
+          "w": 24,
+          "h": 24
+        },
+        "pig-right-walk-a": {
+          "x": 156,
+          "y": 0,
+          "w": 24,
+          "h": 24
+        },
+        "pig-right-walk-b": {
+          "x": 182,
+          "y": 0,
+          "w": 24,
+          "h": 24
+        },
+        "horse-left-idle-a": {
+          "x": 208,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        "horse-left-idle-b": {
+          "x": 0,
+          "y": 34,
+          "w": 32,
+          "h": 32
+        },
+        "horse-left-walk-a": {
+          "x": 34,
+          "y": 34,
+          "w": 32,
+          "h": 32
+        },
+        "horse-left-walk-b": {
+          "x": 68,
+          "y": 34,
+          "w": 32,
+          "h": 32
+        },
+        "horse-right-idle-a": {
+          "x": 102,
+          "y": 34,
+          "w": 32,
+          "h": 32
+        },
+        "horse-right-idle-b": {
+          "x": 136,
+          "y": 34,
+          "w": 32,
+          "h": 32
+        },
+        "horse-right-walk-a": {
+          "x": 170,
+          "y": 34,
+          "w": 32,
+          "h": 32
+        },
+        "horse-right-walk-b": {
+          "x": 204,
+          "y": 34,
+          "w": 32,
+          "h": 32
+        }
+      }
+    }
+  }
+}
