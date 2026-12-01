@@ -12,6 +12,6 @@
     "dev:web": "npm --workspace=@hearthroot/web run dev",
     "typecheck": "npm --workspace=@hearthroot/shared run typecheck && npm --workspace=@hearthroot/api run typecheck && npm --workspace=@hearthroot/web run typecheck",
     "build": "npm --workspace=@hearthroot/shared run build && npm --workspace=@hearthroot/api run build && npm --workspace=@hearthroot/web run build",
-    "test": "npm --workspace=@hearthroot/shared test && npm --workspace=@hearthroot/api test && node --test MineralTown2D/tests/*.test.js"
+    "test": "npm --workspace=@hearthroot/shared test && npm --workspace=@hearthroot/api test && npm --workspace=@hearthroot/web test && node --test MineralTown2D/tests/*.test.js"
   }
 }

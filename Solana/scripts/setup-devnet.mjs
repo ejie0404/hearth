@@ -9,7 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Keypair, PublicKey } from "@solana/web3.js";
 
-const PROGRAM_ID = new PublicKey(process.env.VAULT_PROGRAM_ID || "HrthVault1111111111111111111111111111111111");
+const PROGRAM_ID = new PublicKey(process.env.VAULT_PROGRAM_ID || "J5UXpvXnBHzptRiyj6qsmXYTWQaHx6BmYW62zfE3wdQM");
 const OUT_DIR = path.resolve(process.cwd(), "Solana", ".devnet");
 fs.mkdirSync(OUT_DIR, { recursive: true });
 

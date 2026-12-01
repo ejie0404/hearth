@@ -15,6 +15,11 @@ export function registerMarketRoutes(
     return { levels: store.getOrderbook(q.itemId) };
   });
 
+  app.get("/v1/market/my-orders", { preHandler: requireAuth }, async (req) => {
+    const user = (req as typeof req & { user: JwtPayload }).user;
+    return { orders: store.listUserSellOrders(user.sub) };
+  });
+
   app.post("/v1/market/orders", { preHandler: requireAuth }, async (req) => {
     const user = (req as typeof req & { user: JwtPayload }).user;
     const body = (req.body || {}) as {
@@ -56,6 +61,8 @@ export function registerMarketRoutes(
   app.delete("/v1/market/orders/:orderId", { preHandler: requireAuth }, async (req) => {
     const user = (req as typeof req & { user: JwtPayload }).user;
     const { orderId } = req.params as { orderId: string };
-    return store.cancelSellOrder(user.sub, orderId);
+    const res = store.cancelSellOrder(user.sub, orderId);
+    broadcast("market:global", { type: "market.order_cancelled", orderId });
+    return res;
   });
 }

@@ -54,14 +54,15 @@ export function farmerToolPose(
   dir: Dir,
   actionProg: number | null,
   moving: boolean,
-  nowMs: number
+  nowMs: number,
+  running = false
 ): FarmerToolPose {
   const face: Face = dir === "left" ? "right" : dir;
   const carried = CARRIED_ICONS.has(toolFrame);
   if (actionProg === null) {
-    const stateRow = moving ? 1 : 0;
-    const col = moving ? Math.floor(nowMs / 140) % 4 : Math.floor(nowMs / 420) % 2;
-    const hands = HAND[stateRow][face];
+    const stateRow = moving ? (running ? 2 : 1) : 0;
+    const col = moving ? Math.floor(nowMs / (running ? 105 : 140)) % 4 : Math.floor(nowMs / 420) % 2;
+    const hands = HAND[moving ? 1 : 0][face];
     return { stateRow, col, hand: hands[col % hands.length], angle: carried ? 0 : -1.4, behind: dir === "up", trail: false };
   }
   const p = Math.max(0, Math.min(0.999, actionProg));

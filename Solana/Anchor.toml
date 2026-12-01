@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-hearthroot_vault = "HrthVault1111111111111111111111111111111111"
+hearthroot_vault = "J5UXpvXnBHzptRiyj6qsmXYTWQaHx6BmYW62zfE3wdQM"
 
 [programs.devnet]
-hearthroot_vault = "HrthVault1111111111111111111111111111111111"
+hearthroot_vault = "J5UXpvXnBHzptRiyj6qsmXYTWQaHx6BmYW62zfE3wdQM"
 
 [registry]
 url = "https://api.apr.dev"

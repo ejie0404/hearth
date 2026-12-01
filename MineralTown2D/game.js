@@ -152,6 +152,91 @@ class SoundFX {
 }
 const sfx = new SoundFX();
 
+class MusicPlayer {
+  constructor(src) {
+    this.src = src;
+    this.audio = null;
+    this.volume = 0.45;
+    this.fadeTimer = null;
+    this.pendingUnlock = false;
+    try {
+      const saved = localStorage.getItem("hearthroot_mt2d_bgm");
+      this.enabled = saved === null ? true : saved === "1";
+    } catch {
+      this.enabled = true;
+    }
+  }
+  ensure() {
+    if (!this.audio && typeof Audio !== "undefined") {
+      this.audio = new Audio(this.src);
+      this.audio.loop = true;
+      this.audio.preload = "auto";
+      this.audio.volume = 0;
+    }
+    return this.audio;
+  }
+  fadeTo(target, ms = 420, onDone = null) {
+    if (this.fadeTimer) { clearInterval(this.fadeTimer); this.fadeTimer = null; }
+    const a = this.audio;
+    if (!a) return;
+    const start = a.volume;
+    const steps = Math.max(1, Math.round(ms / 30));
+    let n = 0;
+    this.fadeTimer = setInterval(() => {
+      n++;
+      const t = Math.min(1, n / steps);
+      try { a.volume = Math.max(0, Math.min(1, start + (target - start) * t)); } catch {}
+      if (t >= 1) {
+        clearInterval(this.fadeTimer);
+        this.fadeTimer = null;
+        if (onDone) onDone();
+      }
+    }, 30);
+  }
+  tryPlay() {
+    if (!this.enabled) return;
+    const a = this.ensure();
+    if (!a) return;
+    if (!a.paused) {
+      this.pendingUnlock = false;
+      this.fadeTo(this.volume, 300);
+      return;
+    }
+    try {
+      a.volume = 0;
+      const p = a.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          this.pendingUnlock = false;
+          if (this.enabled) this.fadeTo(this.volume, 500);
+          else a.pause();
+        }).catch(() => { this.pendingUnlock = true; });
+      } else {
+        this.pendingUnlock = false;
+        this.fadeTo(this.volume, 500);
+      }
+    } catch {
+      this.pendingUnlock = true;
+    }
+  }
+  unlock() {
+    if (this.enabled && (this.pendingUnlock || !this.audio || this.audio.paused)) {
+      this.tryPlay();
+    }
+  }
+  toggle() {
+    this.enabled = !this.enabled;
+    try { localStorage.setItem("hearthroot_mt2d_bgm", this.enabled ? "1" : "0"); } catch {}
+    if (this.enabled) {
+      this.tryPlay();
+    } else if (this.audio && !this.audio.paused) {
+      this.fadeTo(0, 260, () => { if (!this.enabled && this.audio) this.audio.pause(); });
+    }
+    return this.enabled;
+  }
+}
+const bgm = new MusicPlayer("assets/audio/hearth-track.mp3");
+
 // Assets are revalidated ("no-cache") so regenerated art/data shows up instead of a stale browser copy.
 async function loadImage(src) {
   const r = await fetch(src, { cache: "no-cache" });
@@ -853,6 +938,17 @@ async function main() {
   $("btn-farmer").addEventListener("click", () => openModal("char"));
   $("btn-outfit").addEventListener("click", cycleOutfit);
   $("btn-mute").addEventListener("click", toggleMute);
+  const bgmBtn = $("btn-bgm");
+  if (bgmBtn) {
+    bgmBtn.textContent = bgm.enabled ? "BGM: On" : "BGM: Off";
+    bgmBtn.addEventListener("click", () => {
+      const on = bgm.toggle();
+      bgmBtn.textContent = on ? "BGM: On" : "BGM: Off";
+    });
+  }
+  window.addEventListener("pointerdown", () => bgm.unlock(), { passive: true });
+  window.addEventListener("keydown", () => bgm.unlock(), { passive: true });
+  bgm.tryPlay();
   $("btn-help").addEventListener("click", () => openModal("help"));
   $("btn-friends").addEventListener("click", () => openModal("friends"));
   $("help-close").addEventListener("click", closeModals);

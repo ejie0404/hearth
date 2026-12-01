@@ -5,6 +5,7 @@ import {
   ITEMS,
   SEED_ORDER,
   SEASON_NAMES,
+  SMELT,
   TIER_NAMES,
   UPGRADABLE_TOOLS,
   UPGRADE_COST,
@@ -82,11 +83,39 @@ export function ShopModal({ snap }: { snap: HudSnapshot }) {
                   );
                 })}
               </div>
+
               {!nextHouse && (
                 <div style={{ fontSize: 13, fontWeight: 800, color: "#2f7537" }}>
                   Your Homestead is at maximum Valley Manor splendor!
                 </div>
               )}
+
+              <div>
+                <strong>🪵 Lumber, Stone &amp; Compost Supplies</strong>
+                <div className="card-grid" style={{ marginTop: 6 }}>
+                  <div className="item-card">
+                    <strong>Seasoned Timber (×10)</strong>
+                    <span style={{ fontSize: 11.5, color: "#6a4e39" }}>+10 Wood for forging &amp; crafting.</span>
+                    <button className="hud-btn primary" onClick={() => void gameRuntime.buyItem("wood_bundle")}>
+                      Buy (80 G)
+                    </button>
+                  </div>
+                  <div className="item-card">
+                    <strong>Quarried Stone (×10)</strong>
+                    <span style={{ fontSize: 11.5, color: "#6a4e39" }}>+10 Stone for Sprinklers &amp; house upgrades.</span>
+                    <button className="hud-btn primary" onClick={() => void gameRuntime.buyItem("stone_bundle")}>
+                      Buy (90 G)
+                    </button>
+                  </div>
+                  <div className="item-card">
+                    <strong>Aged Soil Compost</strong>
+                    <span style={{ fontSize: 11.5, color: "#6a4e39" }}>Hold &amp; press E on tilled soil (+33% crop speed).</span>
+                    <button className="hud-btn primary" onClick={() => void gameRuntime.buyItem("compost")}>
+                      Buy ({ITEMS.compost.price} G)
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -99,7 +128,7 @@ export function ShopModal({ snap }: { snap: HudSnapshot }) {
                       <strong>🎒 Upgrade to {nextBag.name}</strong>
                       <div style={{ fontSize: 12, color: "#6a4e39" }}>Expands bag to {nextBag.slots} slots</div>
                     </div>
-                    <button className="hud-btn primary" onClick={() => gameRuntime.buyBagUpgrade()}>
+                    <button className="hud-btn primary" onClick={() => void gameRuntime.buyBagUpgrade()}>
                       Buy ({nextBag.price.toLocaleString()} G)
                     </button>
                   </div>
@@ -119,9 +148,11 @@ export function ShopModal({ snap }: { snap: HudSnapshot }) {
                         <div style={{ fontSize: 11.5, color: inSeason ? "#2f7537" : "#9e2d24", fontWeight: 800 }}>
                           {c.seasons.map((s) => SEASON_NAMES[s]).join(", ")} {inSeason ? "(In Season!)" : "(Off-season)"}
                         </div>
-                        <div style={{ fontSize: 11.5, color: "#6a4e39" }}>Harvest sells for {c.sellPrice} G</div>
+                        <div style={{ fontSize: 11.5, color: "#6a4e39" }}>
+                          {c.growthHours}h growth{c.regrowHours ? ` · Regrows ${c.regrowHours}h` : ""} · Sells {c.sellPrice} G
+                        </div>
                       </div>
-                      <button className="hud-btn primary" onClick={() => gameRuntime.buySeed(k)}>
+                      <button className="hud-btn primary" onClick={() => void gameRuntime.buySeed(k)}>
                         Buy Seed ({c.seedPrice} G)
                       </button>
                     </div>
@@ -132,47 +163,119 @@ export function ShopModal({ snap }: { snap: HudSnapshot }) {
           )}
 
           {shopMode === "smithy" && (
-            <div className="card-grid">
-              {UPGRADABLE_TOOLS.map((tool) => {
-                const tier = snap.tools[tool] || 0;
-                const next = UPGRADE_COST[tier + 1];
-                return (
-                  <div key={tool} className="item-card">
-                    <div>
-                      <strong style={{ textTransform: "capitalize" }}>
-                        {tool} ({TIER_NAMES[tier] || `Tier ${tier + 1}`})
-                      </strong>
-                      {next ? (
-                        <div style={{ fontSize: 11.5, color: "#6a4e39", marginTop: 4 }}>
-                          Next: <b>{TIER_NAMES[tier + 1]}</b>
-                          <br />
-                          Need: {next.gold.toLocaleString()} G, {next.wood} Wood,{" "}
-                          {Object.entries(next.needs)
-                            .map(([id, q]) => `${q}x ${ITEMS[id]?.label || id} (${slotCount(snap, id)})`)
-                            .join(", ")}
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div>
+                <strong>🔥 Blast Furnace — Smelt Mine Ore into Bars (Wood: {snap.wood})</strong>
+                <div className="card-grid" style={{ marginTop: 6 }}>
+                  {SMELT.map((r) => {
+                    const [oreId, oreQty] = Object.entries(r.needs)[0];
+                    const haveOre = slotCount(snap, oreId);
+                    const haveBar = slotCount(snap, r.out);
+                    return (
+                      <div key={r.out} className="item-card" style={{ background: "#fff7e2" }}>
+                        <div>
+                          <strong>
+                            {ITEMS[r.out]?.label || r.out} (Owned: {haveBar})
+                          </strong>
+                          <div style={{ fontSize: 11.5, color: "#6a4e39", marginTop: 2 }}>
+                            Needs: {oreQty}x {ITEMS[oreId]?.label || oreId} ({haveOre}) + {r.wood} Wood
+                          </div>
                         </div>
-                      ) : (
-                        <div style={{ fontSize: 12, color: "#2f7537", marginTop: 4 }}>Max Tier!</div>
-                      )}
-                    </div>
-                    {next && (
-                      <button className="hud-btn primary" onClick={() => gameRuntime.upgradeTool(tool)}>
-                        Forge Upgrade
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+                        <button
+                          className="hud-btn primary"
+                          disabled={haveOre < oreQty || snap.wood < r.wood}
+                          onClick={() => void gameRuntime.smeltOre(r.out)}
+                        >
+                          Smelt Bar
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <strong>⚒ Forge Tool Upgrades</strong>
+                <div className="card-grid" style={{ marginTop: 6 }}>
+                  {UPGRADABLE_TOOLS.map((tool) => {
+                    const tier = snap.tools[tool] || 0;
+                    const next = UPGRADE_COST[tier + 1];
+                    return (
+                      <div key={tool} className="item-card">
+                        <div>
+                          <strong style={{ textTransform: "capitalize" }}>
+                            {tool} ({TIER_NAMES[tier] || `Tier ${tier + 1}`})
+                          </strong>
+                          {next ? (
+                            <div style={{ fontSize: 11.5, color: "#6a4e39", marginTop: 4 }}>
+                              Next: <b>{TIER_NAMES[tier + 1]}</b>
+                              <br />
+                              Need: {next.gold.toLocaleString()} G, {next.wood} Wood,{" "}
+                              {Object.entries(next.needs)
+                                .map(([id, q]) => `${q}x ${ITEMS[id]?.label || id} (${slotCount(snap, id)})`)
+                                .join(", ")}
+                            </div>
+                          ) : (
+                            <div style={{ fontSize: 12, color: "#2f7537", marginTop: 4 }}>Max Tier!</div>
+                          )}
+                        </div>
+                        {next && (
+                          <button className="hud-btn primary" onClick={() => void gameRuntime.upgradeTool(tool)}>
+                            Forge Upgrade
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 
           {shopMode === "poultry" && (
             <div className="card-grid">
-              <div className="item-card">
+              <div className="item-card" style={{ background: "#fff7e0" }}>
                 <strong>🌾 Animal Fodder Pack (×3)</strong>
-                <span style={{ fontSize: 12, color: "#6a4e39" }}>Keeps cows and hens well-fed for daily milk &amp; eggs.</span>
-                <button className="hud-btn primary" onClick={() => gameRuntime.buyItem("fodder")}>
+                <span style={{ fontSize: 12, color: "#6a4e39" }}>
+                  Owned: {snap.fodder}. Daily feed keeps cows, hens &amp; pigs producing!
+                </span>
+                <button className="hud-btn primary" onClick={() => void gameRuntime.buyItem("fodder")}>
                   Buy (40 G)
+                </button>
+              </div>
+              <div className="item-card">
+                <strong>🐔 White Laying Hen</strong>
+                <span style={{ fontSize: 12, color: "#6a4e39" }}>Lays daily Farm Eggs in your pasture.</span>
+                <button className="hud-btn primary" onClick={() => gameRuntime.buyAnimal("chicken", "chicken_white", "White Laying Hen", 400)}>
+                  Buy (400 G)
+                </button>
+              </div>
+              <div className="item-card">
+                <strong>🐔 Brown Laying Hen</strong>
+                <span style={{ fontSize: 12, color: "#6a4e39" }}>Hardy brown hen laying daily Farm Eggs.</span>
+                <button className="hud-btn primary" onClick={() => gameRuntime.buyAnimal("chicken", "chicken_brown", "Brown Laying Hen", 450)}>
+                  Buy (450 G)
+                </button>
+              </div>
+              <div className="item-card">
+                <strong>🐄 Dairy Cow</strong>
+                <span style={{ fontSize: 12, color: "#6a4e39" }}>Produces Fresh Milk &amp; Gold Milk when loved.</span>
+                <button className="hud-btn primary" onClick={() => gameRuntime.buyAnimal("cow", "cow_white", "Dairy Cow", 1200)}>
+                  Buy (1,200 G)
+                </button>
+              </div>
+              <div className="item-card">
+                <strong>🐖 Pink Truffle Pig</strong>
+                <span style={{ fontSize: 12, color: "#6a4e39" }}>Roots up high-value Forest Truffles (260 G) daily!</span>
+                <button className="hud-btn primary" onClick={() => gameRuntime.buyAnimal("pig", "animals_exp", "Pink Truffle Pig", 900)}>
+                  Buy (900 G)
+                </button>
+              </div>
+              <div className="item-card">
+                <strong>🐴 Chestnut Ranch Horse</strong>
+                <span style={{ fontSize: 12, color: "#6a4e39" }}>Loyal paddock companion outside your farm stable.</span>
+                <button className="hud-btn primary" onClick={() => gameRuntime.buyAnimal("horse", "animals_exp", "Chestnut Ranch Horse", 1800)}>
+                  Buy (1,800 G)
                 </button>
               </div>
             </div>
@@ -189,7 +292,7 @@ export function ShopModal({ snap }: { snap: HudSnapshot }) {
                       <strong>{it.label}</strong>
                       <div style={{ fontSize: 11.5, color: "#6a4e39" }}>Restores +{it.use?.stamina} Stamina</div>
                     </div>
-                    <button className="hud-btn primary" onClick={() => gameRuntime.buyItem(id)}>
+                    <button className="hud-btn primary" onClick={() => void gameRuntime.buyItem(id)}>
                       Buy ({it.price} G)
                     </button>
                   </div>
@@ -198,7 +301,7 @@ export function ShopModal({ snap }: { snap: HudSnapshot }) {
                 <div className="item-card" style={{ background: "#fff6df" }}>
                   <strong>🛏 Rent Rosewood Inn Room</strong>
                   <span style={{ fontSize: 11.5, color: "#6a4e39" }}>Restore 100% Stamina instantly.</span>
-                  <button className="hud-btn primary" onClick={() => gameRuntime.restAtHome("inn")}>
+                  <button className="hud-btn primary" onClick={() => void gameRuntime.restAtHome("inn")}>
                     Stay Overnight (40 G)
                   </button>
                 </div>

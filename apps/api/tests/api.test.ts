@@ -410,3 +410,233 @@ test("Fishing is server-authoritative: the server rolls the fish on hook, and no
   assert.equal(capped.json().error, "FISH_DAILY_CAP");
   store.setDebugTimeOffsetMs(0);
 });
+
+test("Security hardening & gameplay completeness: demo takeover blocked, IDOR refund blocked, mine floor lock, grid bounds, compost/smelt/craft, mailbox & seasons", async (t) => {
+  const { app, store, config } = await buildServer({
+    sqlitePath: ":memory:",
+    configOverrides: { dailyWithdrawCapBase: 2_000_000_000n },
+  });
+  t.after(async () => {
+    await app.close();
+  });
+
+  // 1. Real SIWS account cannot be impersonated via /v1/auth/demo
+  const kp = Keypair.generate();
+  const realWallet = kp.publicKey.toBase58();
+  const ch = (await app.inject({ method: "POST", url: "/v1/auth/challenge", payload: { walletPubkey: realWallet } })).json();
+  const sig = signWithKeypair(kp, ch.message);
+  const realUser = (
+    await app.inject({
+      method: "POST",
+      url: "/v1/auth/verify",
+      payload: { walletPubkey: realWallet, nonce: ch.nonce, signature: sig },
+    })
+  ).json();
+  const hReal = { authorization: `Bearer ${realUser.token}` };
+
+  const takeover = await app.inject({
+    method: "POST",
+    url: "/v1/auth/demo",
+    payload: { walletPubkey: realWallet },
+  });
+  assert.equal(takeover.statusCode, 403);
+  assert.equal(takeover.json().error, "REAL_WALLET_REQUIRES_SIWS");
+
+  // 2. Second user cannot refund first user's withdrawal voucher (IDOR blocked)
+  const other = (await app.inject({ method: "POST", url: "/v1/auth/demo", payload: { label: "Other" } })).json();
+  const hOther = { authorization: `Bearer ${other.token}` };
+  const vRes = await app.inject({
+    method: "POST",
+    url: "/v1/bridge/withdraw-voucher",
+    headers: hReal,
+    payload: { amountBaseUnits: "1500000000" },
+  });
+  assert.equal(vRes.statusCode, 200);
+  const nonce = vRes.json().nonce;
+
+  // Daily withdraw cap enforced (1500 + 1000 > 2000 cap)
+  const capRes = await app.inject({
+    method: "POST",
+    url: "/v1/bridge/withdraw-voucher",
+    headers: hReal,
+    payload: { amountBaseUnits: "1000000000" },
+  });
+  assert.equal(capRes.statusCode, 429);
+  assert.equal(capRes.json().error, "WITHDRAW_CAP_EXCEEDED");
+
+  // Other user trying to refund realUser's voucher is rejected with 403
+  const idor = await app.inject({
+    method: "POST",
+    url: `/v1/bridge/vouchers/${nonce}/refund`,
+    headers: hOther,
+  });
+  assert.equal(idor.statusCode, 403);
+
+  // ClaimEvent webhook reconciles locked balance and marks voucher claimed
+  const claimHook = await app.inject({
+    method: "POST",
+    url: "/v1/webhooks/helius",
+    headers: { "x-helius-signature": config.heliusWebhookSecret },
+    payload: {
+      eventType: "claim",
+      eventId: "evt_claim_1",
+      commitment: "finalized",
+      programId: config.vaultProgramId,
+      signature: "tx_claim_sig_1",
+      recipientWallet: realWallet,
+      nonce,
+      amountBaseUnits: "1500000000",
+    },
+  });
+  assert.equal(claimHook.statusCode, 200);
+  const myVouchers = (await app.inject({ method: "GET", url: "/v1/bridge/vouchers", headers: hReal })).json().vouchers;
+  assert.equal(myVouchers[0].status, "claimed");
+
+  // 3. Farm grid bounds + mine floor progression lock + compost + smelt + craft + mailbox + land upgrade + season claim
+  const farms = (await app.inject({ method: "GET", url: "/v1/farms", headers: hReal })).json();
+  const home = farms.owned.find((f: any) => f.land_nft_mint === null);
+
+  const oob = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "till", gridX: 999, gridY: 999 },
+  });
+  assert.equal(oob.statusCode, 400);
+  assert.equal(oob.json().error, "OUT_OF_BOUNDS");
+
+  const lockedFloor = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "mine_swing", floor: 20 },
+  });
+  assert.equal(lockedFloor.statusCode, 403);
+  assert.equal(lockedFloor.json().error, "MINE_FLOOR_LOCKED");
+
+  const farmBeforeMine = store.db.prepare("SELECT stone FROM farms WHERE id = ?").get(home.id) as { stone: number };
+  const mine1 = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "mine_swing", floor: 1 },
+  });
+  assert.equal(mine1.statusCode, 200);
+  const mineBody = mine1.json();
+  assert.ok(typeof mineBody.stoneQty === "number" && mineBody.stoneQty >= 1);
+  const farmAfterMine = store.db.prepare("SELECT stone FROM farms WHERE id = ?").get(home.id) as { stone: number };
+  assert.equal(farmAfterMine.stone, farmBeforeMine.stone + mineBody.stoneQty);
+
+  // Mine elevator checkpoint verification
+  const invalidElev = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "mine_elevator", floor: 3 },
+  });
+  assert.equal(invalidElev.statusCode, 400);
+  assert.equal(invalidElev.json().error, "INVALID_ELEVATOR_FLOOR");
+
+  const lockedElev = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "mine_elevator", floor: 5 },
+  });
+  assert.equal(lockedElev.statusCode, 403);
+  assert.equal(lockedElev.json().error, "MINE_ELEVATOR_LOCKED");
+
+  store.db.prepare("UPDATE accounts SET mine_deepest_floor = 10 WHERE id = ?").run(realUser.account.id);
+  const elev10 = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "mine_elevator", floor: 10 },
+  });
+  assert.equal(elev10.statusCode, 200);
+  assert.deepEqual(elev10.json().unlockedCheckpoints, [1, 5, 10]);
+
+  const mine10 = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "mine_swing", floor: 10 },
+  });
+  assert.equal(mine10.statusCode, 200);
+
+  const lockedElev15 = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "mine_elevator", floor: 15 },
+  });
+  assert.equal(lockedElev15.statusCode, 403);
+  assert.equal(lockedElev15.json().error, "MINE_ELEVATOR_LOCKED");
+
+  const stillLocked20 = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "mine_swing", floor: 20 },
+  });
+  assert.equal(stillLocked20.statusCode, 403);
+  assert.equal(stillLocked20.json().error, "MINE_FLOOR_LOCKED");
+
+  // Compost & smelt & craft
+  store.db.prepare("INSERT OR REPLACE INTO inventory_items (account_id, item_id, qty) VALUES (?, 'ore-bronze', 3)").run(realUser.account.id);
+  const smeltRes = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "smelt", itemId: "bar-bronze" },
+  });
+  assert.equal(smeltRes.statusCode, 200);
+
+  const craftCompost = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "craft", itemId: "compost" },
+  });
+  assert.equal(craftCompost.statusCode, 200);
+
+  const applyCompost = await app.inject({
+    method: "POST",
+    url: `/v1/farms/${home.id}/actions`,
+    headers: hReal,
+    payload: { action: "compost", gridX: 5, gridY: 12 },
+  });
+  assert.equal(applyCompost.statusCode, 200);
+
+  // Land tier upgrade (T2 -> T3 = 450 HEARTH) & Soil Attunement
+  const mint = farms.landNfts[0].mint_pubkey;
+  const upLand = await app.inject({ method: "POST", url: `/v1/lands/${mint}/upgrade`, headers: hReal });
+  assert.equal(upLand.statusCode, 200);
+  assert.equal(upLand.json().tier, 3);
+
+  const attune = await app.inject({ method: "POST", url: `/v1/lands/${mint}/attune`, headers: hReal, payload: { weeks: 1 } });
+  assert.equal(attune.statusCode, 200);
+
+  // Season claim after rolling forward 8 days (next week)
+  const curSeason = (await app.inject({ method: "GET", url: "/v1/seasons/current", headers: hReal })).json();
+  assert.ok(curSeason.myPoints.total > 0);
+  store.setDebugTimeOffsetMs(8 * 24 * HOUR_MS);
+  const claimSeason = await app.inject({
+    method: "POST",
+    url: `/v1/seasons/${curSeason.weekIndex}/claim`,
+    headers: hReal,
+  });
+  assert.equal(claimSeason.statusCode, 200);
+  assert.equal(claimSeason.json().claimed, true);
+
+  // Mailbox claim
+  store.db
+    .prepare("INSERT INTO mailbox_items (id, account_id, reason, item_id, qty, coins_amount, created_at_utc) VALUES ('mb_1', ?, 'test', 'sprinkler-bronze', 1, 75, ?)")
+    .run(realUser.account.id, new Date().toISOString());
+  const mbRes = await app.inject({ method: "POST", url: "/v1/mailbox/claim", headers: hReal });
+  assert.equal(mbRes.statusCode, 200);
+  assert.equal(mbRes.json().claimedItems, 1);
+  assert.equal(mbRes.json().claimedCoins, 75);
+
+  store.setDebugTimeOffsetMs(0);
+});

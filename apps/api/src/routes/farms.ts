@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { buildRequireAuth, type JwtPayload } from "../auth/jwt.js";
 import type { HearthStore } from "../db/store.js";
@@ -29,11 +30,38 @@ export function registerFarmRoutes(
       gridY?: number;
       cropId?: string;
       itemId?: string;
+      toolId?: string;
       qty?: number;
       floor?: number;
     };
     const result = store.executeFarmAction(user.sub, farmId, body);
     broadcast(`farm:${farmId}`, { type: "farm.tile_updated", farmId, action: body.action });
     return result;
+  });
+
+  app.post("/v1/mailbox/claim", { preHandler: requireAuth }, async (req) => {
+    const user = (req as typeof req & { user: JwtPayload }).user;
+    const res = store.claimMailbox(user.sub);
+    broadcast(`account:${user.sub}`, { type: "ledger.balance_updated" });
+    return res;
+  });
+
+  app.post("/v1/lands/:mintPubkey/upgrade", { preHandler: requireAuth }, async (req) => {
+    const user = (req as typeof req & { user: JwtPayload }).user;
+    const { mintPubkey } = req.params as { mintPubkey: string };
+    const idemKey = String(req.headers["idempotency-key"] || crypto.randomUUID());
+    const res = store.upgradeLandTier(user.sub, mintPubkey, idemKey);
+    broadcast(`account:${user.sub}`, { type: "ledger.balance_updated" });
+    return res;
+  });
+
+  app.post("/v1/lands/:mintPubkey/attune", { preHandler: requireAuth }, async (req) => {
+    const user = (req as typeof req & { user: JwtPayload }).user;
+    const { mintPubkey } = req.params as { mintPubkey: string };
+    const body = (req.body || {}) as { weeks?: number };
+    const idemKey = String(req.headers["idempotency-key"] || crypto.randomUUID());
+    const res = store.attuneLand(user.sub, mintPubkey, Math.max(1, Math.min(4, Number(body.weeks || 1))), idemKey);
+    broadcast(`account:${user.sub}`, { type: "ledger.balance_updated" });
+    return res;
   });
 }

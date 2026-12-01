@@ -14,6 +14,8 @@ export interface WorldObject {
   sign?: string;
   hotspring?: boolean;
   isLamp?: boolean;
+  _enhanced?: boolean;
+  pickupKey?: string;
   pickupItemId?: string;
   pickupQty?: number;
   pickupLabel?: string;
@@ -81,11 +83,13 @@ function makeProp(
     y,
     sortY: y + 14,
     col: { x: x + 2, y: y + 4, w: 12, h: 10 },
+    _enhanced: true,
     ...opts,
   };
 }
 
 function makePickup(
+  zoneId: string,
   tx: number,
   ty: number,
   itemId: string,
@@ -100,6 +104,8 @@ function makePickup(
     y,
     sortY: y + 14,
     col: null,
+    _enhanced: true,
+    pickupKey: `${zoneId}:${tx},${ty}:${itemId}`,
     pickupItemId: itemId,
     pickupQty: qty,
     pickupLabel: label,
@@ -184,6 +190,11 @@ export function enhanceWorldZones(zones: Record<string, WorldZone>): void {
     }
   }
 
+  // Strip any previously injected enhanced props/pickups first so resetLocalSave() stays idempotent!
+  for (const z of Object.values(zones)) {
+    if (z?.objects) z.objects = z.objects.filter((o) => !o._enhanced);
+  }
+
   // 2. Rose Plaza flowerbeds around the grand fountain
   const town = zones.town;
   if (town) {
@@ -207,12 +218,12 @@ export function enhanceWorldZones(zones: Record<string, WorldZone>): void {
       makeProp("nature", "rock-small", 35, 15),
       makeProp("nature", "branch", 15, 16, { propType: "branch", hp: 1, drop: "wood", dropQty: 1 }),
       makeProp("nature", "branch", 22, 16, { propType: "branch", hp: 1, drop: "wood", dropQty: 1 }),
-      makePickup(6, 16, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
-      makePickup(13, 16, "driftwood", "Sea Driftwood", { sheet: "nature", frame: "branch" }),
-      makePickup(23, 15, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
-      makePickup(30, 16, "driftwood", "Sea Driftwood", { sheet: "nature", frame: "branch" }),
-      makePickup(34, 16, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
-      makePickup(18, 15, "flower-blue", "Moondrop Flower", { sheet: "nature", frame: "flower-blue" })
+      makePickup("harbor", 6, 16, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
+      makePickup("harbor", 13, 16, "driftwood", "Sea Driftwood", { sheet: "nature", frame: "branch" }),
+      makePickup("harbor", 23, 15, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
+      makePickup("harbor", 30, 16, "driftwood", "Sea Driftwood", { sheet: "nature", frame: "branch" }),
+      makePickup("harbor", 34, 16, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
+      makePickup("harbor", 18, 15, "flower-blue", "Moondrop Flower", { sheet: "nature", frame: "flower-blue" })
     );
   }
 
@@ -243,12 +254,12 @@ export function enhanceWorldZones(zones: Record<string, WorldZone>): void {
       makeProp("nature", "rock-small", 3, 5, { propType: "rock", hp: PROP_HP["rock-small"], drop: "stone", dropQty: 1 }),
       makeProp("nature", "branch", 11, 8, { propType: "branch", hp: 1, drop: "wood", dropQty: 1 }),
       makeProp("nature", "branch", 16, 11, { propType: "branch", hp: 1, drop: "wood", dropQty: 1 }),
-      makePickup(4, 5, "stone", "Granite Shard", { sheet: "nature", frame: "rock-small" }, 2),
-      makePickup(9, 7, "wood", "Chopped Pine Log", { sheet: "nature", frame: "branch" }, 2),
-      makePickup(13, 6, "wild-mushroom", "Mountain Morel", { sheet: "mats", frame: "wild-mushroom" }),
-      makePickup(18, 8, "flower-pink", "Spring Cosmos", { sheet: "nature", frame: "flower-pink" }),
-      makePickup(16, 15, "wild-mushroom", "Mountain Morel", { sheet: "mats", frame: "wild-mushroom" }),
-      makePickup(27, 8, "wood", "Split Birch Firewood", { sheet: "nature", frame: "branch" }, 2)
+      makePickup("forest", 4, 5, "stone", "Granite Shard", { sheet: "nature", frame: "rock-small" }, 2),
+      makePickup("forest", 9, 7, "wood", "Chopped Pine Log", { sheet: "nature", frame: "branch" }, 2),
+      makePickup("forest", 13, 6, "wild-mushroom", "Mountain Morel", { sheet: "mats", frame: "wild-mushroom" }),
+      makePickup("forest", 18, 8, "flower-pink", "Spring Cosmos", { sheet: "nature", frame: "flower-pink" }),
+      makePickup("forest", 16, 15, "wild-mushroom", "Mountain Morel", { sheet: "mats", frame: "wild-mushroom" }),
+      makePickup("forest", 27, 8, "wood", "Split Birch Firewood", { sheet: "nature", frame: "branch" }, 2)
     );
   }
 }

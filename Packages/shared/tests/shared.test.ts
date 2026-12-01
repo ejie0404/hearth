@@ -15,10 +15,22 @@ import {
   CROPS,
   HOUSE_TIERS,
   CLAIM_MESSAGE_LEN,
+  DEFAULT_VAULT_PROGRAM_ID,
+  ANCHOR_CLAIM_DISCRIMINATOR,
+  ANCHOR_DEPOSIT_DISCRIMINATOR,
   buildClaimMessageBytes,
+  encodeVaultClaimIxData,
+  encodeVaultDepositIxData,
   buildSiwsChallengeMessage,
   fishCatch,
+  isMineCheckpointFloor,
+  isMineElevatorFloor,
+  mineDepthInfo,
   mineDrop,
+  mineNextCheckpoint,
+  mineRockHp,
+  mineUnlockedCheckpoints,
+  rollMineBreakDrops,
   COMBO_LEAD_IN_MS,
   COMBO_STEP_GAP_MS,
   FISH_COMBO,
@@ -94,6 +106,22 @@ test("buildClaimMessageBytes produces exact 152-byte canonical Solana layout", (
     issuedAtIso: "2026-11-28T00:00:00Z",
   });
   assert.ok(siws.includes("11111111111111111111111111111111"));
+
+  assert.equal(DEFAULT_VAULT_PROGRAM_ID.length, 44);
+  const claimIx = encodeVaultClaimIxData({
+    amount: 50_000_000n,
+    nonce: 7n,
+    expiryUnix: 1790000000n,
+    accountIdHashBytes: new Uint8Array(32).fill(9),
+  });
+  assert.equal(claimIx.length, 64);
+  assert.deepEqual(claimIx.subarray(0, 8), ANCHOR_CLAIM_DISCRIMINATOR);
+  const depIx = encodeVaultDepositIxData({
+    amount: 25_000_000n,
+    accountIdHashBytes: new Uint8Array(32).fill(4),
+  });
+  assert.equal(depIx.length, 48);
+  assert.deepEqual(depIx.subarray(0, 8), ANCHOR_DEPOSIT_DISCRIMINATOR);
 });
 
 test("fishCatch follows FISH_TABLE weights (40/28/24/8) and mineDrop still picks by floor", () => {
@@ -106,6 +134,56 @@ test("fishCatch follows FISH_TABLE weights (40/28/24/8) and mineDrop still picks
   assert.equal(mineDrop(1, 0), "stone");
   assert.equal(mineDrop(1, 0.999), "ore-silver");
   assert.equal(mineDrop(20, 0.999), "diamond");
+});
+
+test("mine cave balance: rocks harden with depth, always drop stone, and keep rare/diamond ores scarce", () => {
+  assert.ok(mineRockHp(1, "rock") < mineRockHp(10, "rock"));
+  assert.ok(mineRockHp(10, "rock") < mineRockHp(20, "rock"));
+  assert.ok(mineRockHp(12, "dense") > mineRockHp(12, "rock"));
+  assert.ok(mineRockHp(22, "crystal") > mineRockHp(22, "dense"));
+
+  assert.equal(mineDepthInfo(1).tier, 1);
+  assert.equal(mineDepthInfo(10).tier, 2);
+  assert.equal(mineDepthInfo(18).tier, 3);
+  assert.equal(mineDepthInfo(25).tier, 4);
+
+  // Guaranteed stone across all floors & rolls
+  for (const floor of [1, 5, 10, 15, 25]) {
+    for (const roll of [0, 0.5, 0.72, 0.999]) {
+      const drop = rollMineBreakDrops(floor, roll);
+      assert.ok(drop.stoneQty >= 1);
+    }
+  }
+  // Low % ore rolls: majority of rolls yield stone-only; diamonds are ultra-scarce (~1.5%-3% deep only)
+  assert.equal(rollMineBreakDrops(1, 0.8).bonusItemId, null);
+  assert.equal(rollMineBreakDrops(10, 0.75).bonusItemId, null);
+  assert.equal(rollMineBreakDrops(20, 0.72).bonusItemId, null);
+  assert.equal(rollMineBreakDrops(20, 0.99).bonusItemId, "diamond");
+});
+
+test("mine elevator checkpoints: B1, B5, B10, B15, B20, B25 unlock progressively by deepest floor", () => {
+  assert.equal(isMineCheckpointFloor(1), false);
+  assert.equal(isMineCheckpointFloor(5), true);
+  assert.equal(isMineCheckpointFloor(25), true);
+  assert.equal(isMineCheckpointFloor(30), false);
+
+  assert.equal(isMineElevatorFloor(1), true);
+  assert.equal(isMineElevatorFloor(5), true);
+  assert.equal(isMineElevatorFloor(12), false);
+
+  assert.deepEqual(mineUnlockedCheckpoints(1), [1]);
+  assert.deepEqual(mineUnlockedCheckpoints(4), [1]);
+  assert.deepEqual(mineUnlockedCheckpoints(5), [1, 5]);
+  assert.deepEqual(mineUnlockedCheckpoints(12), [1, 5, 10]);
+  assert.deepEqual(mineUnlockedCheckpoints(25), [1, 5, 10, 15, 20, 25]);
+  assert.deepEqual(mineUnlockedCheckpoints(30), [1, 5, 10, 15, 20, 25]);
+
+  assert.equal(mineNextCheckpoint(1), 5);
+  assert.equal(mineNextCheckpoint(4), 5);
+  assert.equal(mineNextCheckpoint(5), 10);
+  assert.equal(mineNextCheckpoint(12), 15);
+  assert.equal(mineNextCheckpoint(25), null);
+  assert.equal(mineNextCheckpoint(30), null);
 });
 
 test("fishing combo: rarer fish are harder, zones stay reachable, and the server's timing bounds fit every winning run", () => {

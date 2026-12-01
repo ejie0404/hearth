@@ -1,6 +1,33 @@
 # Hearthroot
 
-A PC-first 3D farming RPG / life sim built in Unity. This repository is the **Phase 0 + Phase 1** project: a Unity-ready scaffold plus a local playable vertical slice. The game must first work as a traditional farming RPG. Web3 and multiplayer come later.
+A farming RPG & life sim with a **live playable 2D Web + Fastify API + Solana Devnet monorepo** (`apps/web`, `apps/api`, `Packages/shared`, `Solana/`) alongside the legacy vanilla-JS prototype (`MineralTown2D/`) and Unity 3D Phase 0+1 scaffold (`Assets/`).
+
+## Quick Start — Playable Web Monorepo (Recommended)
+
+```bash
+npm install
+npm run dev          # Starts API (:8080) and React+Vite Web client (:5173)
+# Or double-click Play-Hearthroot-Web.bat on Windows
+```
+
+### Verification Commands
+
+```bash
+npm run typecheck    # TypeScript checks across @hearthroot/shared, api, and web
+npm test             # Shared, API integration & security, Web grid-movement, and MineralTown2D tests
+npm run build        # Production builds for shared, api, and web
+py EconomySim/simulate_economy.py
+```
+
+### Web Controls (Exact Square-by-Square GBA Movement)
+- **WASD / Arrows:** Move 1 square at a time · **Shift:** Sprint
+- **Space / E:** Use Tool / Interact / Talk / Place Held Item / Fishing Combo
+- **1–7 / Mouse Wheel:** Select Tool (Hoe, Water, Sickle, Axe, Hammer, Rod, Seeds) · **Q:** Cycle Seed
+- **B:** Bag & Workbench · **F:** Friends · **M:** P2P Market · **R:** Land Rentals & Mailbox · **G/O:** Gender/Outfit · **Esc:** Settings
+
+---
+
+## Unity 3D Scaffold (Phase 0 + Phase 1)
 
 **Company:** Hearthroot  
 **Product:** Hearthroot  

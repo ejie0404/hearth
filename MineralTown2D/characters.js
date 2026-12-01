@@ -38,8 +38,7 @@ const CHARACTERS = [
   },
   {
     id: "taro", name: "Grandpa Silas", ageGroup: "elder", home: "int_grocery_2f", household: "Mei's Family",
-    role: "Retired Grocer", sheet: "villagers_extra", prefix: "elder_m",
-    recolor: { "#c8cdd8": "#dcdde3", "#8e95a6": "#9fa4b3", "#edf0f7": "#f5f6fa", "#4a78b8": "#5b8a5e", "#2d4c7a": "#365938", "#7ca8e0": "#86b889", "#d86464": "#c98b44", "#9c3a3a": "#8a5922", "#f29898": "#ebba7a", "#5a5248": "#4a4238", "#38322c": "#2e2922" },
+    role: "Retired Grocer", sheet: "npcs", prefix: "taro",
     birthday: [9, 18], hint: "General Store mornings; Rose Plaza daytime",
     loves: ["apple-cider", "turnip", "radish", "truffle"],
     likes: ["potato", "cabbage", "country-bread", "fresh-milk"],
@@ -60,8 +59,7 @@ const CHARACTERS = [
   },
   {
     id: "leo", name: "Leo", ageGroup: "child", home: "int_grocery_2f", household: "Mei's Family",
-    role: "Mei's Little Brother", sheet: "villagers_extra", prefix: "kid_boy",
-    recolor: { "#5a3828": "#8a4224", "#362018": "#572612", "#8c5e42": "#b8643d", "#4a78b8": "#3e9ca6", "#2d4c7a": "#25666e", "#7ca8e0": "#6fd0db", "#d86464": "#e0a938", "#9c3a3a": "#9e721b", "#f29898": "#f7cf6a", "#5a5248": "#495668", "#38322c": "#2c3542" },
+    role: "Mei's Little Brother", sheet: "npcs", prefix: "leo",
     birthday: [4, 6], hint: "North Market St daytime; Library afternoons; General Store evenings",
     loves: ["berry-tart", "grape-juice", "melon"],
     likes: ["strawberry", "honey-muffin", "egg"],
@@ -106,8 +104,7 @@ const CHARACTERS = [
   },
   {
     id: "eleanor", name: "Eleanor", ageGroup: "elder", home: "int_townhall_2f", household: "Mayor's Household",
-    role: "First Lady & Town Archivist", sheet: "villagers_extra", prefix: "elder_f",
-    recolor: { "#c8cdd8": "#ded6c8", "#8e95a6": "#a69c8e", "#edf0f7": "#f7f2e8", "#4a78b8": "#b85a78", "#2d4c7a": "#7a324a", "#7ca8e0": "#e08ca8", "#d86464": "#e8dcc8", "#9c3a3a": "#b09f84", "#f29898": "#faf4e8", "#5a5248": "#52464a", "#38322c": "#332b2e" },
+    role: "First Lady & Town Archivist", sheet: "npcs", prefix: "eleanor",
     birthday: [5, 14], hint: "Town Hall mornings & nights; East Plaza daytime",
     loves: ["honey-muffin", "flower-blue", "apple-cider", "truffle"],
     likes: ["flower-pink", "strawberry", "fresh-milk", "berry-tart"],
@@ -130,8 +127,7 @@ const CHARACTERS = [
   // === 3. int_library / int_library_2f — Librarian's Household (2) ===
   {
     id: "clara", name: "Clara", ageGroup: "adult", home: "int_library_2f", household: "Librarian's Household",
-    role: "Head Librarian", sheet: "villagers_extra", prefix: "librarian",
-    recolor: { "#5a3828": "#4a2a1e", "#362018": "#2b160f", "#8c5e42": "#784836", "#4a78b8": "#356e57", "#2d4c7a": "#1e4535", "#7ca8e0": "#5da183", "#d86464": "#d49b42", "#9c3a3a": "#946722", "#f29898": "#f0c678", "#5a5248": "#3b3532", "#38322c": "#24201e" },
+    role: "Head Librarian", sheet: "npcs", prefix: "clara",
     birthday: [7, 22], hint: "Brindlewick Library (Mon–Sat); East Plaza (Sun)",
     loves: ["honey-muffin", "apple-cider", "flower-blue"],
     likes: ["fresh-milk", "cabbage", "country-bread", "carrot"],
@@ -153,8 +149,7 @@ const CHARACTERS = [
   },
   {
     id: "lily", name: "Lily", ageGroup: "child", home: "int_library_2f", household: "Librarian's Household",
-    role: "Bookish Child", sheet: "villagers_extra", prefix: "kid_girl",
-    recolor: { "#5a3828": "#7d5535", "#362018": "#4f341e", "#8c5e42": "#ab7b52", "#4a78b8": "#8d6bb8", "#2d4c7a": "#5b4182", "#7ca8e0": "#b89ae0", "#d86464": "#e8986b", "#9c3a3a": "#ab633c", "#f29898": "#ffc29e", "#5a5248": "#4f4659", "#38322c": "#322b38" },
+    role: "Bookish Child", sheet: "npcs", prefix: "lily",
     birthday: [2, 19], hint: "South Plaza daytime; Brindlewick Library afternoons & nights",
     loves: ["honey-muffin", "flower-pink", "berry-tart"],
     likes: ["grape-juice", "strawberry", "fresh-milk"],
@@ -204,8 +199,7 @@ const CHARACTERS = [
   // === 5. int_clinic / int_clinic_2f — Clinic Partners (2) ===
   {
     id: "iris", name: "Dr. Iris", ageGroup: "adult", home: "int_clinic_2f", household: "Clinic Partners",
-    role: "Clinic Doctor", shopMode: "clinic", sheet: "npcs", prefix: "mei",
-    recolor: { "#523030": "#e3b45a", "#361d22": "#b07f2f", "#7d4f49": "#f5d98c", "#f28598": "#6cc4b8", "#c44f6b": "#2f8378" },
+    role: "Clinic Doctor", shopMode: "clinic", sheet: "npcs", prefix: "iris",
     birthday: [1, 9], hint: "Brindlewick Clinic (Closed Wed); Harbor promenade (Wed)",
     hours: { open: 9, close: 17, closedDay: 3 },
     loves: ["fresh-milk", "gold-milk", "bodigizer-xl"],
@@ -228,8 +222,7 @@ const CHARACTERS = [
   },
   {
     id: "julian", name: "Julian", ageGroup: "adult", home: "int_clinic_2f", household: "Clinic Partners",
-    role: "Clinic Nurse & Herbalist", sheet: "villagers_extra", prefix: "man_vest",
-    recolor: { "#5a3828": "#262b3d", "#362018": "#151824", "#8c5e42": "#46506e", "#4a78b8": "#dce8e6", "#2d4c7a": "#9eb8b4", "#7ca8e0": "#f4faf9", "#d86464": "#3e9c8f", "#9c3a3a": "#246960", "#f29898": "#74cfc2", "#5a5248": "#3d464d", "#38322c": "#262c30" },
+    role: "Clinic Nurse & Herbalist", sheet: "npcs", prefix: "julian",
     birthday: [10, 11], hint: "Brindlewick Clinic daytime; Forest (Sun); Craftsman Quarter evenings",
     loves: ["bodigizer-xl", "flower-blue", "kale"],
     likes: ["apple-cider", "tomato", "cucumber", "flower-pink"],
@@ -254,8 +247,7 @@ const CHARACTERS = [
   // === 6. int_poultry / int_poultry_2f — Meadowbrook Livestock & Poultry (3) ===
   {
     id: "lilah", name: "Henrietta", ageGroup: "adult", home: "int_poultry_2f", household: "Meadowbrook Family",
-    role: "Meadowbrook Livestock & Poultry", shopMode: "poultry", sheet: "villagers_extra", prefix: "woman_apron",
-    recolor: { "#5a3828": "#94462b", "#362018": "#5e2916", "#8c5e42": "#bf6947", "#4a78b8": "#cc9139", "#2d4c7a": "#8f5f1a", "#7ca8e0": "#ebba63", "#d86464": "#ede6d8", "#9c3a3a": "#b5aa98", "#f29898": "#fcfaf5", "#5a5248": "#5e4b3c", "#38322c": "#3d3025" },
+    role: "Meadowbrook Livestock & Poultry", shopMode: "poultry", sheet: "npcs", prefix: "lilah",
     birthday: [3, 27], hint: "Meadowbrook Livestock & Poultry (Closed Sun); Ranch Ave (Sun)",
     hours: { open: 8, close: 16, closedDay: 0 },
     loves: ["corn", "honey-muffin", "gold-milk"],
@@ -278,8 +270,7 @@ const CHARACTERS = [
   },
   {
     id: "theo", name: "Theo", ageGroup: "adult", home: "int_poultry_2f", household: "Meadowbrook Family",
-    role: "Livestock Rancher & Fodder Keeper", shopMode: "poultry", sheet: "villagers_extra", prefix: "man_vest",
-    recolor: { "#5a3828": "#785838", "#362018": "#4a341e", "#8c5e42": "#a68056", "#4a78b8": "#5f7a44", "#2d4c7a": "#3c4f28", "#7ca8e0": "#89a868", "#d86464": "#b5693d", "#9c3a3a": "#7a4120", "#f29898": "#db8e60", "#5a5248": "#4f463b", "#38322c": "#332c24" },
+    role: "Livestock Rancher & Fodder Keeper", shopMode: "poultry", sheet: "npcs", prefix: "theo",
     birthday: [6, 15], hint: "Ranch Ave mornings; Meadowbrook Livestock & Poultry counter afternoons; West Entry Blvd (Sun)",
     hours: { open: 12, close: 17, closedDay: 0 },
     loves: ["apple-cider", "pumpkin", "corn"],
@@ -303,8 +294,7 @@ const CHARACTERS = [
   },
   {
     id: "pippin", name: "Pippin", ageGroup: "child", home: "int_poultry_2f", household: "Meadowbrook Family",
-    role: "Barn & Coop Helper", sheet: "villagers_extra", prefix: "kid_boy",
-    recolor: { "#5a3828": "#9e7642", "#362018": "#694c24", "#8c5e42": "#c99f63", "#4a78b8": "#579e54", "#2d4c7a": "#366934", "#7ca8e0": "#83cc80", "#d86464": "#e07058", "#9c3a3a": "#9e4430", "#f29898": "#fa9d89", "#5a5248": "#5c4d3c", "#38322c": "#3b3024" },
+    role: "Barn & Coop Helper", sheet: "npcs", prefix: "pippin",
     birthday: [1, 25], hint: "Ranch Ave yard daytime; South Rose Plaza late afternoons",
     loves: ["grape-juice", "honey-muffin", "egg"],
     likes: ["berry-tart", "corn", "strawberry", "carrot"],
@@ -327,7 +317,7 @@ const CHARACTERS = [
   // === 7. int_inn / int_inn_2f — Rosewood Innkeepers (2) ===
   {
     id: "hana", name: "Hana", ageGroup: "adult", home: "int_inn_2f", household: "Rosewood Innkeepers",
-    role: "Rosewood Innkeeper", shopMode: "inn", sheet: "town_npcs", prefix: "hana",
+    role: "Rosewood Innkeeper", shopMode: "inn", sheet: "npcs", prefix: "hana",
     birthday: [4, 20], hint: "Rosewood Inn (Open daily 07:00–22:00)",
     hours: { open: 7, close: 22 },
     loves: ["gold-milk", "strawberry", "melon", "berry-tart"],
@@ -347,8 +337,7 @@ const CHARACTERS = [
   },
   {
     id: "kenji", name: "Kenji", ageGroup: "adult", home: "int_inn_2f", household: "Rosewood Innkeepers",
-    role: "Inn Chef", shopMode: "inn", sheet: "villagers_extra", prefix: "man_vest",
-    recolor: { "#5a3828": "#242226", "#362018": "#141216", "#8c5e42": "#48444d", "#4a78b8": "#3f4b5e", "#2d4c7a": "#252d3b", "#7ca8e0": "#677791", "#d86464": "#b83b3b", "#9c3a3a": "#7a2020", "#f29898": "#e66767", "#5a5248": "#2e3036", "#38322c": "#1c1e22" },
+    role: "Inn Chef", shopMode: "inn", sheet: "npcs", prefix: "kenji",
     birthday: [8, 9], hint: "Rosewood Inn kitchen (Open daily 07:00–22:00)",
     hours: { open: 7, close: 22 },
     loves: ["fish-bream", "tomato", "country-bread", "truffle"],
@@ -370,8 +359,7 @@ const CHARACTERS = [
   // === 8. int_bakery / int_bakery_2f — Hearthstone Bakers (2) ===
   {
     id: "marta", name: "Marta", ageGroup: "adult", home: "int_bakery_2f", household: "Hearthstone Bakers",
-    role: "Pastry Chef", shopMode: "bakery", sheet: "villagers_extra", prefix: "woman_apron",
-    recolor: { "#5a3828": "#823828", "#362018": "#521e14", "#8c5e42": "#b05642", "#4a78b8": "#b34d68", "#2d4c7a": "#782b40", "#7ca8e0": "#db7993", "#d86464": "#f2ece1", "#9c3a3a": "#bfb4a4", "#f29898": "#fffcf7", "#5a5248": "#544844", "#38322c": "#362d2a" },
+    role: "Pastry Chef", shopMode: "bakery", sheet: "npcs", prefix: "marta",
     birthday: [5, 5], hint: "Hearthstone Bakery (Closed Tue); East Plaza (Tue)",
     hours: { open: 7, close: 17, closedDay: 2 },
     loves: ["berry-tart", "strawberry", "honey-muffin", "truffle"],
@@ -393,8 +381,7 @@ const CHARACTERS = [
   },
   {
     id: "toby", name: "Toby", ageGroup: "adult", home: "int_bakery_2f", household: "Hearthstone Bakers",
-    role: "Bread Baker", shopMode: "bakery", sheet: "villagers_extra", prefix: "man_vest",
-    recolor: { "#5a3828": "#61412b", "#362018": "#3b2416", "#8c5e42": "#8f6547", "#4a78b8": "#d9c7a7", "#2d4c7a": "#a39172", "#7ca8e0": "#f2e6cf", "#d86464": "#b86b3d", "#9c3a3a": "#804522", "#f29898": "#e09465", "#5a5248": "#574a3e", "#38322c": "#382f27" },
+    role: "Bread Baker", shopMode: "bakery", sheet: "npcs", prefix: "toby",
     birthday: [11, 8], hint: "Hearthstone Bakery (Closed Tue); Rosewood Inn evenings",
     hours: { open: 7, close: 17, closedDay: 2 },
     loves: ["country-bread", "pumpkin", "corn"],
@@ -420,8 +407,7 @@ const CHARACTERS = [
   // === 9. int_winery / int_winery_2f — Vineyard Vintners (2) ===
   {
     id: "duke", name: "Corwin", ageGroup: "adult", home: "int_winery_2f", household: "Vineyard Vintners",
-    role: "Master Vintner", shopMode: "winery", sheet: "villagers_extra", prefix: "man_vest",
-    recolor: { "#5a3828": "#382522", "#362018": "#211412", "#8c5e42": "#5e403b", "#4a78b8": "#7d2942", "#2d4c7a": "#4f1627", "#7ca8e0": "#ad4b68", "#d86464": "#c99846", "#9c3a3a": "#8c6322", "#f29898": "#edc374", "#5a5248": "#3d3336", "#38322c": "#261f21" },
+    role: "Master Vintner", shopMode: "winery", sheet: "npcs", prefix: "duke",
     birthday: [10, 26], hint: "Brindlewick Winery (Closed Sat); Winery Ave (Sat)",
     hours: { open: 10, close: 19, closedDay: 6 },
     loves: ["vintage-wine", "apple-cider", "fish-gold", "truffle"],
@@ -444,8 +430,7 @@ const CHARACTERS = [
   },
   {
     id: "manna", name: "Delphine", ageGroup: "adult", home: "int_winery_2f", household: "Vineyard Vintners",
-    role: "Tasting Room Host", shopMode: "winery", sheet: "villagers_extra", prefix: "woman_apron",
-    recolor: { "#5a3828": "#4a2c40", "#362018": "#2b1624", "#8c5e42": "#734864", "#4a78b8": "#784982", "#2d4c7a": "#4c2954", "#7ca8e0": "#a671b3", "#d86464": "#e6d2aa", "#9c3a3a": "#ad9972", "#f29898": "#faf0dc", "#5a5248": "#473b47", "#38322c": "#2b232b" },
+    role: "Tasting Room Host", shopMode: "winery", sheet: "npcs", prefix: "manna",
     birthday: [8, 12], hint: "Brindlewick Winery (Closed Sat); Winery Ave (Sat)",
     hours: { open: 10, close: 19, closedDay: 6 },
     loves: ["grape-juice", "vintage-wine", "flower-pink", "truffle"],
@@ -470,8 +455,7 @@ const CHARACTERS = [
   // === 10. int_carpenter / int_craftsmen — Oden (Timber & Iron Lodge) ===
   {
     id: "oden", name: "Oden", ageGroup: "adult", home: "int_craftsmen", household: "Timber & Iron Lodge (Bram & Oden)",
-    role: "Master Carpenter", shopMode: "carpenter", sheet: "npcs", prefix: "bram",
-    recolor: { "#c99a44": "#3a3030", "#edd077": "#5e4c48", "#8f6528": "#241c1c", "#628f42": "#c0463a", "#3a5e29": "#7d2a22", "#475978": "#9c7a4a" },
+    role: "Master Carpenter", shopMode: "carpenter", sheet: "npcs", prefix: "oden",
     birthday: [10, 7], hint: "Pinewood Forest mornings; Carpenter Shop (Closed Fri); Inn evenings; Timber & Iron Lodge nights",
     hours: { open: 10, close: 17, closedDay: 5 },
     loves: ["potato", "corn", "apple-cider"],
@@ -498,8 +482,7 @@ const CHARACTERS = [
   // === 11. int_elders — Hawthorne Cottage (3) ===
   {
     id: "arthur", name: "Arthur", ageGroup: "elder", home: "int_elders", household: "Hawthorne Cottage",
-    role: "Retired Clockmaker", sheet: "villagers_extra", prefix: "elder_m",
-    recolor: { "#c8cdd8": "#cfd4de", "#8e95a6": "#8d93a1", "#edf0f7": "#f0f3fa", "#4a78b8": "#6e523a", "#2d4c7a": "#473322", "#7ca8e0": "#9c7a5c", "#d86464": "#c99b3b", "#9c3a3a": "#87651e", "#f29898": "#ebca73", "#5a5248": "#423c36", "#38322c": "#292521" },
+    role: "Retired Clockmaker", sheet: "npcs", prefix: "arthur",
     birthday: [11, 3], hint: "Maple Lane daytime; Hawthorne Cottage mornings & evenings",
     loves: ["vintage-wine", "country-bread", "fish-trout"],
     likes: ["apple-cider", "potato", "radish", "turnip"],
@@ -519,8 +502,7 @@ const CHARACTERS = [
   },
   {
     id: "evelyn", name: "Evelyn", ageGroup: "elder", home: "int_elders", household: "Hawthorne Cottage",
-    role: "Knitter & Baker", sheet: "villagers_extra", prefix: "elder_f",
-    recolor: { "#c8cdd8": "#e8ebf2", "#8e95a6": "#adb4c2", "#edf0f7": "#ffffff", "#4a78b8": "#457d7d", "#2d4c7a": "#284f4f", "#7ca8e0": "#72b0b0", "#d86464": "#e39c7b", "#9c3a3a": "#a36346", "#f29898": "#ffc9ad", "#5a5248": "#4f4a4a", "#38322c": "#302c2c" },
+    role: "Knitter & Baker", sheet: "npcs", prefix: "evelyn",
     birthday: [2, 11], hint: "Craftsman Quarter afternoons; Hawthorne Cottage mornings & evenings",
     loves: ["berry-tart", "apple-cider", "flower-pink"],
     likes: ["honey-muffin", "fresh-milk", "cabbage", "carrot"],
@@ -540,8 +522,7 @@ const CHARACTERS = [
   },
   {
     id: "rosie", name: "Rosie", ageGroup: "child", home: "int_elders", household: "Hawthorne Cottage",
-    role: "Garden Explorer", sheet: "villagers_extra", prefix: "kid_girl",
-    recolor: { "#5a3828": "#3b2822", "#362018": "#241612", "#8c5e42": "#66483e", "#4a78b8": "#c44545", "#2d4c7a": "#852626", "#7ca8e0": "#eb7575", "#d86464": "#ebba3f", "#9c3a3a": "#ab801d", "#f29898": "#ffe07d", "#5a5248": "#423c3a", "#38322c": "#292423" },
+    role: "Garden Explorer", sheet: "npcs", prefix: "rosie",
     birthday: [4, 24], hint: "Rose Plaza daytime; Maple Lane late afternoons; Hawthorne Cottage evenings",
     loves: ["honey-muffin", "grape-juice", "flower-pink"],
     likes: ["berry-tart", "strawberry", "flower-blue"],
@@ -564,8 +545,7 @@ const CHARACTERS = [
   // === 12. int_willow — Willow Cottage (2) ===
   {
     id: "willa", name: "Willa", ageGroup: "adult", home: "int_willow", household: "Willow Cottage",
-    role: "Herbalist", sheet: "town_npcs", prefix: "hana",
-    recolor: { "#a34326": "#5b3f78", "#e07748": "#8d6bb3", "#612116": "#36244a", "#5eb868": "#9a8f3e", "#367d46": "#615a22" },
+    role: "Herbalist", sheet: "npcs", prefix: "willa",
     birthday: [2, 3], hint: "Pinewood Forest daytime; West Plaza (Wed); Willow Cottage nights",
     loves: ["flower-pink", "flower-blue", "country-bread", "truffle"],
     likes: ["turnip", "potato", "carrot", "kale", "apple-cider"],
@@ -586,8 +566,7 @@ const CHARACTERS = [
   },
   {
     id: "marisol", name: "Marisol", ageGroup: "adult", home: "int_willow", household: "Willow Cottage",
-    role: "Traveling Merchant", sheet: "town_npcs", prefix: "hana",
-    recolor: { "#a34326": "#2e2420", "#e07748": "#54423a", "#612116": "#1a1412", "#5eb868": "#e0803a", "#367d46": "#a3481f" },
+    role: "Traveling Merchant", sheet: "npcs", prefix: "marisol",
     birthday: [8, 24], hint: "Breezy Harbor (Fri–Sun daytime); Willow Cottage (Mon–Thu & nights)",
     loves: ["fish-gold", "strawberry", "melon", "berry-tart"],
     likes: ["flower-pink", "corn", "tomato", "grape-juice"],
@@ -608,8 +587,7 @@ const CHARACTERS = [
   // === 13. int_stargazer — Starlight Cottage (2) ===
   {
     id: "sable", name: "Sable", ageGroup: "adult", home: "int_stargazer", household: "Starlight Cottage",
-    role: "Stargazer & Almanac Keeper", sheet: "npcs", prefix: "mei",
-    recolor: { "#523030": "#c9cfdc", "#361d22": "#8f97ad", "#7d4f49": "#eef1f7", "#f28598": "#6c5fc7", "#c44f6b": "#463a8f" },
+    role: "Stargazer & Almanac Keeper", sheet: "npcs", prefix: "sable",
     birthday: [11, 21], hint: "Starlight Cottage mornings; Pinewood Forest afternoons & evenings",
     loves: ["flower-blue", "radish", "apple-cider"],
     likes: ["fresh-milk", "strawberry", "kale", "honey-muffin"],
@@ -629,8 +607,7 @@ const CHARACTERS = [
   },
   {
     id: "agnes", name: "Nana Agnes", ageGroup: "elder", home: "int_stargazer", household: "Starlight Cottage",
-    role: "Retired Botanist", sheet: "villagers_extra", prefix: "elder_f",
-    recolor: { "#c8cdd8": "#d8d4e6", "#8e95a6": "#9b94b0", "#edf0f7": "#f5f2fc", "#4a78b8": "#557a55", "#2d4c7a": "#344f34", "#7ca8e0": "#82ab82", "#d86464": "#7b84c7", "#9c3a3a": "#4d5591", "#f29898": "#aab2eb", "#5a5248": "#464a46", "#38322c": "#2a2e2a" },
+    role: "Retired Botanist", sheet: "npcs", prefix: "agnes",
     birthday: [0, 8], hint: "Pinewood Forest daytime; Starlight Cottage mornings & nights",
     loves: ["apple-cider", "flower-blue", "kale"],
     likes: ["flower-pink", "radish", "country-bread", "turnip"],
@@ -672,8 +649,7 @@ const CHARACTERS = [
   },
   {
     id: "sammy", name: "Sammy", ageGroup: "child", home: "int_boathouse", household: "Harbor Boathouse",
-    role: "Cabin Boy & Angler", sheet: "villagers_extra", prefix: "kid_boy",
-    recolor: { "#5a3828": "#b58b4c", "#362018": "#7a5929", "#8c5e42": "#deb573", "#4a78b8": "#30528a", "#2d4c7a": "#1c3259", "#7ca8e0": "#5880bf", "#d86464": "#d94343", "#9c3a3a": "#942424", "#f29898": "#fc7979", "#5a5248": "#e0dccf", "#38322c": "#a8a292" },
+    role: "Cabin Boy & Angler", sheet: "npcs", prefix: "sammy",
     birthday: [5, 28], hint: "Harbor promenade daytime; Boathouse mornings & nights",
     loves: ["berry-tart", "grape-juice", "fish-trout"],
     likes: ["fish-small", "melon", "honey-muffin", "corn"],
@@ -695,8 +671,7 @@ const CHARACTERS = [
   // === 15. int_garrick — Garrick's Cabin (1) ===
   {
     id: "garrick", name: "Garrick", ageGroup: "elder", home: "int_garrick", household: "Garrick's Cabin",
-    role: "Retired Miner", sheet: "town_npcs", prefix: "finn",
-    recolor: { "#73462a": "#a8a8b0", "#8a4f28": "#d2d2d8", "#4a2a18": "#6e6e78", "#4969a8": "#8a6a3e", "#283c66": "#5e4526", "#1c2c4f": "#3b2a16", "#f2c44e": "#8a3b2e", "#c4842b": "#5e2219" },
+    role: "Retired Miner", sheet: "npcs", prefix: "garrick",
     birthday: [0, 17], hint: "Harbor promenade daytime; Inn evenings; Garrick's Cabin nights",
     loves: ["fish-trout", "potato", "vintage-wine"],
     likes: ["egg", "corn", "radish", "country-bread"],
@@ -743,8 +718,7 @@ const CHARACTERS = [
   {
     id: "freya", name: "Freya", ageGroup: "adult", gender: "female", romanceable: true,
     home: "int_inn_2f", household: "Rosewood Innkeepers",
-    role: "Wandering Bard & Explorer", sheet: "town_npcs", prefix: "hana",
-    recolor: { "#a34326": "#d9a83e", "#e07748": "#f2cc6b", "#612116": "#9c6e1c", "#5eb868": "#a8344a", "#367d46": "#6b1b2d" },
+    role: "Wandering Bard & Explorer", sheet: "npcs", prefix: "freya",
     birthday: [6, 22], hint: "West Plaza fountain mornings; Pinewood Forest or Harbor afternoons; Rosewood Inn nights",
     loves: ["vintage-wine", "apple-cider", "truffle", "flower-blue"],
     likes: ["berry-tart", "grape-juice", "corn", "fish-gold"],
@@ -768,8 +742,7 @@ const CHARACTERS = [
   {
     id: "rowan", name: "Rowan", ageGroup: "adult", gender: "male", romanceable: true,
     home: "int_winery_2f", household: "Vineyard Vintners",
-    role: "Orchardist & Vineyard Apprentice", sheet: "villagers_extra", prefix: "man_vest",
-    recolor: { "#5a3828": "#8c4a2b", "#362018": "#572a14", "#8c5e42": "#ba6e49", "#4a78b8": "#3d8254", "#2d4c7a": "#235232", "#7ca8e0": "#69b582", "#d86464": "#d9a23b", "#9c3a3a": "#96691c", "#f29898": "#f7cb6a", "#5a5248": "#453d34", "#38322c": "#2b251f" },
+    role: "Orchardist & Vineyard Apprentice", sheet: "npcs", prefix: "rowan",
     birthday: [8, 4], hint: "Winery Ave mornings; Rose Plaza & Library afternoons; Rosewood Inn evenings",
     loves: ["apple-cider", "country-bread", "melon", "pumpkin"],
     likes: ["grape-juice", "corn", "tomato", "fresh-milk"],
@@ -793,8 +766,7 @@ const CHARACTERS = [
   {
     id: "kai", name: "Kai", ageGroup: "adult", gender: "male", romanceable: true,
     home: "int_boathouse", household: "Harbor Boathouse",
-    role: "Seaside Chef & Boatwright", sheet: "npcs", prefix: "bram",
-    recolor: { "#c99a44": "#242c3d", "#edd077": "#3f4c69", "#8f6528": "#161b26", "#628f42": "#2b8a82", "#3a5e29": "#1a5954", "#475978": "#d96f43" },
+    role: "Seaside Chef & Boatwright", sheet: "npcs", prefix: "kai",
     birthday: [4, 15], hint: "Breezy Harbor promenade daytime; Rose Plaza late afternoons; Rosewood Inn evenings",
     loves: ["fish-gold", "fish-bream", "berry-tart", "melon"],
     likes: ["fish-trout", "tomato", "corn", "vintage-wine"],

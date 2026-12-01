@@ -257,6 +257,28 @@ export function craftReady(bag: BagState, counters: Record<string, number>, reci
   return bagHas(bag, recipe.needs) && Object.entries(recipe.res).every(([k, n]) => (counters[k] || 0) >= n);
 }
 
+export const MINE_MAX_FLOOR = 30;
+export const MINE_CHECKPOINT_FLOORS = [5, 10, 15, 20, 25] as const;
+export const MINE_ELEVATOR_FLOORS = [1, 5, 10, 15, 20, 25] as const;
+
+export function isMineCheckpointFloor(floor: number): boolean {
+  return (MINE_CHECKPOINT_FLOORS as readonly number[]).includes(Math.floor(floor));
+}
+
+export function isMineElevatorFloor(floor: number): boolean {
+  return (MINE_ELEVATOR_FLOORS as readonly number[]).includes(Math.floor(floor));
+}
+
+export function mineUnlockedCheckpoints(deepestFloor: number): number[] {
+  const deepest = Math.max(1, Math.min(MINE_MAX_FLOOR, Math.floor(deepestFloor || 1)));
+  return [1, ...MINE_CHECKPOINT_FLOORS.filter((f) => deepest >= f)];
+}
+
+export function mineNextCheckpoint(deepestFloor: number): number | null {
+  const deepest = Math.max(1, Math.min(MINE_MAX_FLOOR, Math.floor(deepestFloor || 1)));
+  return MINE_CHECKPOINT_FLOORS.find((f) => f > deepest) ?? null;
+}
+
 export const MINE_ROCK_HP: Record<string, number> = {
   stone: 3,
   "ore-bronze": 4,
@@ -266,12 +288,63 @@ export const MINE_ROCK_HP: Record<string, number> = {
   diamond: 20,
 };
 
+export type MineNodeVariant = "rock" | "dense" | "crystal";
+
+export interface MineDepthInfo {
+  floor: number;
+  maxFloor: number;
+  depthMeters: number;
+  tier: 1 | 2 | 3 | 4;
+  label: string;
+  rockLabel: string;
+}
+
+export function mineDepthInfo(floor: number): MineDepthInfo {
+  const f = Math.max(1, Math.min(MINE_MAX_FLOOR, Math.floor(floor || 1)));
+  if (f <= 7) {
+    return { floor: f, maxFloor: MINE_MAX_FLOOR, depthMeters: f * 15, tier: 1, label: "Upper Cavern", rockLabel: "Limestone" };
+  }
+  if (f <= 14) {
+    return { floor: f, maxFloor: MINE_MAX_FLOOR, depthMeters: f * 15, tier: 2, label: "Middle Depths", rockLabel: "Dense Granite" };
+  }
+  if (f <= 22) {
+    return { floor: f, maxFloor: MINE_MAX_FLOOR, depthMeters: f * 15, tier: 3, label: "Deep Ironstone", rockLabel: "Hard Basalt" };
+  }
+  return { floor: f, maxFloor: MINE_MAX_FLOOR, depthMeters: f * 15, tier: 4, label: "Crystal Core", rockLabel: "Obsidian Crust" };
+}
+
+/**
+ * Rock durability scales clearly across upper (B1-B7), middle (B8-B17), and deep (B18-B30) levels
+ * so deeper rocks require substantially more hits and reward upgrading the Hammer.
+ */
+export function mineRockHp(floor: number, variant: MineNodeVariant = "rock"): number {
+  const f = Math.max(1, Math.min(MINE_MAX_FLOOR, Math.floor(floor || 1)));
+  let base: number;
+  if (f <= 4) base = 3;
+  else if (f <= 7) base = 4;
+  else if (f <= 11) base = 6;
+  else if (f <= 14) base = 8;
+  else if (f <= 19) base = 11;
+  else if (f <= 24) base = 13;
+  else base = 16;
+
+  if (variant === "dense") return base + (f >= 15 ? 4 : 2);
+  if (variant === "crystal") return base + (f >= 15 ? 6 : 3);
+  return base;
+}
+
+export function mineStoneYield(floor: number): number {
+  return floor >= 15 ? 2 : 1;
+}
+
+// Scarce ore progression: every rock always gives Stone; ores are low-% bonus finds
+// and ultra-rare gems (Platinum / Diamond) remain truly scarce even on deep floors.
 export const MINE_TABLES: Array<[number, Record<string, number>]> = [
-  [1, { stone: 55, "ore-bronze": 40, "ore-silver": 5 }],
-  [5, { stone: 45, "ore-bronze": 30, "ore-silver": 22, "ore-gold": 3 }],
-  [10, { stone: 40, "ore-bronze": 15, "ore-silver": 25, "ore-gold": 18, "ore-platinum": 2 }],
-  [15, { stone: 35, "ore-silver": 20, "ore-gold": 25, "ore-platinum": 17, diamond: 3 }],
-  [20, { stone: 30, "ore-silver": 10, "ore-gold": 25, "ore-platinum": 25, diamond: 10 }],
+  [1, { stone: 84, "ore-bronze": 13, "ore-silver": 3 }],
+  [5, { stone: 80, "ore-bronze": 10, "ore-silver": 8, "ore-gold": 2 }],
+  [10, { stone: 78, "ore-bronze": 6, "ore-silver": 9, "ore-gold": 5.5, "ore-platinum": 1.5 }],
+  [15, { stone: 76, "ore-silver": 8, "ore-gold": 9, "ore-platinum": 5.5, diamond: 1.5 }],
+  [20, { stone: 74, "ore-silver": 5, "ore-gold": 9, "ore-platinum": 9, diamond: 3 }],
 ];
 
 function pickWeighted(table: Record<string, number>, roll: number, fallback: string): string {
@@ -286,6 +359,15 @@ function pickWeighted(table: Record<string, number>, roll: number, fallback: str
 
 export function mineDrop(floor: number, roll: number): string {
   return pickWeighted(MINE_TABLES.filter(([min]) => floor >= min).pop()![1], roll, "stone");
+}
+
+export function rollMineBreakDrops(floor: number, roll: number): { stoneQty: number; bonusItemId: string | null } {
+  const f = Math.max(1, Math.min(MINE_MAX_FLOOR, Math.floor(floor || 1)));
+  const picked = mineDrop(f, roll);
+  return {
+    stoneQty: mineStoneYield(f),
+    bonusItemId: picked === "stone" ? null : picked,
+  };
 }
 
 // Fishing. Online, the server owns all of this: it picks the bite time on a cast, only rolls a catch for a

@@ -1,33 +1,53 @@
 import {
   BAG_TIERS,
+  COMPOST_DURATION_MULT,
   CRAFTS,
   CROPS,
   FISH_BITE_DELAY_MS,
   FISH_BITE_WINDOW_MS,
   HOUSE_TIERS,
+  HOUR_MS,
   ITEMS,
+  METALS,
+  MINE_CHECKPOINT_FLOORS,
+  MINE_MAX_FLOOR,
+  PROP_HP,
+  ROD_BONUS,
   SEED_ORDER,
   SEASON_NAMES,
+  SMELT,
   TIER_NAMES,
+  TILL_WORK,
+  TOOL_POWER,
   UPGRADE_COST,
+  WATER_BUFF_MS,
   WATER_CAP,
   WEEKDAYS,
-  fishCatch,
   COMBO_LEAD_IN_MS,
   COMBO_STEP_GAP_MS,
-  comboPress,
-  comboSteps,
+  advanceCrop,
   bagAdd,
   bagCount,
+  bagHas,
   bagRemove,
   bagSize,
+  comboPress,
+  comboSteps,
   cosmeticMinuteOfDay,
   createCropState,
-  advanceCrop,
+  fishCatch,
   formatCountdown,
+  isMineCheckpointFloor,
+  isMineElevatorFloor,
   isRainActive,
-  mineDrop,
+  mineDepthInfo,
+  remainingCropMs,
+  resolveSeasonRollover,
+  rollMineBreakDrops,
+  sableForecast,
+  sprinklerTiles,
   weeklyState,
+  willFinishBeforeSeasonEnd,
   type BagSlot,
   type BagState,
   type BalancesDTO,
@@ -39,17 +59,65 @@ import {
   type LegacyCharacter,
   type LegacyInteriorZone,
 } from "../legacy/globals.js";
-import { api, type AuthSession, loadStoredSession, saveStoredSession } from "../net/apiClient.js";
+import {
+  api,
+  loadStoredSession,
+  saveStoredSession,
+  type AuthSession,
+  type MailboxEntryDTO,
+  type ServerFarmRecord,
+  type StreamHandle,
+} from "../net/apiClient.js";
+import { AudioEngine, type BgmTrackKey } from "./audioEngine.js";
+import { sortAndMergeBagSlots } from "./bagHelpers.js";
 import {
   buildMatsSheet,
   getVillagerGbaSheet,
   type SheetFrame,
 } from "./gbaCharacterSprites.js";
+import {
+  DIR_VEC,
+  KEY_TO_DIR,
+  SRC_TILE,
+  advanceGridStep,
+  getTargetTile,
+  heldMoveDir,
+  pushDirStack,
+  releaseDirStack,
+  snapToWalkableTile,
+  type Dir,
+  type GridPlayerState,
+} from "./gridMovement.js";
 import { applyHouseTierToInteriors, drawHouseTierExterior } from "./houseTiers.js";
 import { drawInteriorAmbience } from "./interiorEnhancer.js";
-import { drawFarmerTool, drawFishingLine, drawWaterDroplets, farmerFishingPose, farmerToolPose } from "./toolHolding.js";
 import { drawReelPanel, type ComboView } from "./reelPanel.js";
+import {
+  getRetroFenceRect,
+  parseRetroFenceSheet,
+  type RetroFenceSheet,
+} from "./retroFences.js";
+import {
+  drawFarmerTool,
+  drawFishingLine,
+  drawWaterDroplets,
+  farmerFishingPose,
+  farmerToolPose,
+} from "./toolHolding.js";
 import { createWildAnimals, drawWildAnimal, updateWildAnimals, type WildAnimal } from "./wildlife.js";
+import {
+  MINE_ELEVATOR_TILE,
+  MINE_EXIT_TILES,
+  MINE_HEIGHT,
+  MINE_SPAWN_TILE,
+  MINE_TILE_REN,
+  MINE_WIDTH,
+  drawMineCavern,
+  drawMineDarkness,
+  drawMineRockNode,
+  generateMineFloor,
+  type GeneratedMineFloor,
+  type MineRockNode,
+} from "./mineLayout.js";
 import {
   drawSmartLampHalos,
   drawZoneTerrainExtras,
@@ -65,8 +133,8 @@ function hash2(x: number, y: number): number {
 }
 
 const SCALE = 2;
-const TILE = 16;
-const TILE_REN = TILE * SCALE; // 32px classic GBA Harvest Moon tile size
+const TILE = SRC_TILE; // 16 source px
+const TILE_REN = TILE * SCALE; // 32px classic GBA Harvest Moon square
 const SAVE_KEY = "hearthroot_save_v2";
 
 export type ToolKey = "hoe" | "water" | "sickle" | "axe" | "pick" | "rod" | "seed";
@@ -74,16 +142,28 @@ export type ToolKey = "hoe" | "water" | "sickle" | "axe" | "pick" | "rod" | "see
 export interface DialogueChoice {
   label: string;
   onSelect: () => void;
+  itemId?: string;
+  sublabel?: string;
+  kind?: "chat" | "gift" | "shop" | "romance" | "action" | "cancel";
+}
+
+export interface DialogueLine {
+  text: string;
+  speaker?: "npc" | "player" | "narrator";
+  expression?: string;
+  playerExpression?: string;
 }
 
 export interface DialogueSession {
   npcId: string | null;
   npcName: string;
+  npcRole?: string;
   speaker: "npc" | "player" | "narrator";
-  lines: string[];
+  lines: DialogueLine[];
   index: number;
   hearts: number;
   maxHearts: number;
+  relationship?: "friend" | "dating" | "married";
   choices?: DialogueChoice[];
 }
 
@@ -103,7 +183,8 @@ export type ActiveModal =
   | "sleep"
   | "market"
   | "rentals"
-  | "wallet";
+  | "wallet"
+  | "elevator";
 
 export interface ShopContext {
   npcId: string;
@@ -113,15 +194,23 @@ export interface ShopContext {
 
 export interface FarmAnimal {
   id: string;
-  kind: "cow" | "chicken";
+  name: string;
+  kind: "cow" | "chicken" | "pig" | "horse";
+  sheet: string;
   zone: string;
   x: number;
   y: number;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
   vx: number;
   vy: number;
   dir: "left" | "right";
   petted: boolean;
+  brushed: boolean;
   produceReady: boolean;
+  affection: number;
   timer: number;
 }
 
@@ -154,29 +243,42 @@ export interface HudSnapshot {
   fodder: number;
   activeTool: ToolKey;
   selectedSeed: string;
+  heldItemId: string | null;
+  hasLantern: boolean;
   bagSlots: BagSlot[];
   bagCap: number;
   bagTier: number;
   tools: Record<string, number>;
   hearts: Record<string, number>;
+  relationships: Record<string, "friend" | "dating" | "married">;
   talkedToday: Record<string, number>;
   playerName: string;
   gender: "female" | "male";
   outfitIdx: number;
   muted: boolean;
+  musicEnabled: boolean;
+  musicVolume: number;
   showTouchControls: boolean;
+  mobileRunning: boolean;
   session: AuthSession | null;
+  activeFarmLabel: string;
+  accessibleFarms: Array<{ id: string; label: string; biomeId: string; isRented: boolean }>;
+  mailbox: MailboxEntryDTO[];
   activeModal: ActiveModal;
   shopContext: ShopContext | null;
   dialogue: DialogueSession | null;
   interactHint: string | null;
   mineFloor: number;
+  mineMaxFloor: number;
+  mineDeepestFloor: number;
   toasts: ToastMessage[];
   needsCharCreator: boolean;
 }
 
 interface PlotData {
   tilled: boolean;
+  fertile?: boolean;
+  tillWork?: number;
   wateredUntilMs: number;
   crop: CropRuntime | null;
 }
@@ -192,11 +294,29 @@ interface PlacedNpc {
   patrolDir: number;
 }
 
-interface MineRock {
-  tx: number;
-  ty: number;
-  hp: number;
-  kind: "rock" | "ore";
+interface FloatingParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  color: string;
+  text?: string;
+}
+
+interface ZoneTransition {
+  phase: "out" | "hold" | "in";
+  t: number;
+  outDur: number;
+  holdDur: number;
+  inDur: number;
+  targetZone: string;
+  spawnX: number;
+  spawnY: number;
+  dir: Dir;
+  kicker: string;
+  title: string;
 }
 
 interface CatalogFrame {
@@ -211,6 +331,74 @@ interface CatalogSheet {
   frames: Record<string, CatalogFrame>;
 }
 
+function defaultFarmAnimals(): FarmAnimal[] {
+  return [
+    {
+      id: "cow_1",
+      name: "Bessie",
+      kind: "cow",
+      sheet: "cow_white",
+      zone: "farm",
+      x: 430,
+      y: 196,
+      minX: 392,
+      maxX: 528,
+      minY: 176,
+      maxY: 248,
+      vx: 0,
+      vy: 0,
+      dir: "right",
+      petted: false,
+      brushed: false,
+      produceReady: true,
+      affection: 1,
+      timer: 1.4,
+    },
+    {
+      id: "chk_1",
+      name: "Clover",
+      kind: "chicken",
+      sheet: "chicken_white",
+      zone: "farm",
+      x: 520,
+      y: 196,
+      minX: 400,
+      maxX: 560,
+      minY: 176,
+      maxY: 248,
+      vx: 0,
+      vy: 0,
+      dir: "left",
+      petted: false,
+      brushed: false,
+      produceReady: true,
+      affection: 1,
+      timer: 0.9,
+    },
+    {
+      id: "chk_2",
+      name: "Nutmeg",
+      kind: "chicken",
+      sheet: "chicken_brown",
+      zone: "farm",
+      x: 544,
+      y: 214,
+      minX: 400,
+      maxX: 560,
+      minY: 176,
+      maxY: 248,
+      vx: 0,
+      vy: 0,
+      dir: "right",
+      petted: false,
+      brushed: false,
+      produceReady: true,
+      affection: 1,
+      timer: 1.8,
+    },
+  ];
+}
+
 export class GameRuntime {
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
@@ -218,25 +406,38 @@ export class GameRuntime {
   private lastTickMs = 0;
   private listeners = new Set<() => void>();
   private snapshotCache: HudSnapshot | null = null;
+  private groundCache = new Map<string, HTMLCanvasElement>();
 
   private ready = false;
   private zones: Record<string, WorldZone> = {};
   private interiors: Record<string, LegacyInteriorZone> = {};
   private images = new Map<string, HTMLImageElement>();
   private catalogSheets: Record<string, CatalogSheet> = {};
+  private retroFenceSheet: RetroFenceSheet | null = null;
+  private audio = new AudioEngine();
 
   private zoneId = "farm";
-  private px = 116;
-  private py = 148;
-  private pdir: "down" | "up" | "left" | "right" = "down";
-  private pwalkPhase = 0;
+  private player: GridPlayerState = {
+    tx: 7,
+    ty: 9,
+    x: 7 * TILE + 8,
+    y: 9 * TILE + 12,
+    dir: "down",
+    moving: false,
+    running: false,
+    step: null,
+  };
+  private dirStack: Dir[] = [];
+  private touchDir: Dir | null = null;
+  private mobileRunning = false;
+  private pendingUse: { smart: boolean; pressedAt: number } | null = null;
+  private exitCooldown = 0;
+  private zoneTransition: ZoneTransition | null = null;
+  private particles: FloatingParticle[] = [];
+
   private pswingTimer = 0;
   private pswingMax = 0.22;
-  private pwaterTarget: { x: number; y: number } | null = null; // centre of the tile being watered (world px)
-  // Wall-clock deadlines (performance.now ms), not frame time: the loop caps dt, and online the server's clock decides.
-  // biteAt is Infinity while the cast request is in flight. online: the server owns bite time and catch; reeling: reel in flight.
-  // Hooking a bite rolls the fish ("hooking" while the server does it), then `combo` is the timing minigame that
-  // lands it (shared rules in @hearthroot/shared fishing.ts): rarer fish get faster sweeps and smaller zones.
+  private pwaterTarget: { x: number; y: number } | null = null;
   private pfishing: {
     wx: number;
     wy: number;
@@ -262,6 +463,8 @@ export class GameRuntime {
   private wood = 14;
   private stone = 10;
   private fodder = 6;
+  private hasLantern = false;
+  private heldItemId: string | null = null;
   private bag: BagState = {
     tier: 0,
     slots: [
@@ -274,47 +477,68 @@ export class GameRuntime {
   private selectedSeed = "turnip";
 
   private plots: Record<string, PlotData> = {};
+  private sprinklers: Record<string, string> = {};
   private hearts: Record<string, number> = {};
+  private relationships: Record<string, "friend" | "dating" | "married"> = {};
   private talkedToday: Record<string, number> = {};
-  private farmAnimals: FarmAnimal[] = [
-    { id: "cow_1", kind: "cow", zone: "farm", x: 430, y: 158, vx: 0, vy: 0, dir: "right", petted: false, produceReady: true, timer: 1.4 },
-    { id: "chk_1", kind: "chicken", zone: "farm", x: 540, y: 154, vx: 0, vy: 0, dir: "left", petted: false, produceReady: true, timer: 0.9 },
-    { id: "chk_2", kind: "chicken", zone: "farm", x: 562, y: 166, vx: 0, vy: 0, dir: "right", petted: false, produceReady: false, timer: 1.8 },
-  ];
+  private chattedToday: Record<string, number> = {};
+  private giftedToday: Record<string, number> = {};
+  private rewardedNpcs: Record<string, boolean> = {};
+  private hotSpringUtcDay = -1;
+  private animalLastUtcDay = -1;
+  private pickupsUtcDay = -1;
+  private collectedPickups: Record<string, boolean> = {};
+  private farmAnimals: FarmAnimal[] = defaultFarmAnimals();
   private wildAnimals: WildAnimal[] = createWildAnimals();
 
   private mineFloor = 1;
-  private mineRocks: MineRock[] = [];
+  private mineMaxFloor = 1;
+  private mineDeepestFloor = 1;
+  private mineLayoutData: GeneratedMineFloor | null = null;
+  private mineRocks: MineRockNode[] = [];
   private mineLadder: { tx: number; ty: number } | null = null;
-  private mineExitTiles = { x0: 11, y0: 2, x1: 13, y1: 3 };
+  private mineExitTiles = MINE_EXIT_TILES;
+  private mineLightCanvas: HTMLCanvasElement | null =
+    typeof document !== "undefined" ? document.createElement("canvas") : null;
 
   private serverClockOffsetMs = 0;
   private cosmeticShiftMs = 0;
   private indoorEnterRealMs: number | null = null;
   private pausedCosmeticMin = 9 * 60;
+  private lastRealtimeSyncSec = 0;
+  private lastHudMinuteText = "";
 
   private keys = new Set<string>();
-  private touchMove = { x: 0, y: 0 };
   private muted = false;
+  private musicEnabled = true;
+  private musicVolume = 0.45;
   private showTouchControls =
     typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
   private activeModal: ActiveModal = null;
   private shopContext: ShopContext | null = null;
   private dialogue: DialogueSession | null = null;
   private session: AuthSession | null = loadStoredSession();
-  private ws: WebSocket | null = null;
+  private accessibleFarms: Array<{ id: string; label: string; biomeId: string; isRented: boolean }> = [];
+  private activeFarmLabel = "Wickstead Hollow (Starter)";
+  private mailbox: MailboxEntryDTO[] = [];
+  private stream: StreamHandle | null = null;
   private toasts: ToastMessage[] = [];
   private nextToastId = 1;
-  private audioCtx: AudioContext | null = null;
   private activeNpcs: PlacedNpc[] = [];
   private lastNpcHour = -1;
-  private lastZoneTransitionAt = 0;
 
   async init(): Promise<void> {
     if (this.ready) return;
     this.loadLocalSave();
+    this.audio.sfxMuted = this.muted;
+    this.audio.setMusicVolume(this.musicVolume);
+    this.syncBgmTrack();
+    this.audio.setMusicEnabled(this.musicEnabled);
     await Promise.all([this.loadWorldAndAssets(), this.syncWorldClock()]);
     this.setupHouseAndEnhancements();
+    this.applySavedCollectedPickups();
+    this.snapPlayerToTile(this.player.tx, this.player.ty);
+    this.syncRealtimeWorld(false);
     this.rebuildActiveNpcs();
     if (this.session) {
       await this.syncFromServer();
@@ -331,8 +555,12 @@ export class GameRuntime {
     cancelAnimationFrame(this.rafId);
     window.removeEventListener("keydown", this.onKeyDown);
     window.removeEventListener("keyup", this.onKeyUp);
+    window.removeEventListener("pointerdown", this.onPointerUnlock);
+    window.removeEventListener("blur", this.onBlur);
+    window.removeEventListener("wheel", this.onWheel);
     window.removeEventListener("resize", this.onResize);
-    this.ws?.close();
+    this.stream?.close();
+    this.audio.destroy();
   }
 
   subscribe(fn: () => void): () => void {
@@ -354,8 +582,18 @@ export class GameRuntime {
   }
 
   setTouchMove(dx: number, dy: number): void {
-    this.touchMove.x = dx;
-    this.touchMove.y = dy;
+    if (dx === 0 && dy === 0) {
+      this.touchDir = null;
+    } else if (Math.abs(dx) >= Math.abs(dy)) {
+      this.touchDir = dx > 0 ? "right" : "left";
+    } else {
+      this.touchDir = dy > 0 ? "down" : "up";
+    }
+  }
+
+  toggleMobileRun(): void {
+    this.mobileRunning = !this.mobileRunning;
+    this.emit();
   }
 
   setTouchControlsVisible(v: boolean): void {
@@ -367,7 +605,16 @@ export class GameRuntime {
   setModal(modal: ActiveModal, shopCtx: ShopContext | null = null): void {
     this.activeModal = modal;
     this.shopContext = shopCtx;
+    if (modal) {
+      this.keys.clear();
+      this.dirStack.length = 0;
+      this.touchDir = null;
+    }
     this.emit();
+  }
+
+  playTalkBlip(pitch = 1): void {
+    this.audio.talkBlip(pitch);
   }
 
   private startToolUse(dur: number): void {
@@ -375,24 +622,100 @@ export class GameRuntime {
     this.pswingMax = dur;
   }
 
+  private spawnParticles(x: number, y: number, color: string, count = 6, text?: string): void {
+    if (text) {
+      this.particles.push({ x, y, vx: 0, vy: -20, life: 1.0, maxLife: 1.0, color, text });
+      return;
+    }
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const sp = 16 + Math.random() * 18;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 10,
+        life: 0.36,
+        maxLife: 0.36,
+        color,
+      });
+    }
+  }
+
   setTool(tool: ToolKey): void {
     this.activeTool = tool;
+    this.heldItemId = null;
     this.pfishing = null;
-    this.playTone(520, 0.04, "triangle");
+    this.audio.click();
     this.emit();
   }
 
   selectSeed(seedKey: string): void {
     this.selectedSeed = seedKey;
     this.activeTool = "seed";
+    this.heldItemId = null;
     this.pfishing = null;
+    this.emit();
+  }
+
+  cycleSeed(): void {
+    const owned = SEED_ORDER.filter((k) => bagCount(this.bag, `seed:${k}`) > 0);
+    if (owned.length === 0) {
+      this.toast("No seeds in your bag — buy some at Mei's General Store!", "info");
+      return;
+    }
+    const idx = owned.indexOf(this.selectedSeed);
+    this.selectSeed(owned[(idx + 1) % owned.length]);
+    this.toast(`Selected ${CROPS[this.selectedSeed]?.name || this.selectedSeed} Seeds.`, "info");
+  }
+
+  holdBagItem(itemId: string | null): void {
+    if (itemId && bagCount(this.bag, itemId) <= 0) {
+      this.heldItemId = null;
+    } else {
+      this.heldItemId = itemId;
+      if (itemId) {
+        const label = ITEMS[itemId]?.label || itemId;
+        this.toast(`Holding ${label} — press E to interact or X to put away.`, "info");
+      }
+    }
+    this.saveLocal();
+    this.emit();
+  }
+
+  sortBag(): void {
+    this.bag = {
+      ...this.bag,
+      slots: sortAndMergeBagSlots(this.bag.slots),
+    };
+    this.audio.click();
+    this.toast("Sorted & stacked your rucksack.", "info");
+    this.saveLocal();
+    this.emit();
+  }
+
+  discardBagItem(itemId: string, qty = 1): void {
+    if (this.session?.farmId) {
+      this.toast("Online farm items cannot be discarded — Ship or list them on Market instead.", "warn");
+      return;
+    }
+    if (!bagRemove(this.bag, itemId, qty)) return;
+    if (this.heldItemId === itemId && bagCount(this.bag, itemId) <= 0) {
+      this.heldItemId = null;
+    }
+    const label = itemId.startsWith("seed:")
+      ? `${CROPS[itemId.slice(5)]?.name || itemId.slice(5)} Seeds`
+      : ITEMS[itemId]?.label || itemId;
+    this.audio.click();
+    this.toast(`Discarded ${qty}x ${label}.`, "info");
+    this.saveLocal();
     this.emit();
   }
 
   setAppearance(name: string, gender: "female" | "male", outfitIdx: number, finishCreator = false): void {
     this.playerName = name.trim() || "Farmer";
     this.gender = gender;
-    this.outfitIdx = outfitIdx % 3;
+    this.outfitIdx = ((outfitIdx % 3) + 3) % 3;
     if (finishCreator) this.needsCharCreator = false;
     this.saveLocal();
     this.emit();
@@ -400,8 +723,52 @@ export class GameRuntime {
 
   toggleMute(): void {
     this.muted = !this.muted;
+    this.audio.sfxMuted = this.muted;
     this.saveLocal();
     this.emit();
+  }
+
+  toggleMusic(): void {
+    this.musicEnabled = !this.musicEnabled;
+    this.audio.setMusicEnabled(this.musicEnabled);
+    if (this.musicEnabled) this.audio.unlockFromGesture();
+    this.saveLocal();
+    this.emit();
+  }
+
+  setMusicVolume(volume: number): void {
+    this.musicVolume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 0.45));
+    this.audio.setMusicVolume(this.musicVolume);
+    this.saveLocal();
+    this.emit();
+  }
+
+  private syncBgmTrack(): void {
+    let key: BgmTrackKey = "main";
+    const nowReal = Date.now() + this.serverClockOffsetMs;
+    const ws = weeklyState(nowReal);
+    const min = this.currentCosmeticMinute();
+    const isNight = min >= 20 * 60 || min < 5 * 60;
+    const rain = isRainActive(nowReal);
+
+    if (this.zoneId === "mine") key = "mine";
+    else if (this.zoneId.startsWith("int_")) key = "interior";
+    else if (this.zoneId === "harbor") key = "harbor";
+    else if (this.zoneId === "forest") key = "forest";
+    else if (this.zoneId === "town" || this.zoneId === "town_north" || this.zoneId === "town_east") {
+      key = ws.seasonDay === 7 ? "festival" : "town";
+    } else if (isNight) {
+      key = "night";
+    } else if (rain) {
+      key = "rain";
+    } else if (ws.season === 1) {
+      key = "summer";
+    } else if (ws.season === 2) {
+      key = "autumn";
+    } else if (ws.season === 3) {
+      key = "winter";
+    }
+    this.audio.setTrack(key);
   }
 
   resetLocalSave(): void {
@@ -409,8 +776,6 @@ export class GameRuntime {
       localStorage.removeItem(SAVE_KEY);
     } catch {}
     this.zoneId = "farm";
-    this.px = 116;
-    this.py = 148;
     this.houseTier = 1;
     this.stamina = 100;
     this.water = WATER_CAP[0];
@@ -418,6 +783,8 @@ export class GameRuntime {
     this.wood = 14;
     this.stone = 10;
     this.fodder = 6;
+    this.hasLantern = false;
+    this.heldItemId = null;
     this.bag = {
       tier: 0,
       slots: [
@@ -427,8 +794,18 @@ export class GameRuntime {
     };
     this.tools = { hoe: 0, water: 0, sickle: 0, axe: 0, hammer: 0, rod: 0 };
     this.plots = {};
+    this.sprinklers = {};
     this.hearts = {};
+    this.relationships = {};
+    this.talkedToday = {};
+    this.chattedToday = {};
+    this.giftedToday = {};
+    this.rewardedNpcs = {};
+    this.collectedPickups = {};
+    this.farmAnimals = defaultFarmAnimals();
     this.setupHouseAndEnhancements();
+    this.groundCache.clear();
+    this.snapPlayerToTile(7, 9);
     this.rebuildActiveNpcs();
     this.activeModal = null;
     this.toast("Started a fresh Wickstead Hollow homestead (Tier 1 Cabin).", "info");
@@ -441,8 +818,17 @@ export class GameRuntime {
     saveStoredSession(session);
     if (session) {
       void this.syncFromServer();
+      this.stream?.updateSubscription({
+        token: session.token,
+        accountId: session.accountId,
+        farmId: session.farmId,
+      });
     } else {
       this.hearthAvailable = "0";
+      this.accessibleFarms = [];
+      this.mailbox = [];
+      this.activeFarmLabel = "Wickstead Hollow (Local)";
+      this.stream?.updateSubscription({});
       this.emit();
     }
   }
@@ -453,28 +839,125 @@ export class GameRuntime {
     this.emit();
   }
 
+  async switchActiveFarm(farmId: string): Promise<void> {
+    if (!this.session) return;
+    this.session = { ...this.session, farmId };
+    saveStoredSession(this.session);
+    this.stream?.updateSubscription({
+      token: this.session.token,
+      accountId: this.session.accountId,
+      farmId,
+    });
+    await this.syncFromServer();
+    if (this.zoneId !== "farm") {
+      this.enterZone("farm", 7 * TILE + 8, 9 * TILE + 12, "down", true);
+    }
+    this.toast(`Switched active estate to ${this.activeFarmLabel}.`, "good");
+    this.emit();
+  }
+
+  async claimMailbox(): Promise<void> {
+    if (!this.session) return;
+    try {
+      const res = await api.claimMailbox(this.session.token);
+      await this.syncFromServer();
+      this.audio.coin();
+      this.toast(
+        `Claimed mailbox: +${res.claimedItems} item(s), +${res.claimedCoins.toLocaleString()} G!`,
+        "good"
+      );
+    } catch (e) {
+      this.toast((e as Error).message || "Failed to claim mailbox.", "warn");
+    }
+  }
+
   async syncFromServer(): Promise<void> {
     if (!this.session) return;
     try {
+      const list = await api.listFarms(this.session.token);
+      const formatFarm = (f: ServerFarmRecord, isRented: boolean) => ({
+        id: f.id,
+        biomeId: f.biome_id,
+        isRented,
+        label:
+          f.land_nft_mint === null
+            ? "Wickstead Hollow (Starter)"
+            : `${f.biome_id} T${f.tier}${isRented ? " (Rented)" : " Estate"}`,
+      });
+      this.accessibleFarms = [
+        ...list.owned.map((f) => formatFarm(f, false)),
+        ...list.rented.map((f) => formatFarm(f, true)),
+      ];
+
       let farmId = this.session.farmId;
-      if (!farmId) {
-        const list = await api.listFarms(this.session.token);
-        farmId = list.owned.find((f) => f.land_nft_mint === null)?.id || list.owned[0]?.id;
+      if (!farmId || !this.accessibleFarms.some((f) => f.id === farmId)) {
+        farmId = list.owned.find((f) => f.land_nft_mint === null)?.id || this.accessibleFarms[0]?.id;
         if (farmId) {
           this.session = { ...this.session, farmId };
           saveStoredSession(this.session);
+          this.stream?.updateSubscription({
+            token: this.session.token,
+            accountId: this.session.accountId,
+            farmId,
+          });
         }
       }
+
       if (farmId) {
         const snap = await api.getFarm(this.session.token, farmId);
+        const meta = this.accessibleFarms.find((f) => f.id === farmId);
+        this.activeFarmLabel = meta?.label || snap.farm.biome_id;
         this.gold = snap.balances.coins;
         this.hearthAvailable = snap.balances.hearthAvailable;
+        this.mailbox = snap.mailbox || [];
         if (snap.farm.house_tier && snap.farm.house_tier !== this.houseTier) {
           this.houseTier = snap.farm.house_tier;
           applyHouseTierToInteriors(this.interiors, this.zones.farm, this.houseTier);
         }
-        this.wood = Math.max(this.wood, snap.farm.wood);
-        this.stone = Math.max(this.stone, snap.farm.stone);
+        this.wood = snap.farm.wood;
+        this.stone = snap.farm.stone;
+        this.fodder = snap.farm.fodder;
+        if (typeof snap.farm.stamina === "number") this.stamina = snap.farm.stamina;
+        if (typeof snap.farm.bag_tier === "number") this.bag.tier = Math.max(this.bag.tier, snap.farm.bag_tier);
+        if (snap.farm.tools) this.tools = { ...this.tools, ...snap.farm.tools };
+        if (typeof snap.farm.has_lantern === "boolean") this.hasLantern = snap.farm.has_lantern;
+        if (typeof snap.farm.mine_deepest_floor === "number") {
+          this.mineDeepestFloor = Math.max(1, Math.min(MINE_MAX_FLOOR, Math.floor(snap.farm.mine_deepest_floor)));
+        }
+
+        // Hydrate authoritative farm tiles & sprinklers
+        const nextPlots: Record<string, PlotData> = {};
+        const nextSprinklers: Record<string, string> = {};
+        for (const t of snap.tiles || []) {
+          const k = `${t.gridX},${t.gridY}`;
+          if (t.sprinklerId) {
+            nextSprinklers[k] = t.sprinklerId;
+          } else if (t.tilled || t.crop) {
+            nextPlots[k] = {
+              tilled: Boolean(t.tilled),
+              fertile: Boolean(t.fertile),
+              wateredUntilMs: Number(t.wateredUntilMs || 0),
+              crop: (t.crop as unknown as CropRuntime) || null,
+            };
+          }
+        }
+        this.plots = nextPlots;
+        this.sprinklers = nextSprinklers;
+
+        // Hydrate server inventory into bag slots (ensure capacity fits server items)
+        const invEntries = Object.entries(snap.inventory || {}).filter(([, qty]) => qty > 0);
+        const rebuilt: BagState = { tier: this.bag.tier, slots: [] };
+        for (const [id, qty] of invEntries) {
+          let left = bagAdd(rebuilt, id, qty);
+          while (left > 0 && rebuilt.tier < BAG_TIERS.length - 1) {
+            rebuilt.tier += 1;
+            left = bagAdd(rebuilt, id, left);
+          }
+        }
+        this.bag = rebuilt;
+        if (this.heldItemId && bagCount(this.bag, this.heldItemId) <= 0) {
+          this.heldItemId = null;
+        }
       } else {
         const bal = await api.getBalances(this.session.token);
         this.gold = bal.coins;
@@ -486,11 +969,48 @@ export class GameRuntime {
     this.emit();
   }
 
+  private async runOnlineAction(
+    payload: {
+      action: string;
+      gridX?: number;
+      gridY?: number;
+      cropId?: string;
+      itemId?: string;
+      toolId?: string;
+      qty?: number;
+      floor?: number;
+    }
+  ): Promise<Record<string, unknown> | null> {
+    if (!this.session?.farmId) return null;
+    try {
+      const res = await api.farmAction(this.session.token, this.session.farmId, payload);
+      if (res.balances && typeof res.balances === "object") {
+        const b = res.balances as BalancesDTO;
+        this.gold = b.coins;
+        this.hearthAvailable = b.hearthAvailable;
+      }
+      if (typeof res.stamina === "number") {
+        this.stamina = res.stamina;
+      }
+      return res;
+    } catch (err) {
+      this.toast((err as Error).message || "Server rejected action — re-syncing.", "warn");
+      void this.syncFromServer();
+      return null;
+    }
+  }
+
   advanceDialogue(): void {
     if (!this.dialogue) return;
     if (this.dialogue.index + 1 < this.dialogue.lines.length) {
-      this.dialogue = { ...this.dialogue, index: this.dialogue.index + 1 };
-      this.playTone(620, 0.03, "sine");
+      const nextIdx = this.dialogue.index + 1;
+      const nextLine = this.dialogue.lines[nextIdx];
+      this.dialogue = {
+        ...this.dialogue,
+        index: nextIdx,
+        speaker: nextLine.speaker || this.dialogue.speaker,
+      };
+      this.audio.click();
       this.emit();
       return;
     }
@@ -512,35 +1032,55 @@ export class GameRuntime {
     this.emit();
   }
 
-  buySeed(seedKey: string): void {
+  async buySeed(seedKey: string): Promise<void> {
     const crop = CROPS[seedKey];
     if (!crop) return;
     if (this.gold < crop.seedPrice) {
       this.toast(`Need ${crop.seedPrice} G for ${crop.name} Seeds.`, "warn");
       return;
     }
-    if (bagAdd(this.bag, `seed:${seedKey}`, 1) > 0) {
-      this.toast("Your Bag is full! Sell crops or upgrade your bag.", "warn");
-      return;
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "buy_seed", cropId: seedKey, qty: 1 });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      if (bagAdd(this.bag, `seed:${seedKey}`, 1) > 0) {
+        this.toast("Your Bag is full! Sell crops or upgrade your bag.", "warn");
+        return;
+      }
+      this.gold -= crop.seedPrice;
     }
-    this.gold -= crop.seedPrice;
     this.selectedSeed = seedKey;
-    this.playTone(740, 0.06, "triangle");
+    this.audio.coin();
     this.toast(`Bought ${crop.name} Seeds (-${crop.seedPrice} G).`, "good");
     this.saveLocal();
     this.emit();
   }
 
-  buyItem(itemId: string): void {
-    if (itemId === "fodder") {
-      if (this.gold < 40) {
-        this.toast("Need 40 G for Animal Fodder.", "warn");
+  async buyItem(itemId: string): Promise<void> {
+    if (itemId === "fodder" || itemId === "wood_bundle" || itemId === "stone_bundle") {
+      const spec =
+        itemId === "fodder"
+          ? { cost: 40, label: "3x Fodder" }
+          : itemId === "wood_bundle"
+          ? { cost: 80, label: "10x Seasoned Timber" }
+          : { cost: 90, label: "10x Quarried Stone" };
+      if (this.gold < spec.cost) {
+        this.toast(`Need ${spec.cost} G for ${spec.label}.`, "warn");
         return;
       }
-      this.gold -= 40;
-      this.fodder += 3;
-      this.toast("Bought 3x Fodder for barn/coop animals!", "good");
-      this.playTone(720, 0.06, "triangle");
+      if (this.session?.farmId) {
+        const res = await this.runOnlineAction({ action: "buy_item", itemId, qty: 1 });
+        if (!res) return;
+        await this.syncFromServer();
+      } else {
+        this.gold -= spec.cost;
+        if (itemId === "fodder") this.fodder += 3;
+        else if (itemId === "wood_bundle") this.wood += 10;
+        else this.stone += 10;
+      }
+      this.toast(`Bought ${spec.label} (-${spec.cost} G)!`, "good");
+      this.audio.coin();
       this.saveLocal();
       this.emit();
       return;
@@ -551,24 +1091,70 @@ export class GameRuntime {
       this.toast(`Need ${item.price} G for ${item.label}.`, "warn");
       return;
     }
-    if (item.use?.stamina) {
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "buy_item", itemId, qty: 1 });
+      if (!res) return;
+      await this.syncFromServer();
+    } else if (item.use?.stamina) {
       this.gold -= item.price;
       this.stamina = Math.min(this.maxStamina, this.stamina + item.use.stamina);
-      this.toast(`Enjoyed ${item.label} (+${item.use.stamina} Stamina).`, "good");
     } else {
       if (bagAdd(this.bag, itemId, 1) > 0) {
         this.toast("Your Bag is full!", "warn");
         return;
       }
       this.gold -= item.price;
-      this.toast(`Bought ${item.label} (-${item.price} G).`, "good");
     }
-    this.playTone(720, 0.06, "triangle");
+    this.toast(
+      item.use?.stamina
+        ? `Enjoyed ${item.label} (+${item.use.stamina} Stamina).`
+        : `Bought ${item.label} (-${item.price} G).`,
+      "good"
+    );
+    this.audio.coin();
     this.saveLocal();
     this.emit();
   }
 
-  buyBagUpgrade(): void {
+  buyAnimal(kind: "chicken" | "cow" | "pig" | "horse", sheet: string, label: string, price: number): void {
+    if (this.gold < price) {
+      this.toast(`Need ${price.toLocaleString()} G for ${label}.`, "warn");
+      return;
+    }
+    const PET_NAMES = ["Sunny", "Biscuit", "Mochi", "Buttercup", "Rosy", "Dandelion", "Pepper", "Bramble", "Chestnut", "Maple"];
+    const idx = this.farmAnimals.length + 1;
+    const name = `${PET_NAMES[idx % PET_NAMES.length]}${idx >= PET_NAMES.length ? ` ${idx}` : ""}`;
+    const bounds =
+      kind === "pig"
+        ? { x: 100 + (idx % 5) * 14, y: 360, minX: 84, maxX: 180, minY: 348, maxY: 380 }
+        : kind === "horse"
+        ? { x: 420 + (idx % 5) * 14, y: 358, minX: 408, maxX: 512, minY: 340, maxY: 380 }
+        : { x: 416 + (idx % 7) * 18, y: 196 + (idx % 3) * 16, minX: 392, maxX: 552, minY: 176, maxY: 248 };
+
+    this.gold -= price;
+    this.farmAnimals.push({
+      id: `pet_${Date.now()}_${idx}`,
+      name,
+      kind,
+      sheet,
+      zone: "farm",
+      ...bounds,
+      vx: 0,
+      vy: 0,
+      dir: "right",
+      petted: false,
+      brushed: false,
+      produceReady: true,
+      affection: 1,
+      timer: 1.2,
+    });
+    this.audio.heart();
+    this.toast(`${name} (${label}) settled on your farm!`, "good");
+    this.saveLocal();
+    this.emit();
+  }
+
+  async buyBagUpgrade(): Promise<void> {
     const next = this.bag.tier + 1;
     if (next >= BAG_TIERS.length) {
       this.toast("Bag is already at maximum capacity!", "info");
@@ -576,18 +1162,55 @@ export class GameRuntime {
     }
     const spec = BAG_TIERS[next];
     if (this.gold < spec.price) {
-      this.toast(`Need ${spec.price} G for ${spec.name}.`, "warn");
+      this.toast(`Need ${spec.price.toLocaleString()} G for ${spec.name}.`, "warn");
       return;
     }
-    this.gold -= spec.price;
-    this.bag.tier = next;
-    this.playTone(840, 0.09, "triangle");
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "buy_bag" });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      this.gold -= spec.price;
+      this.bag.tier = next;
+    }
+    this.audio.coin();
     this.toast(`Upgraded to ${spec.name} (${spec.slots} slots)!`, "good");
     this.saveLocal();
     this.emit();
   }
 
-  upgradeTool(tool: string): void {
+  async smeltOre(barId: string): Promise<void> {
+    const recipe = SMELT.find((s) => s.out === barId);
+    if (!recipe) return;
+    if (this.wood < recipe.wood) {
+      this.toast(`Need ${recipe.wood} Wood to fire Bram's furnace.`, "warn");
+      return;
+    }
+    if (!bagHas(this.bag, recipe.needs)) {
+      const [oreId, qty] = Object.entries(recipe.needs)[0];
+      this.toast(`Need ${qty}x ${ITEMS[oreId]?.label || oreId}.`, "warn");
+      return;
+    }
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "smelt", itemId: barId });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      for (const [id, n] of Object.entries(recipe.needs)) bagRemove(this.bag, id, n);
+      if (bagAdd(this.bag, recipe.out, 1) > 0) {
+        for (const [id, n] of Object.entries(recipe.needs)) bagAdd(this.bag, id, n);
+        this.toast("Your Bag is full — free a slot for the metal bar!", "warn");
+        return;
+      }
+      this.wood -= recipe.wood;
+    }
+    this.audio.hammer();
+    this.toast(`Smelted 1x ${ITEMS[recipe.out]?.label || recipe.out}!`, "good");
+    this.saveLocal();
+    this.emit();
+  }
+
+  async upgradeTool(tool: string): Promise<void> {
     const cur = this.tools[tool] ?? 0;
     const cost = UPGRADE_COST[cur + 1];
     if (!cost) {
@@ -595,7 +1218,7 @@ export class GameRuntime {
       return;
     }
     if (this.gold < cost.gold) {
-      this.toast(`Need ${cost.gold} G to upgrade ${tool}.`, "warn");
+      this.toast(`Need ${cost.gold.toLocaleString()} G to upgrade ${tool}.`, "warn");
       return;
     }
     if (this.wood < cost.wood) {
@@ -608,15 +1231,19 @@ export class GameRuntime {
         return;
       }
     }
-    for (const [mat, qty] of Object.entries(cost.needs)) {
-      bagRemove(this.bag, mat, qty);
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "upgrade_tool", toolId: tool });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      for (const [mat, qty] of Object.entries(cost.needs)) bagRemove(this.bag, mat, qty);
+      this.gold -= cost.gold;
+      this.wood -= cost.wood;
+      this.tools[tool] = cur + 1;
     }
-    this.gold -= cost.gold;
-    this.wood -= cost.wood;
-    this.tools[tool] = cur + 1;
     if (tool === "water") this.water = WATER_CAP[this.tools.water] || 20;
-    this.playTone(880, 0.1, "triangle");
-    this.toast(`Upgraded ${tool} to ${TIER_NAMES[this.tools[tool]]}!`, "good");
+    this.audio.hammer();
+    this.toast(`Forged ${TIER_NAMES[this.tools[tool]]} ${tool}!`, "good");
     this.saveLocal();
     this.emit();
   }
@@ -643,28 +1270,32 @@ export class GameRuntime {
       }
     }
 
-    this.gold -= spec.gold;
-    this.wood -= spec.wood;
-    this.stone -= spec.stone;
-    for (const [id, qty] of Object.entries(spec.needs)) {
-      bagRemove(this.bag, id, qty);
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "upgrade_house" });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      this.gold -= spec.gold;
+      this.wood -= spec.wood;
+      this.stone -= spec.stone;
+      for (const [id, qty] of Object.entries(spec.needs)) bagRemove(this.bag, id, qty);
+      this.houseTier = next;
     }
-    this.houseTier = next;
     applyHouseTierToInteriors(this.interiors, this.zones.farm, this.houseTier);
     this.stamina = this.maxStamina;
-    this.playTone(920, 0.14, "triangle");
-    this.toast(`Built Tier ${next}: ${spec.name}! ${spec.unlocks}`, "good");
-
-    if (this.session?.farmId) {
-      api.farmAction(this.session.token, this.session.farmId, { action: "upgrade_house" }).catch(() => {});
-    }
+    this.audio.morning();
+    this.toast(`Built Tier ${this.houseTier}: ${spec.name}! ${spec.unlocks}`, "good");
     this.saveLocal();
     this.emit();
   }
 
-  craftRecipe(recipeOutId: string): void {
+  async craftRecipe(recipeOutId: string): Promise<void> {
     const r = CRAFTS.find((c) => c.out === recipeOutId);
     if (!r) return;
+    if (r.key && this.hasLantern) {
+      this.toast("You already crafted the Miner's Lantern!", "info");
+      return;
+    }
     if (this.wood < (r.res.wood || 0) || this.stone < (r.res.stone || 0) || this.fodder < (r.res.fodder || 0)) {
       this.toast("Missing Wood / Stone / Fodder resources!", "warn");
       return;
@@ -675,49 +1306,71 @@ export class GameRuntime {
         return;
       }
     }
-    if (bagAdd(this.bag, r.out, 1) > 0) {
-      this.toast("Bag full!", "warn");
-      return;
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "craft", itemId: recipeOutId });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      if (!r.key && bagAdd(this.bag, r.out, 1) > 0) {
+        this.toast("Bag full! Make space before crafting.", "warn");
+        return;
+      }
+      this.wood -= r.res.wood || 0;
+      this.stone -= r.res.stone || 0;
+      this.fodder -= r.res.fodder || 0;
+      for (const [id, qty] of Object.entries(r.needs)) bagRemove(this.bag, id, qty);
+      if (r.key) this.hasLantern = true;
     }
-    this.wood -= r.res.wood || 0;
-    this.stone -= r.res.stone || 0;
-    this.fodder -= r.res.fodder || 0;
-    for (const [id, qty] of Object.entries(r.needs)) {
-      bagRemove(this.bag, id, qty);
-    }
-    this.playTone(760, 0.08, "triangle");
+    this.audio.hammer();
     this.toast(`Crafted ${r.label || ITEMS[r.out]?.label || r.out}!`, "good");
     this.saveLocal();
     this.emit();
   }
 
-  sellBagItem(itemId: string, qty = 1): void {
+  async sellBagItem(itemId: string, qty = 1): Promise<void> {
     const item = ITEMS[itemId];
     if (!item?.price) {
       this.toast("That item cannot be shipped.", "warn");
       return;
     }
-    if (!bagRemove(this.bag, itemId, qty)) return;
+    if (bagCount(this.bag, itemId) < qty) return;
     const earned = item.price * qty;
-    this.gold += earned;
-    this.playTone(820, 0.06, "triangle");
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "ship", itemId, qty });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      bagRemove(this.bag, itemId, qty);
+      this.gold += earned;
+    }
+    if (this.heldItemId === itemId && bagCount(this.bag, itemId) <= 0) this.heldItemId = null;
+    this.audio.coin();
     this.toast(`Shipped ${qty}x ${item.label} for +${earned} G!`, "good");
     this.saveLocal();
     this.emit();
   }
 
-  eatBagItem(itemId: string): void {
+  async eatBagItem(itemId: string): Promise<void> {
     const item = ITEMS[itemId];
     if (!item?.use?.stamina) return;
-    if (!bagRemove(this.bag, itemId, 1)) return;
-    this.stamina = Math.min(this.maxStamina, this.stamina + item.use.stamina);
-    this.playTone(680, 0.08, "sine");
+    if (bagCount(this.bag, itemId) <= 0) return;
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "eat", itemId });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      bagRemove(this.bag, itemId, 1);
+      this.stamina = Math.min(this.maxStamina, this.stamina + item.use.stamina);
+    }
+    if (this.heldItemId === itemId && bagCount(this.bag, itemId) <= 0) this.heldItemId = null;
+    this.audio.heart();
+    this.spawnParticles(this.player.x, this.player.y - 24, "#85cf48", 6, `STA +${item.use.stamina}`);
     this.toast(`Ate ${item.label} (+${item.use.stamina} Stamina).`, "good");
     this.saveLocal();
     this.emit();
   }
 
-  restAtHome(mode: "nap" | "inn" = "nap"): void {
+  async restAtHome(mode: "nap" | "inn" = "nap"): Promise<void> {
     if (mode === "inn") {
       if (this.gold < 40) {
         this.toast("Rosewood Inn room costs 40 G.", "warn");
@@ -727,46 +1380,103 @@ export class GameRuntime {
       this.stamina = this.maxStamina;
       this.toast("Slept soundly at Rosewood Inn — Stamina fully restored!", "good");
     } else {
-      const heal = this.houseTier >= 3 ? this.maxStamina : Math.round(this.maxStamina * 0.75);
-      this.stamina = Math.min(this.maxStamina, this.stamina + heal);
+      if (this.session?.farmId) {
+        const res = await this.runOnlineAction({ action: "rest" });
+        if (!res) return;
+        this.stamina = this.maxStamina;
+      } else {
+        const heal = this.houseTier >= 3 ? this.maxStamina : Math.round(this.maxStamina * 0.75);
+        this.stamina = Math.min(this.maxStamina, this.stamina + heal);
+      }
       this.toast("Rested in your bed — feeling refreshed!", "good");
     }
     this.activeModal = null;
-    this.playTone(540, 0.14, "sine");
+    this.audio.morning();
     this.saveLocal();
     this.emit();
   }
 
   /** pressedAt: when the input happened (performance.now clock); key events pass their own timestamp. */
-  triggerPrimaryAction(pressedAt = performance.now()): void {
+  triggerPrimaryAction(pressedAt = performance.now(), smartInteract = true): void {
     if (this.dialogue) {
       this.advanceDialogue();
       return;
     }
-    if (this.activeModal) return;
+    if (this.activeModal || this.zoneTransition) return;
     if (this.pfishing) {
-      if (this.pswingTimer <= 0) this.fishingPress(pressedAt); // ignore presses during the cast itself
+      if (this.pswingTimer <= 0) this.fishingPress(pressedAt);
+      return;
+    }
+    // Buffer action mid-step exactly like localhost:8765 so inputs never feel dropped
+    if (this.player.step) {
+      this.pendingUse = { smart: smartInteract, pressedAt };
       return;
     }
 
     const nowMs = this.nowWorldMs();
-    const { wx, wy, tx, ty } = this.facingPoint();
+    const { tx, ty, key, cx: wx, cy: wy } = getTargetTile(this.player);
     const curZ = this.currentZone();
     const objects = (curZ.objects || []) as WorldObject[];
 
+    // 0. Held item interactions (Sprinkler/Compost placement, Shipping Bin, Captain Finn fish sale, gifting, eating)
+    if (this.heldItemId && bagCount(this.bag, this.heldItemId) > 0) {
+      const heldDef = ITEMS[this.heldItemId];
+      if (this.zoneId === "farm" && heldDef?.place && this.isFarmTile(tx, ty)) {
+        void this.placeHeldOnTile(this.heldItemId, heldDef.place, tx, ty);
+        return;
+      }
+      const shipBin = objects.find((o) => o.frame === "shipping-bin" && Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 30);
+      if (shipBin && heldDef?.price) {
+        void this.sellBagItem(this.heldItemId, 1);
+        return;
+      }
+      if (this.zoneId === "harbor" && this.heldItemId.startsWith("fish-")) {
+        const finn = this.activeNpcs.find((n) => n.char.id === "finn" && Math.hypot(n.x - this.player.x, n.y - this.player.y) < 42);
+        if (finn && heldDef) {
+          const val = heldDef.price + 20;
+          bagRemove(this.bag, this.heldItemId, 1);
+          this.gold += val;
+          if (bagCount(this.bag, this.heldItemId) <= 0) this.heldItemId = null;
+          this.audio.coin();
+          this.dialogue = {
+            npcId: finn.char.id,
+            npcName: finn.char.name,
+            speaker: "npc",
+            lines: [{ text: `Har! Now THAT'S a fresh ${heldDef.label}! Here's ${val} G cash on the dock (+20 G dock bonus)!`, expression: "laughing" }],
+            index: 0,
+            hearts: this.npcHearts(finn.char.id),
+            maxHearts: 10,
+          };
+          this.saveLocal();
+          this.emit();
+          return;
+        }
+      }
+      const nearNpc = this.findNearestNpc(38);
+      if (nearNpc) {
+        this.giveGiftToNpc(nearNpc.char, this.heldItemId);
+        return;
+      }
+      if (heldDef?.use?.stamina) {
+        void this.eatBagItem(this.heldItemId);
+        return;
+      }
+    }
+
     // 1. Nearby pickupable resource (beach seashells/driftwood, mountain logs/stone/herbs/mushrooms)
     for (const o of objects) {
-      if (o.pickupItemId && !o.collected && Math.hypot(o.x + 8 - this.px, o.y + 8 - this.py) < 28) {
-        o.collected = true;
+      if (o.pickupItemId && !o.collected && Math.hypot(o.x + 8 - this.player.x, o.y + 8 - this.player.y) < 28) {
         const q = o.pickupQty || 1;
-        if (o.pickupItemId === "wood") {
-          this.wood += q;
-        } else if (o.pickupItemId === "stone") {
-          this.stone += q;
-        } else {
-          bagAdd(this.bag, o.pickupItemId, q);
+        if (o.pickupItemId !== "wood" && o.pickupItemId !== "stone" && bagAdd(this.bag, o.pickupItemId, q) > 0) {
+          this.toast("Bag full! Ship items or upgrade your rucksack.", "warn");
+          return;
         }
-        this.playTone(780, 0.06, "triangle");
+        o.collected = true;
+        if (o.pickupKey) this.collectedPickups[o.pickupKey] = true;
+        if (o.pickupItemId === "wood") this.wood += q;
+        else if (o.pickupItemId === "stone") this.stone += q;
+        this.audio.pickup();
+        this.spawnParticles(o.x + 8, o.y + 4, "#ffe066", 6, `+${q} ${o.pickupLabel || ITEMS[o.pickupItemId]?.label || o.pickupItemId}`);
         this.toast(`Picked up ${q}x ${o.pickupLabel || ITEMS[o.pickupItemId]?.label || o.pickupItemId}!`, "good");
         this.saveLocal();
         this.emit();
@@ -774,30 +1484,51 @@ export class GameRuntime {
       }
     }
 
-    // 2. Nearby NPC
-    const nearNpc = this.findNearestNpc(32);
+    // 2. Nearby NPC (including across shop counters)
+    const nearNpc = this.findNearestNpc(40);
     if (nearNpc) {
       this.talkToNpc(nearNpc);
       return;
     }
 
-    // 3. Barn/coop animals
+    // 2b. Enter indoor door or staircase directly with E
+    if (smartInteract) {
+      const doorExit = (curZ.exits || []).find(
+        (ex) => ex.to.startsWith("int_") && tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1
+      );
+      if (doorExit) {
+        this.enterZone(doorExit.to, doorExit.spawnX, doorExit.spawnY, doorExit.dir as Dir);
+        return;
+      }
+    }
+
+    // 3. Barn/coop/ranch animals
     for (const a of this.farmAnimals) {
-      if (a.zone === this.zoneId && Math.hypot(a.x - this.px, a.y - this.py) < 26) {
+      if (a.zone === this.zoneId && Math.hypot(a.x - this.player.x, a.y - this.player.y) < 30) {
         if (!a.petted) {
           a.petted = true;
-          this.toast(`Petted ${a.kind}! ♥`, "good");
+          a.affection = Math.min(10, a.affection + 1);
+          this.spawnParticles(a.x, a.y - 18, "#ff8fb8", 5, "♥");
+          this.toast(`Petted ${a.name} (${a.kind})! ♥`, "good");
         }
-        if (a.produceReady) {
-          a.produceReady = false;
-          const out = a.kind === "cow" ? "fresh-milk" : "egg";
+        if (a.produceReady && a.kind !== "horse") {
+          const out =
+            a.kind === "cow"
+              ? a.affection >= 3 || a.brushed
+                ? "gold-milk"
+                : "fresh-milk"
+              : a.kind === "pig"
+              ? "truffle"
+              : "egg";
           if (bagAdd(this.bag, out, 1) === 0) {
-            this.toast(`Collected ${ITEMS[out]?.label || out}!`, "good");
+            a.produceReady = false;
+            this.spawnParticles(a.x, a.y - 24, "#fffcf2", 6, ITEMS[out]?.label || out);
+            this.toast(`Collected ${ITEMS[out]?.label || out} from ${a.name}!`, "good");
           } else {
             this.toast("Bag full!", "warn");
           }
         }
-        this.playTone(660, 0.06, "sine");
+        this.audio.heart();
         this.saveLocal();
         this.emit();
         return;
@@ -807,10 +1538,12 @@ export class GameRuntime {
     // 4. Interior furniture interaction
     if (this.zoneId.startsWith("int_")) {
       const iz = this.interiors[this.zoneId];
+      const legacy = getLegacy();
       for (const f of iz?.furniture || []) {
+        const hitTarget = tx >= f.tx && tx < f.tx + (f.w || 1) && ty >= f.ty && ty < f.ty + (f.h || 1);
         const fx = (f.tx + (f.w || 1) * 0.5) * TILE;
         const fy = (f.ty + (f.h || 1) * 0.5) * TILE;
-        if (Math.hypot(fx - wx, fy - wy) < 28 || Math.hypot(fx - this.px, fy - this.py) < 26) {
+        if (hitTarget || Math.hypot(fx - wx, fy - wy) < 22) {
           if (f.sleep || String(f.kind || "").startsWith("bed")) {
             this.activeModal = "sleep";
             this.emit();
@@ -823,17 +1556,20 @@ export class GameRuntime {
           }
           if (f.kind === "kitchen") {
             this.stamina = Math.min(this.maxStamina, this.stamina + 20);
+            this.audio.heart();
             this.toast("Simmered a warm cottage tea at your kitchen (+20 Stamina)!", "good");
             this.saveLocal();
             this.emit();
             return;
           }
-          if (f.read) {
+          if (f.bookIdx !== undefined && legacy.LIBRARY_BOOKS?.[f.bookIdx]) {
+            const bk = legacy.LIBRARY_BOOKS[f.bookIdx];
+            const pages = bk.pages || bk.lines || ["An old Brindlewick archive volume."];
             this.dialogue = {
               npcId: null,
-              npcName: f.read.title,
+              npcName: bk.title,
               speaker: "narrator",
-              lines: f.read.lines,
+              lines: pages.map((text) => ({ text, speaker: "narrator" })),
               index: 0,
               hearts: 0,
               maxHearts: 0,
@@ -841,8 +1577,46 @@ export class GameRuntime {
             this.emit();
             return;
           }
-          if (f.label) {
-            this.toast(f.label, "info");
+          if (f.ledger) {
+            this.dialogue = {
+              npcId: null,
+              npcName: "Brindlewick Town Charter & Ledger",
+              speaker: "narrator",
+              lines: [
+                { text: `Population: ${legacy.CHARACTERS.length} residents across 15 homes & shops.`, speaker: "narrator" },
+                { text: `Active farm plots: ${Object.keys(this.plots).length} · Active sprinklers: ${Object.keys(this.sprinklers).length}.`, speaker: "narrator" },
+              ],
+              index: 0,
+              hearts: 0,
+              maxHearts: 0,
+            };
+            this.emit();
+            return;
+          }
+          if (f.shop) {
+            const keeper = this.activeNpcs.find((n) => n.char.shopMode === f.shop);
+            if (keeper) {
+              this.setModal("shop", { npcId: keeper.char.id, npcName: keeper.char.name, shopMode: f.shop });
+            } else {
+              this.toast("Nobody is behind the counter right now — check back during shop hours!", "info");
+            }
+            return;
+          }
+          if (f.read) {
+            this.dialogue = {
+              npcId: null,
+              npcName: f.read.title,
+              speaker: "narrator",
+              lines: f.read.lines.map((text) => ({ text, speaker: "narrator" })),
+              index: 0,
+              hearts: 0,
+              maxHearts: 0,
+            };
+            this.emit();
+            return;
+          }
+          if (f.inspect || f.label) {
+            this.toast(String(f.inspect || f.label), "info");
             return;
           }
         }
@@ -851,28 +1625,25 @@ export class GameRuntime {
 
     // 5. Special farm & world structures
     for (const o of objects) {
-      if (Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 30) {
+      if (Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 28) {
         if (o.frame === "shipping-bin") {
-          this.shipAllSellablesFromBag();
+          void this.shipAllSellablesFromBag();
           return;
         }
         if (o.frame === "well") {
           this.water = WATER_CAP[this.tools.water || 0] || 10;
-          this.playTone(540, 0.08, "sine");
+          this.audio.water();
+          this.spawnParticles(wx, wy, "#5baae8", 8, "Refilled!");
           this.toast("Refilled Watering Can at the well!", "good");
           this.emit();
           return;
         }
-        if (o.frame === "workbench") {
+        if (o.frame === "workbench" || o.kind === "workbench") {
           this.setModal("bag");
           return;
         }
         if (o.hotspring) {
-          this.stamina = Math.min(this.maxStamina, this.stamina + 35);
-          this.playTone(510, 0.12, "sine");
-          this.toast("Soaked in the Mountain Hot Spring (+35 Stamina)!", "good");
-          this.saveLocal();
-          this.emit();
+          void this.useHotSpring();
           return;
         }
         if (o.sign) {
@@ -880,7 +1651,7 @@ export class GameRuntime {
             npcId: null,
             npcName: "Wooden Signpost",
             speaker: "narrator",
-            lines: [o.sign],
+            lines: [{ text: o.sign, speaker: "narrator" }],
             index: 0,
             hearts: 0,
             maxHearts: 0,
@@ -890,38 +1661,35 @@ export class GameRuntime {
         }
       }
     }
+    // Forest hot spring pool bounds check
+    if (this.zoneId === "forest" && tx >= 27 && tx <= 34 && ty >= 17 && ty <= 22) {
+      void this.useHotSpring();
+      return;
+    }
 
     // 6. Mine Floor interaction
     if (this.zoneId === "mine") {
-      if (this.mineLadder && Math.abs(tx - this.mineLadder.tx) <= 1 && Math.abs(ty - this.mineLadder.ty) <= 1) {
-        this.mineFloor += 1;
-        this.buildMineFloor();
-        this.toast(`Descended to Old Mine Floor ${this.mineFloor}!`, "info");
-        this.emit();
+      if (this.isTargetingMineElevator(tx, ty)) {
+        this.setModal("elevator");
         return;
       }
-      const rockIdx = this.mineRocks.findIndex((r) => Math.abs(r.tx - tx) <= 1 && Math.abs(r.ty - ty) <= 1);
-      if (rockIdx >= 0 && this.spendStamina(3)) {
-        const rock = this.mineRocks[rockIdx];
-        const power = 1 + (this.tools.hammer || 0);
+      if (this.mineLadder && Math.abs(tx - this.mineLadder.tx) <= 1 && Math.abs(ty - this.mineLadder.ty) <= 1) {
+        this.descendMineLadder();
+        return;
+      }
+      const rockIdx = this.mineRocks.findIndex((r) => r.tx === tx && r.ty === ty);
+      const fallbackIdx = rockIdx >= 0 ? rockIdx : this.mineRocks.findIndex((r) => Math.abs(r.tx - tx) <= 1 && Math.abs(r.ty - ty) <= 1);
+      if (fallbackIdx >= 0 && this.spendStamina(1)) {
+        const rock = this.mineRocks[fallbackIdx];
+        const power = TOOL_POWER[this.tools.hammer || 0] || 1;
         rock.hp -= power;
-        this.startToolUse(0.2);
-        this.playTone(260, 0.06, "square");
+        this.startToolUse(0.24);
+        this.audio.hammer();
         if (rock.hp <= 0) {
-          this.mineRocks.splice(rockIdx, 1);
-          const dropId = mineDrop(this.mineFloor, Math.random());
-          if (dropId === "stone") {
-            this.stone += 1;
-            this.toast("+1 Stone!", "info");
-          } else {
-            bagAdd(this.bag, dropId, 1);
-            this.toast(`Found 1x ${ITEMS[dropId]?.label || dropId}!`, "good");
-          }
-          if (!this.mineLadder && (this.mineRocks.length <= 3 || Math.random() < 0.25)) {
-            this.mineLadder = { tx: rock.tx, ty: rock.ty };
-            this.toast("A ladder down to the next floor appeared!", "good");
-          }
-          this.saveLocal();
+          this.mineRocks.splice(fallbackIdx, 1);
+          void this.resolveMineRockBreak(rock);
+        } else {
+          this.spawnParticles(rock.tx * TILE + 8, rock.ty * TILE + 8, "#a4b0c7", 4, `${rock.maxHp - rock.hp}/${rock.maxHp}`);
         }
         this.emit();
         return;
@@ -931,22 +1699,33 @@ export class GameRuntime {
     // 7. Outdoor choppable / breakable props
     for (let i = objects.length - 1; i >= 0; i--) {
       const o = objects[i];
-      if (!o.propType || Math.hypot(o.x + 8 - wx, o.y + 8 - wy) > 26) continue;
+      if (!o.propType || Math.hypot(o.x + 8 - wx, o.y + 8 - wy) > 24) continue;
       if ((o.propType === "tree" || o.propType === "stump" || o.propType === "branch") && this.activeTool !== "axe") {
         continue;
       }
       if (o.propType === "rock" && this.activeTool !== "pick") continue;
       if (!this.spendStamina(3)) return;
-      this.startToolUse(0.2);
-      const dmg = o.propType === "rock" ? 1 + (this.tools.hammer || 0) : 1 + (this.tools.axe || 0);
+      this.startToolUse(0.24);
+      const isRock = o.propType === "rock";
+      const dmg = TOOL_POWER[isRock ? this.tools.hammer || 0 : this.tools.axe || 0] || 1;
       o.hp = (o.hp || 1) - dmg;
-      this.playTone(210, 0.06, "square");
+      if (isRock) this.audio.hammer();
+      else this.audio.axe();
       if (o.hp <= 0) {
         objects.splice(i, 1);
-        if (o.drop === "wood") this.wood += o.dropQty || 1;
-        else if (o.drop === "stone") this.stone += o.dropQty || 1;
-        this.toast(`+${o.dropQty || 1} ${o.drop === "stone" ? "Stone" : "Wood"}!`, "good");
+        const qty = o.dropQty || 1;
+        if (o.drop === "stone") {
+          this.stone += qty;
+          void this.runOnlineAction({ action: "break_rock", qty });
+        } else {
+          this.wood += qty;
+          void this.runOnlineAction({ action: "chop_wood", qty });
+        }
+        this.spawnParticles(o.x + 8, o.y + 8, isRock ? "#a4b0c7" : "#cf8d51", 8, `+${qty} ${o.drop === "stone" ? "Stone" : "Wood"}`);
+        this.toast(`+${qty} ${o.drop === "stone" ? "Stone" : "Wood"}!`, "good");
         this.saveLocal();
+      } else {
+        this.spawnParticles(o.x + 8, o.y + 8, isRock ? "#a4b0c7" : "#cf8d51", 4);
       }
       this.emit();
       return;
@@ -954,40 +1733,68 @@ export class GameRuntime {
 
     // 8. Farming tile actions on "farm"
     if (this.zoneId === "farm" && this.isFarmTile(tx, ty)) {
-      const key = `${tx},${ty}`;
       const plot = this.plots[key];
-      this.startToolUse(0.18);
 
+      // Harvest ripe crop regardless of equipped tool
       if (plot?.crop && plot.crop.stage >= 3) {
-        const cropSpec = CROPS[plot.crop.type];
-        if (bagAdd(this.bag, plot.crop.type, 1) > 0) {
-          this.toast("Bag full! Empty a slot before harvesting.", "warn");
-          return;
-        }
-        if (cropSpec?.regrowHours && plot.crop.picksLeft > 1) {
-          plot.crop.picksLeft -= 1;
-          plot.crop.stage = 1;
-          plot.crop.progressMs = Math.max(0, plot.crop.targetMs - cropSpec.regrowHours * 3_600_000);
-        } else {
-          plot.crop = null;
-        }
-        this.playTone(880, 0.08, "triangle");
-        this.toast(`Harvested ${cropSpec?.name || "Crop"}!`, "good");
-        if (this.session?.farmId) {
-          api.farmAction(this.session.token, this.session.farmId, { action: "harvest", gridX: tx, gridY: ty }).catch(() => {});
-        }
-        this.saveLocal();
-        this.emit();
+        void this.harvestPlot(tx, ty, key, plot);
         return;
       }
 
-      if (this.activeTool === "hoe") {
-        if (!plot?.tilled && this.spendStamina(2)) {
-          this.plots[key] = { tilled: true, wateredUntilMs: 0, crop: null };
-          this.playTone(300, 0.05, "triangle");
+      // Inspect growing crop on E (smartInteract)
+      if (smartInteract && plot?.crop && plot.crop.stage < 3 && this.activeTool !== "water" && this.activeTool !== "sickle") {
+        const rem = remainingCropMs(plot.crop, nowMs, { rainActive: isRainActive(nowMs) });
+        const name = CROPS[plot.crop.type]?.name || plot.crop.type;
+        this.spawnParticles(wx, wy - 6, "#fff2a6", 1, `${name}: ${formatCountdown(rem)}`);
+        return;
+      }
+
+      // Pick up placed sprinkler or untill empty soil with Pick/Hammer
+      if (this.activeTool === "pick") {
+        if (this.sprinklers[key]) {
+          const sprId = this.sprinklers[key];
+          if (bagAdd(this.bag, sprId, 1) > 0) {
+            this.toast("Bag full — cannot pick up sprinkler.", "warn");
+            return;
+          }
+          delete this.sprinklers[key];
+          this.startToolUse(0.22);
+          this.audio.hammer();
+          this.toast(`Picked up ${ITEMS[sprId]?.label || sprId}.`, "info");
+          void this.runOnlineAction({ action: "remove_sprinkler", gridX: tx, gridY: ty });
           this.saveLocal();
           this.emit();
+          return;
         }
+        if (plot?.tilled && !plot.crop && this.spendStamina(1)) {
+          delete this.plots[key];
+          this.startToolUse(0.22);
+          this.audio.hammer();
+          this.spawnParticles(wx, wy, "#bf8a52", 5);
+          void this.runOnlineAction({ action: "untill", gridX: tx, gridY: ty });
+          this.saveLocal();
+          this.emit();
+          return;
+        }
+      }
+
+      if (this.activeTool === "hoe") {
+        if (this.sprinklers[key] || plot?.tilled) return;
+        if (!this.spendStamina(1)) return;
+        this.startToolUse(0.24);
+        this.audio.hoe();
+        const power = TOOL_POWER[this.tools.hoe || 0] || 1;
+        const nextWork = (plot?.tillWork || 0) + power;
+        if (nextWork >= TILL_WORK) {
+          this.plots[key] = { tilled: true, wateredUntilMs: 0, crop: null };
+          this.spawnParticles(wx, wy, "#bf8a52", 6);
+          void this.runOnlineAction({ action: "till", gridX: tx, gridY: ty });
+        } else {
+          this.plots[key] = { tilled: false, tillWork: nextWork, wateredUntilMs: 0, crop: null };
+          this.spawnParticles(wx, wy, "#bf8a52", 3, `${nextWork}/${TILL_WORK}`);
+        }
+        this.saveLocal();
+        this.emit();
         return;
       }
 
@@ -1011,9 +1818,24 @@ export class GameRuntime {
           this.toast(`${spec.name} only grows in ${spec.seasons.map((s) => SEASON_NAMES[s]).join("/")}.`, "warn");
           return;
         }
+        this.startToolUse(0.24);
         bagRemove(this.bag, seedId, 1);
-        plot.crop = createCropState(this.selectedSeed, spec, nowMs, { seasonIndex: ws.season });
-        this.playTone(620, 0.05, "sine");
+        const watered = plot.wateredUntilMs > nowMs ? plot.wateredUntilMs : 0;
+        plot.crop = createCropState(this.selectedSeed, spec, nowMs, {
+          fertile: Boolean(plot.fertile),
+          wateredUntilMs: watered,
+          seasonIndex: ws.season,
+        });
+        this.audio.seed();
+        const check = willFinishBeforeSeasonEnd(spec, nowMs, {
+          fertile: Boolean(plot.fertile),
+          watered: watered > nowMs,
+        });
+        this.spawnParticles(wx, wy, "#edd09a", 5, check.finishesInSeason ? undefined : "Near season end!");
+        if (!check.finishesInSeason) {
+          this.toast(`${spec.name} may finish in Monday Frost Grace (${formatCountdown(ws.msLeftInSeason)} left in season).`, "info");
+        }
+        void this.runOnlineAction({ action: "plant", gridX: tx, gridY: ty, cropId: this.selectedSeed });
         this.saveLocal();
         this.emit();
         return;
@@ -1022,16 +1844,18 @@ export class GameRuntime {
       if (this.activeTool === "water") {
         if (!plot?.tilled) return;
         if (this.water <= 0) {
-          this.toast("Watering Can is empty! Refill at your farm well.", "warn");
+          this.toast("Watering Can is empty! Refill at your farm well or river.", "warn");
           return;
         }
         if (!this.spendStamina(1)) return;
         this.startToolUse(0.36);
         this.pwaterTarget = { x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE };
         this.water -= 1;
-        plot.wateredUntilMs = nowMs + 8 * 3_600_000;
-        if (plot.crop) plot.crop.wateredUntilMs = plot.wateredUntilMs;
-        this.playTone(460, 0.06, "sine");
+        plot.wateredUntilMs = nowMs + WATER_BUFF_MS;
+        if (plot.crop) plot.crop.wateredUntilMs = Math.max(plot.crop.wateredUntilMs || 0, plot.wateredUntilMs);
+        this.audio.water();
+        this.spawnParticles(wx, wy, "#5baae8", 6);
+        void this.runOnlineAction({ action: "water", gridX: tx, gridY: ty });
         this.saveLocal();
         this.emit();
         return;
@@ -1039,13 +1863,27 @@ export class GameRuntime {
 
       if (this.activeTool === "sickle" && plot?.crop) {
         if (this.spendStamina(1)) {
+          this.startToolUse(0.22);
           plot.crop = null;
-          this.playTone(340, 0.05, "sawtooth");
+          this.audio.sickle();
+          this.spawnParticles(wx, wy, "#85cf48", 5, "Cleared");
+          void this.runOnlineAction({ action: "sickle", gridX: tx, gridY: ty });
           this.saveLocal();
           this.emit();
         }
         return;
       }
+    }
+
+    // 8b. Refill watering can directly at any water tile
+    if (this.activeTool === "water" && this.isWaterTile(tx, ty)) {
+      this.startToolUse(0.32);
+      this.water = WATER_CAP[this.tools.water || 0] || 10;
+      this.audio.water();
+      this.spawnParticles(wx, wy, "#5baae8", 8, "Refilled!");
+      this.toast("Refilled Watering Can!", "good");
+      this.emit();
+      return;
     }
 
     // 9. Fishing rod: cast, wait for a bite, hook it with a press, then land it with the timing combo
@@ -1066,19 +1904,20 @@ export class GameRuntime {
         combo: null,
       };
       this.pfishing = f;
-      this.playTone(300, 0.08, "sine");
+      this.audio.splash();
+      this.spawnParticles(water.x, water.y, "#c4eeff", 6);
       if (session?.farmId) {
-        // Signed in: the server picks the bite time; wait for it before the bite can show.
         f.online = true;
         f.biteAt = Infinity;
         api
           .farmAction(session.token, session.farmId, { action: "fish_cast" })
           .then((r) => {
             if (this.pfishing === f) f.biteAt = performance.now() + Number(r.biteInMs);
+            if (typeof r.stamina === "number") this.stamina = r.stamina;
           })
           .catch((err: Error) => {
             if (this.pfishing === f) this.pfishing = null;
-            this.stamina = Math.min(this.maxStamina, this.stamina + 3); // the cast never happened
+            this.stamina = Math.min(this.maxStamina, this.stamina + 3);
             this.toast(err.message || "Couldn't reach the server to cast.", "warn");
             this.emit();
           });
@@ -1086,24 +1925,273 @@ export class GameRuntime {
     }
   }
 
+  private async placeHeldOnTile(itemId: string, placeKind: string, tx: number, ty: number): Promise<void> {
+    const key = `${tx},${ty}`;
+    const cx = tx * TILE + 8;
+    const cy = ty * TILE + 8;
+    if (placeKind === "sprinkler") {
+      if (this.plots[key]?.crop || this.sprinklers[key]) {
+        this.toast("Clear the tile before placing a sprinkler.", "warn");
+        return;
+      }
+      if (this.session?.farmId) {
+        const res = await this.runOnlineAction({ action: "place_sprinkler", gridX: tx, gridY: ty, itemId });
+        if (!res) return;
+        await this.syncFromServer();
+      } else {
+        bagRemove(this.bag, itemId, 1);
+        delete this.plots[key];
+        this.sprinklers[key] = itemId;
+      }
+      if (bagCount(this.bag, itemId) <= 0) this.heldItemId = null;
+      this.audio.seed();
+      this.spawnParticles(cx, cy, "#5baae8", 8, "Sprinkler set!");
+      this.toast(`Placed ${ITEMS[itemId]?.label || itemId}! It waters nearby tilled soil automatically.`, "good");
+    } else if (placeKind === "compost") {
+      const plot = this.plots[key];
+      if (!plot?.tilled) {
+        this.toast("Till the soil with your Hoe before applying Compost!", "warn");
+        return;
+      }
+      if (plot.fertile) {
+        this.toast("This tile is already composted.", "info");
+        return;
+      }
+      if (this.session?.farmId) {
+        const res = await this.runOnlineAction({ action: "compost", gridX: tx, gridY: ty });
+        if (!res) return;
+        await this.syncFromServer();
+      } else {
+        bagRemove(this.bag, itemId, 1);
+        plot.fertile = true;
+      }
+      if (bagCount(this.bag, itemId) <= 0) this.heldItemId = null;
+      this.audio.seed();
+      this.spawnParticles(cx, cy, "#7a4f28", 8, "Composted!");
+      this.toast("Applied Compost! Crops here grow 33% faster.", "good");
+    }
+    this.saveLocal();
+    this.emit();
+  }
+
+  private async harvestPlot(tx: number, ty: number, key: string, plot: PlotData): Promise<void> {
+    if (!plot.crop) return;
+    const cropSpec = CROPS[plot.crop.type];
+    const nowMs = this.nowWorldMs();
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "harvest", gridX: tx, gridY: ty });
+      if (!res) return;
+      await this.syncFromServer();
+    } else {
+      if (bagAdd(this.bag, plot.crop.type, 1) > 0) {
+        this.toast("Bag full! Empty a slot before harvesting.", "warn");
+        return;
+      }
+      if (cropSpec?.regrowHours && plot.crop.picksLeft > 1) {
+        plot.crop.picksLeft -= 1;
+        plot.crop.stage = 0;
+        plot.crop.progressMs = 0;
+        plot.crop.targetMs = Math.max(
+          1000,
+          Math.round(cropSpec.regrowHours * HOUR_MS * (plot.fertile ? COMPOST_DURATION_MULT : 1))
+        );
+        plot.crop.lastTickMs = nowMs;
+      } else {
+        plot.crop = null;
+      }
+    }
+    this.startToolUse(0.2);
+    this.audio.pickup();
+    this.spawnParticles(tx * TILE + 8, ty * TILE + 4, "#a8e36b", 7, cropSpec?.name || "Crop");
+    this.toast(`Harvested ${cropSpec?.name || "Crop"}!`, "good");
+    this.saveLocal();
+    this.emit();
+  }
+
+  private isTargetingMineElevator(tx: number, ty: number): boolean {
+    if (this.zoneId !== "mine" || !isMineElevatorFloor(this.mineFloor)) return false;
+    if (tx === MINE_ELEVATOR_TILE.tx && ty === MINE_ELEVATOR_TILE.ty) return true;
+    return (
+      Math.abs(this.player.tx - MINE_ELEVATOR_TILE.tx) <= 1 &&
+      Math.abs(this.player.ty - MINE_ELEVATOR_TILE.ty) <= 1 &&
+      (this.player.dir === "left" || (this.player.dir === "up" && this.player.tx === MINE_ELEVATOR_TILE.tx))
+    );
+  }
+
+  private announceCheckpointUnlock(prevDeepest: number, nextDeepest: number): void {
+    if (nextDeepest <= prevDeepest) return;
+    for (const cp of MINE_CHECKPOINT_FLOORS) {
+      if (prevDeepest < cp && nextDeepest >= cp) {
+        this.audio.pickup();
+        this.toast(`Checkpoint unlocked! Mine Elevator can now reach B${cp}!`, "good");
+      }
+    }
+  }
+
+  private descendMineLadder(): void {
+    if (this.mineFloor >= MINE_MAX_FLOOR) {
+      this.toast(`You reached the deepest crystal floor (B${MINE_MAX_FLOOR})!`, "info");
+      return;
+    }
+    const prevDeepest = this.mineDeepestFloor;
+    this.mineFloor += 1;
+    this.mineMaxFloor = Math.max(this.mineMaxFloor, this.mineFloor);
+    this.mineDeepestFloor = Math.max(this.mineDeepestFloor, this.mineFloor);
+    this.buildMineFloor();
+    this.snapPlayerToTile(MINE_SPAWN_TILE.tx, MINE_SPAWN_TILE.ty);
+    this.player.dir = "down";
+    this.exitCooldown = 0.35;
+    this.audio.door();
+    const depth = mineDepthInfo(this.mineFloor);
+    this.toast(`Descended to B${this.mineFloor} (-${depth.depthMeters}m) · ${depth.label}`, "info");
+    if (!this.session?.farmId && isMineCheckpointFloor(this.mineFloor)) {
+      this.announceCheckpointUnlock(prevDeepest, this.mineDeepestFloor);
+    }
+    this.saveLocal();
+    this.emit();
+  }
+
+  public async rideMineElevator(targetFloor: number): Promise<void> {
+    if (this.zoneId !== "mine") return;
+    if (!isMineElevatorFloor(targetFloor)) {
+      this.toast("Mine elevator only stops at B1, B5, B10, B15, B20, and B25.", "warn");
+      return;
+    }
+    if (targetFloor > this.mineDeepestFloor) {
+      this.toast(`Reach B${targetFloor} via ladders first to unlock this stop.`, "warn");
+      return;
+    }
+    if (targetFloor === this.mineFloor) {
+      this.setModal(null);
+      return;
+    }
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "mine_elevator", floor: targetFloor });
+      if (!res) return;
+      if (typeof res.deepestFloor === "number") {
+        this.mineDeepestFloor = Math.max(this.mineDeepestFloor, Math.min(MINE_MAX_FLOOR, res.deepestFloor));
+      }
+    }
+    this.mineFloor = targetFloor;
+    this.mineMaxFloor = Math.max(this.mineMaxFloor, targetFloor);
+    this.buildMineFloor();
+    this.snapPlayerToTile(MINE_SPAWN_TILE.tx, MINE_SPAWN_TILE.ty);
+    this.player.dir = "down";
+    this.exitCooldown = 0.35;
+    this.activeModal = null;
+    this.audio.door();
+    const depth = mineDepthInfo(this.mineFloor);
+    this.toast(`Elevator arrived at B${targetFloor} (-${depth.depthMeters}m) · ${depth.label}`, "good");
+    this.saveLocal();
+    this.emit();
+  }
+
+  private async resolveMineRockBreak(rock: MineRockNode): Promise<void> {
+    let stoneQty = 1;
+    let bonusItemId: string | null = null;
+    let ladderFound = !this.mineLadder && (this.mineRocks.length <= 4 || Math.random() < 0.22);
+
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "mine_swing", floor: this.mineFloor });
+      if (!res) return;
+      stoneQty = typeof res.stoneQty === "number" ? res.stoneQty : 1;
+      if (typeof res.bonusItemId === "string") {
+        bonusItemId = res.bonusItemId;
+      } else if (typeof res.dropId === "string" && res.dropId !== "stone") {
+        bonusItemId = res.dropId;
+      }
+      if (typeof res.maxFloor === "number") {
+        this.mineMaxFloor = Math.max(this.mineMaxFloor, res.maxFloor);
+      }
+      if (typeof res.deepestFloor === "number") {
+        const prevDeepest = this.mineDeepestFloor;
+        this.mineDeepestFloor = Math.max(this.mineDeepestFloor, Math.min(MINE_MAX_FLOOR, res.deepestFloor));
+        this.announceCheckpointUnlock(prevDeepest, this.mineDeepestFloor);
+      }
+      if (typeof res.ladderFound === "boolean") ladderFound = !this.mineLadder && res.ladderFound;
+      await this.syncFromServer();
+    } else {
+      const rolled = rollMineBreakDrops(this.mineFloor, Math.random());
+      stoneQty = rolled.stoneQty;
+      bonusItemId = rolled.bonusItemId;
+      this.stone += stoneQty;
+      if (bonusItemId && bagAdd(this.bag, bonusItemId, 1) > 0) {
+        this.toast("Bag full! Couldn't fit ore.", "warn");
+      }
+    }
+
+    const px = rock.tx * TILE + 8;
+    const py = rock.ty * TILE + 8;
+    this.spawnParticles(px, py, "#b9bec9", 6, `+${stoneQty} Stone`);
+
+    if (bonusItemId) {
+      const label = ITEMS[bonusItemId]?.label || bonusItemId;
+      const glintColor =
+        bonusItemId === "diamond"
+          ? "#8ff0ff"
+          : bonusItemId.includes("platinum")
+          ? "#9fe0e0"
+          : bonusItemId.includes("gold")
+          ? "#ffe066"
+          : "#dce6f2";
+      this.spawnParticles(px, py - 8, glintColor, bonusItemId === "diamond" ? 14 : 9, `+1 ${label}`);
+      this.audio.pickup();
+      this.toast(
+        bonusItemId === "diamond"
+          ? `Ultra-rare! Found +1 ${label} & +${stoneQty} Stone!`
+          : `Rare find! +1 ${label} (+${stoneQty} Stone)`,
+        "good"
+      );
+    } else {
+      this.toast(`+${stoneQty} Stone`, "info");
+    }
+
+    if (ladderFound) {
+      this.mineLadder = { tx: rock.tx, ty: rock.ty };
+      this.audio.pickup();
+      this.toast("A ladder down to the next floor appeared!", "good");
+    }
+    this.saveLocal();
+    this.emit();
+  }
+
+  private async useHotSpring(): Promise<void> {
+    const utcDay = weeklyState(this.nowWorldMs()).utcDay;
+    if (this.hotSpringUtcDay === utcDay) {
+      this.toast("You already soaked in the Pinewood Hot Spring today (UTC).", "info");
+      return;
+    }
+    if (this.session?.farmId) {
+      const res = await this.runOnlineAction({ action: "hot_spring" });
+      if (!res) return;
+    } else {
+      this.stamina = Math.min(this.maxStamina, this.stamina + 50);
+    }
+    this.hotSpringUtcDay = utcDay;
+    this.audio.morning();
+    this.spawnParticles(this.player.x, this.player.y - 20, "#c4eeff", 10, "STA +50");
+    this.toast("Soaked in the Mountain Hot Spring (+50 Stamina)!", "good");
+    this.saveLocal();
+    this.emit();
+  }
+
   private fishingPress(pressedAt: number): void {
     const f = this.pfishing;
-    if (!f || f.reeling || f.biteAt === Infinity || f.phase === "hooking") return; // a request is in flight
+    if (!f || f.reeling || f.biteAt === Infinity || f.phase === "hooking") return;
     if (f.phase === "wait") {
       this.loseFish("Too early! The fish swam off.");
     } else if (f.phase === "bite") {
       this.hookFish(f);
     } else if (f.combo) {
       const c = f.combo;
-      // Judged by when the key went down, not when this code ran, so a frame hitch can't turn a good press into a miss.
       const now = pressedAt;
-      if (now < c.stepStartAt) return; // presses during the lead-in or the "Hit!" pause don't count
+      if (now < c.stepStartAt) return;
       if (!comboPress(c.steps[c.step], now - c.stepStartAt)) {
         this.loseFish("Missed the timing! The fish got away.");
         return;
       }
       c.step += 1;
-      this.playTone(520 + c.step * 90, 0.06, "triangle");
+      this.audio.comboStep(c.step);
       if (c.step === c.steps.length) this.landHookedFish(f);
       else c.stepStartAt = now + COMBO_STEP_GAP_MS;
     }
@@ -1119,14 +2207,21 @@ export class GameRuntime {
     const session = this.session;
     const startCombo = (fishId: string) => {
       f.phase = "combo";
-      f.combo = { fishId, steps: comboSteps(fishId, Math.random), step: 0, stepStartAt: performance.now() + COMBO_LEAD_IN_MS };
-      this.playTone(620, 0.06, "triangle");
+      f.combo = {
+        fishId,
+        steps: comboSteps(fishId, Math.random),
+        step: 0,
+        stepStartAt: performance.now() + COMBO_LEAD_IN_MS,
+      };
+      this.audio.comboStep(0);
     };
     if (!f.online || !session?.farmId) {
-      startCombo(fishCatch(Math.random())); // offline: local roll, only ever worth this browser's save
+      // Offline: apply ROD_BONUS[tools.rod] so rod upgrades meaningfully improve catch rarity!
+      const rodBonus = ROD_BONUS[this.tools.rod || 0] || 0;
+      const biasedRoll = Math.min(0.9999, Math.random() + rodBonus * 0.45);
+      startCombo(fishCatch(biasedRoll));
       return;
     }
-    // Online the server rolls the fish on hook (its rarity sets the combo) and counts it toward the daily cap.
     f.phase = "hooking";
     api
       .farmAction(session.token, session.farmId, { action: "fish_hook" })
@@ -1150,7 +2245,10 @@ export class GameRuntime {
     f.reeling = true;
     api
       .farmAction(session.token, session.farmId, { action: "fish_reel" })
-      .then((r) => this.landFish(String(r.result), r.fishId ? String(r.fishId) : null))
+      .then((r) => {
+        this.landFish(String(r.result), r.fishId ? String(r.fishId) : null);
+        if (r.result === "caught") void this.syncFromServer();
+      })
       .catch((err: Error) => this.toast(err.message || "Couldn't reach the server to reel in.", "warn"))
       .finally(() => {
         if (this.pfishing === f) this.pfishing = null;
@@ -1162,7 +2260,8 @@ export class GameRuntime {
     if (result === "too_early") this.toast("Too early! The fish swam off.", "info");
     else if (result === "got_away") this.toast("Got away!", "info");
     else if (fishId && bagAdd(this.bag, fishId, 1) === 0) {
-      this.playTone(840, 0.1, "triangle");
+      this.audio.catchFish();
+      this.spawnParticles(this.player.x, this.player.y - 24, "#c4eeff", 10, `${ITEMS[fishId]?.label || fishId}!`);
       this.toast(`Reeled in a ${ITEMS[fishId]?.label || fishId}!`, "good");
       this.saveLocal();
     } else if (fishId) {
@@ -1171,33 +2270,47 @@ export class GameRuntime {
     this.emit();
   }
 
-  private shipAllSellablesFromBag(): void {
-    let total = 0;
-    let count = 0;
-    for (let i = this.bag.slots.length - 1; i >= 0; i--) {
-      const slot = this.bag.slots[i];
-      if (slot.id.startsWith("seed:")) continue;
+  private async shipAllSellablesFromBag(): Promise<void> {
+    const toShip = this.bag.slots.filter((slot) => {
+      if (slot.id.startsWith("seed:")) return false;
       const item = ITEMS[slot.id];
-      if (item?.price && !["bar-silver", "bar-gold", "diamond"].includes(slot.id)) {
-        total += item.price * slot.qty;
-        count += slot.qty;
-        this.bag.slots.splice(i, 1);
-      }
-    }
-    if (count === 0) {
-      this.toast("Shipping Bin: Put produce, fish, or shells in your bag, then interact here to ship!", "info");
+      return Boolean(item?.price) && !["bar-bronze", "bar-silver", "bar-gold", "bar-platinum", "diamond", "sprinkler-bronze", "sprinkler-silver", "sprinkler-gold", "compost", "jewel-silver", "jewel-diamond"].includes(slot.id);
+    });
+    if (toShip.length === 0) {
+      this.toast("Shipping Bin: Put produce, fish, or forage in your bag, then press E here to ship!", "info");
       return;
     }
-    this.gold += total;
-    this.playTone(880, 0.1, "triangle");
-    this.toast(`Shipped ${count} items for +${total.toLocaleString()} G!`, "good");
+    let total = 0;
+    let count = 0;
+    if (this.session?.farmId) {
+      for (const s of toShip) {
+        const res = await this.runOnlineAction({ action: "ship", itemId: s.id, qty: s.qty });
+        if (res) {
+          total += Number(res.coinsEarned || 0);
+          count += s.qty;
+        }
+      }
+      await this.syncFromServer();
+    } else {
+      for (const s of toShip) {
+        const item = ITEMS[s.id];
+        if (!item?.price) continue;
+        bagRemove(this.bag, s.id, s.qty);
+        total += item.price * s.qty;
+        count += s.qty;
+      }
+      this.gold += total;
+    }
+    this.audio.coin();
+    this.spawnParticles(this.player.x, this.player.y - 22, "#fae05a", 8, `+${total} G`);
+    this.toast(`Shipped ${count} item(s) for +${total.toLocaleString()} G!`, "good");
     this.saveLocal();
     this.emit();
   }
 
   private spendStamina(cost: number): boolean {
     if (this.stamina < cost) {
-      this.toast("Too tired! Rest in your Farmhouse bed or eat food.", "warn");
+      this.toast("Too tired! Rest in your Farmhouse bed, soak in the Hot Spring, or eat food.", "warn");
       return false;
     }
     this.stamina = Math.max(0, this.stamina - cost);
@@ -1210,7 +2323,16 @@ export class GameRuntime {
     return tx >= fb.x0 && tx <= fb.x1 && ty >= fb.y0 && ty <= fb.y1;
   }
 
-  /** Centre (world px) of the nearest water tile within 2 tiles of (wx, wy), or null. */
+  private isWaterTile(tx: number, ty: number): boolean {
+    const z = this.currentZone();
+    if (this.zoneId.startsWith("int_") || this.zoneId === "mine") return false;
+    if (tx < 0 || ty < 0 || tx >= z.width || ty >= z.height) return true;
+    if (this.isBridgeAt(z as WorldZone, tx, ty)) return false;
+    const vx = (z as WorldZone).vx;
+    if (!vx) return false;
+    return vx[ty]?.[tx] === 0 && vx[ty]?.[tx + 1] === 0 && vx[ty + 1]?.[tx] === 0 && vx[ty + 1]?.[tx + 1] === 0;
+  }
+
   private nearWaterTile(wx: number, wy: number): { x: number; y: number } | null {
     const z = this.zones[this.zoneId];
     if (!z?.vx) return null;
@@ -1228,95 +2350,386 @@ export class GameRuntime {
     return best;
   }
 
+  private npcHearts(id: string): number {
+    const legacy = getLegacy();
+    const pts = this.hearts[id] || 0;
+    return legacy.heartsOf ? legacy.heartsOf(pts) : Math.floor(pts / 100);
+  }
+
+  private isBirthday(c: LegacyCharacter): boolean {
+    const ws = weeklyState(this.nowWorldMs());
+    return ws.month === c.birthday[0] && ws.day === c.birthday[1];
+  }
+
+  private checkVillagerReward(c: LegacyCharacter): DialogueLine[] {
+    if (!c.reward || this.rewardedNpcs[c.id] || this.npcHearts(c.id) < c.reward.at) return [];
+    this.rewardedNpcs[c.id] = true;
+    const g = c.reward.give || {};
+    if (g.gold) this.gold += g.gold;
+    if (g.wood) this.wood += g.wood;
+    if (g.stone) this.stone += g.stone;
+    if (g.stamina) this.stamina = Math.min(this.maxStamina, this.stamina + g.stamina);
+    for (const [k, n] of Object.entries(g.seeds || {})) {
+      bagAdd(this.bag, `seed:${k}`, n);
+    }
+    this.audio.coin();
+    return [{ text: c.reward.text, speaker: "npc", expression: "happy" }];
+  }
+
+  private giveGiftToNpc(c: LegacyCharacter, itemId: string): void {
+    const legacy = getLegacy();
+    if (!bagRemove(this.bag, itemId, 1)) return;
+    if (this.heldItemId === itemId && bagCount(this.bag, itemId) <= 0) this.heldItemId = null;
+
+    const react = legacy.giftReaction ? legacy.giftReaction(c, itemId) : "like";
+    const bday = this.isBirthday(c);
+    // FIXED P0 BUG: giftPoints expects (reaction, isBirthday), NOT (character, itemId)!
+    const baseGain = legacy.giftPoints ? legacy.giftPoints(react, bday) : react === "love" ? 80 : react === "dislike" ? -30 : 40;
+    const gain = Number.isFinite(baseGain) ? baseGain : 40;
+    const todayKey = weeklyState(this.nowWorldMs()).utcDay;
+    const alreadyGifted = this.giftedToday[c.id] === todayKey;
+    const applied = alreadyGifted ? Math.round(gain * 0.25) : gain;
+    this.giftedToday[c.id] = todayKey;
+    this.hearts[c.id] = Math.max(0, Math.min(1000, (this.hearts[c.id] || 0) + applied));
+
+    const nm = ITEMS[itemId]?.label || itemId;
+    const expr = react === "love" ? "blush" : react === "dislike" ? "sad" : "happy";
+    const msg =
+      react === "love"
+        ? `${bday ? "A birthday present?! " : ""}Oh my goodness, ${nm}! Thank you so much — it's my absolute favorite!`
+        : react === "dislike"
+        ? `Oh... ${nm}? Thanks, I suppose...`
+        : `${bday ? "For my birthday?! " : ""}Thank you for the ${nm}!`;
+
+    const extra = this.checkVillagerReward(c);
+    this.audio.heart();
+    this.dialogue = {
+      npcId: c.id,
+      npcName: c.name,
+      speaker: "npc",
+      lines: [{ text: msg, speaker: "npc", expression: expr }, ...extra],
+      index: 0,
+      hearts: this.npcHearts(c.id),
+      maxHearts: 10,
+      relationship: this.relationships[c.id] || "friend",
+    };
+    this.saveLocal();
+    this.emit();
+  }
+
+  private startTopicChat(c: LegacyCharacter): void {
+    const legacy = getLegacy();
+    const topics = legacy.getChatTopics ? legacy.getChatTopics(c) : [];
+    if (!topics.length) {
+      this.closeDialogue();
+      return;
+    }
+    const today = weeklyState(this.nowWorldMs()).utcDay;
+    const topic = topics[Math.abs(today + (this.hearts[c.id] || 0)) % topics.length];
+    const choices: DialogueChoice[] = topic.options.map((opt) => ({
+      label: opt.label,
+      onSelect: () => {
+        if (this.chattedToday[c.id] !== today) {
+          this.chattedToday[c.id] = today;
+          this.hearts[c.id] = Math.min(1000, (this.hearts[c.id] || 0) + (opt.pts || 20));
+          this.audio.heart();
+        }
+        const extra = this.checkVillagerReward(c);
+        this.dialogue = {
+          npcId: c.id,
+          npcName: c.name,
+          speaker: "player",
+          lines: [
+            { text: `"${opt.label}"`, speaker: "player", playerExpression: opt.playerExpr || "happy", expression: "neutral" },
+            { text: opt.reply, speaker: "npc", expression: opt.expr || "happy" },
+            ...extra,
+          ],
+          index: 0,
+          hearts: this.npcHearts(c.id),
+          maxHearts: 10,
+          relationship: this.relationships[c.id] || "friend",
+        };
+        this.saveLocal();
+        this.emit();
+      },
+    }));
+
+    this.dialogue = {
+      npcId: c.id,
+      npcName: c.name,
+      npcRole: c.role,
+      speaker: "npc",
+      lines: [{ text: topic.prompt, speaker: "npc", expression: topic.expr || "happy" }],
+      index: 0,
+      hearts: this.npcHearts(c.id),
+      maxHearts: 10,
+      relationship: this.relationships[c.id] || "friend",
+      choices,
+    };
+    this.emit();
+  }
+
+  private openGiftPicker(c: LegacyCharacter): void {
+    const giftables = this.bag.slots.filter((b) => !b.id.startsWith("seed:"));
+    if (giftables.length === 0) {
+      this.toast("You have no giftable items in your bag!", "info");
+      return;
+    }
+    const choices: DialogueChoice[] = giftables.slice(0, 8).map((slot) => {
+      const def = ITEMS[slot.id];
+      const tag = def?.gift ? "♥ Loved" : def?.price ? `${def.price} G` : undefined;
+      return {
+        label: def?.label || slot.id,
+        itemId: slot.id,
+        sublabel: tag ? `×${slot.qty} · ${tag}` : `×${slot.qty}`,
+        kind: "gift",
+        onSelect: () => this.giveGiftToNpc(c, slot.id),
+      };
+    });
+    choices.push({ label: "Nevermind", kind: "cancel", onSelect: () => this.closeDialogue() });
+
+    this.dialogue = {
+      npcId: c.id,
+      npcName: c.name,
+      npcRole: c.role,
+      speaker: "player",
+      lines: [{ text: `Choose a gift from your rucksack for ${c.name}:`, speaker: "player", playerExpression: "happy" }],
+      index: 0,
+      hearts: this.npcHearts(c.id),
+      maxHearts: 10,
+      relationship: this.relationships[c.id] || "friend",
+      choices,
+    };
+    this.emit();
+  }
+
   private talkToNpc(placed: PlacedNpc): void {
     const legacy = getLegacy();
     const c = placed.char;
     const pts = this.hearts[c.id] || 0;
-    const hearts = legacy.heartsOf ? legacy.heartsOf(pts) : Math.floor(pts / 100);
+    const hearts = this.npcHearts(c.id);
     const tier = Math.min(2, Math.floor(hearts / 3));
     const pool = c.lines?.[tier] || c.lines?.[0] || ["Lovely day in Wickstead Hollow!"];
     const line = pool[Math.floor(Math.random() * pool.length)];
 
     const ws = weeklyState(this.nowWorldMs());
-    const dayKey = ws.weekIndex * 10 + ws.weekday;
+    const dayKey = ws.utcDay;
     if ((this.talkedToday[c.id] || -1) !== dayKey) {
       this.talkedToday[c.id] = dayKey;
       this.hearts[c.id] = Math.min(1000, pts + (legacy.TALK_PTS || 10));
     }
+    const newHearts = this.npcHearts(c.id);
+    const rel = this.relationships[c.id] || "friend";
 
     const choices: DialogueChoice[] = [];
     if (c.shopMode) {
       choices.push({
-        label: c.shopMode === "carpenter" ? "Upgrade Farmhouse / Carpenter" : `Open ${c.role}`,
+        label:
+          c.shopMode === "carpenter"
+            ? "Upgrade Farmhouse / Lumber"
+            : c.shopMode === "smithy"
+            ? "Smelt Ore & Upgrade Tools"
+            : `Open ${c.role}`,
+        kind: "shop",
         onSelect: () => {
           this.setModal("shop", { npcId: c.id, npcName: c.name, shopMode: c.shopMode! });
         },
       });
     }
     if (c.id === "mei") {
-      choices.push({ label: "Open P2P Player Market", onSelect: () => this.setModal("market") });
+      choices.push({ label: "Open P2P Player Market", kind: "shop", onSelect: () => this.setModal("market") });
     }
-    if (c.id === "thomas") {
-      choices.push({ label: "Open Land Rentals Board", onSelect: () => this.setModal("rentals") });
+    // FIXED P0 BUG: Mayor Johnny's ID is "johnny", not "thomas"
+    if (c.id === "johnny") {
+      choices.push({ label: "Open Land Rentals Board", kind: "shop", onSelect: () => this.setModal("rentals") });
     }
-    const giftCandidate = this.bag.slots.find((b) => !b.id.startsWith("seed:"));
-    if (giftCandidate) {
-      const nm = ITEMS[giftCandidate.id]?.label || giftCandidate.id;
+    if (c.id === "sable") {
       choices.push({
-        label: `Give Gift (${nm})`,
+        label: "Ask for Weekly Weather Forecast",
+        kind: "action",
         onSelect: () => {
-          bagRemove(this.bag, giftCandidate.id, 1);
-          const gain = legacy.giftPoints ? legacy.giftPoints(c, giftCandidate.id) : 40;
-          const react = legacy.giftReaction ? legacy.giftReaction(c, giftCandidate.id) : "like";
-          this.hearts[c.id] = Math.max(0, Math.min(1000, (this.hearts[c.id] || 0) + gain));
-          const msg =
-            react === "love"
-              ? `Oh my goodness, ${nm}! Thank you so much — it's my favorite!`
-              : react === "dislike"
-              ? `Oh... thanks, I suppose.`
-              : `Thank you for the ${nm}!`;
+          const lines = sableForecast(this.nowWorldMs()).map((text) => ({
+            text,
+            speaker: "npc" as const,
+            expression: "thinking",
+          }));
           this.dialogue = {
             npcId: c.id,
             npcName: c.name,
+            npcRole: c.role,
             speaker: "npc",
-            lines: [msg],
+            lines,
             index: 0,
-            hearts: legacy.heartsOf ? legacy.heartsOf(this.hearts[c.id]) : Math.floor(this.hearts[c.id] / 100),
+            hearts: newHearts,
             maxHearts: 10,
+            relationship: rel,
+          };
+          this.emit();
+        },
+      });
+    }
+    if (c.id === "finn") {
+      const fishSlots = this.bag.slots.filter((s) => s.id.startsWith("fish-"));
+      if (fishSlots.length > 0) {
+        choices.push({
+          label: `Sell All Fish (+20 G Dock Bonus)`,
+          kind: "action",
+          onSelect: () => {
+            let earned = 0;
+            let count = 0;
+            for (const s of fishSlots) {
+              const p = (ITEMS[s.id]?.price || 50) + 20;
+              bagRemove(this.bag, s.id, s.qty);
+              earned += p * s.qty;
+              count += s.qty;
+            }
+            this.gold += earned;
+            this.audio.coin();
+            this.dialogue = {
+              npcId: c.id,
+              npcName: c.name,
+              npcRole: c.role,
+              speaker: "npc",
+              lines: [{ text: `Har! ${count} fresh catch${count > 1 ? "es" : ""}! Here's ${earned.toLocaleString()} G straight from my dock purse!`, expression: "laughing" }],
+              index: 0,
+              hearts: newHearts,
+              maxHearts: 10,
+              relationship: rel,
+            };
+            this.saveLocal();
+            this.emit();
+          },
+        });
+      }
+    }
+
+    // Interactive topic chat
+    if (legacy.getChatTopics) {
+      choices.push({
+        label: "Chat",
+        kind: "chat",
+        onSelect: () => this.startTopicChat(c),
+      });
+    }
+
+    // Safe gift picker (choose item instead of blindly gifting slot 0!)
+    if (this.bag.slots.some((b) => !b.id.startsWith("seed:"))) {
+      choices.push({
+        label: "Give a Gift…",
+        kind: "gift",
+        onSelect: () => this.openGiftPicker(c),
+      });
+    }
+
+    // Romance milestones (Confess at 6+ hearts, Propose with Ring at 8+ hearts)
+    if (c.romanceable && newHearts >= 6 && rel === "friend") {
+      choices.push({
+        label: "✦ Confess Feelings",
+        kind: "romance",
+        onSelect: () => {
+          this.relationships[c.id] = "dating";
+          this.hearts[c.id] = Math.min(1000, (this.hearts[c.id] || 0) + 50);
+          this.audio.heart();
+          this.dialogue = {
+            npcId: c.id,
+            npcName: c.name,
+            npcRole: c.role,
+            speaker: "npc",
+            lines: [
+              {
+                text: c.romance?.confessLine || `Wait—really?! I've felt the exact same way ever since you arrived in Wickstead Hollow!`,
+                speaker: "npc",
+                expression: "blush",
+              },
+            ],
+            index: 0,
+            hearts: this.npcHearts(c.id),
+            maxHearts: 10,
+            relationship: "dating",
           };
           this.saveLocal();
           this.emit();
         },
       });
+    } else if (c.romanceable && newHearts >= 8 && rel === "dating") {
+      const ringId = bagCount(this.bag, "jewel-diamond") > 0 ? "jewel-diamond" : bagCount(this.bag, "jewel-silver") > 0 ? "jewel-silver" : null;
+      if (ringId) {
+        choices.push({
+          label: `💍 Propose (${ITEMS[ringId]?.label})`,
+          kind: "romance",
+          itemId: ringId,
+          onSelect: () => {
+            bagRemove(this.bag, ringId, 1);
+            this.relationships[c.id] = "married";
+            this.hearts[c.id] = 1000;
+            this.audio.morning();
+            this.dialogue = {
+              npcId: c.id,
+              npcName: c.name,
+              npcRole: c.role,
+              speaker: "npc",
+              lines: [
+                {
+                  text: c.romance?.proposeLine || `YES!! A thousand times yes! Let's build our life together in Wickstead Hollow!`,
+                  speaker: "npc",
+                  expression: "blush",
+                },
+              ],
+              index: 0,
+              hearts: 10,
+              maxHearts: 10,
+              relationship: "married",
+            };
+            this.saveLocal();
+            this.emit();
+          },
+        });
+      }
     }
+
     choices.push({
       label: "Ask about schedule",
+      kind: "chat",
       onSelect: () => {
         this.dialogue = {
           npcId: c.id,
           npcName: c.name,
+          npcRole: c.role,
           speaker: "npc",
-          lines: [`My usual spots: ${c.hint}.`],
+          lines: [{ text: `My usual spots: ${c.hint}.`, speaker: "npc", expression: "neutral" }],
           index: 0,
-          hearts,
+          hearts: newHearts,
           maxHearts: 10,
+          relationship: rel,
         };
         this.emit();
       },
     });
-    choices.push({ label: "Goodbye", onSelect: () => this.closeDialogue() });
+    choices.push({ label: "Goodbye", kind: "cancel", onSelect: () => this.closeDialogue() });
+
+    const rewardLines = this.checkVillagerReward(c);
+    const introLines: DialogueLine[] =
+      pts === 0 && c.intro
+        ? [
+            { text: c.intro, speaker: "npc", expression: "happy" },
+            { text: line, speaker: "npc", expression: newHearts >= 6 ? "blush" : "happy" },
+            ...rewardLines,
+          ]
+        : [{ text: line, speaker: "npc", expression: newHearts >= 6 ? "blush" : "happy" }, ...rewardLines];
 
     this.dialogue = {
       npcId: c.id,
       npcName: c.name,
+      npcRole: c.role,
       speaker: "npc",
-      lines: pts === 0 && c.intro ? [c.intro, line] : [line],
+      lines: introLines,
       index: 0,
-      hearts: legacy.heartsOf ? legacy.heartsOf(this.hearts[c.id]) : Math.floor((this.hearts[c.id] || 0) / 100),
+      hearts: newHearts,
       maxHearts: 10,
+      relationship: rel,
       choices,
     };
-    this.playTone(640, 0.05, "sine");
+    this.audio.click();
     this.saveLocal();
     this.emit();
   }
@@ -1325,7 +2738,7 @@ export class GameRuntime {
     let best: PlacedNpc | null = null;
     let bestD = radius;
     for (const p of this.activeNpcs) {
-      const d = Math.hypot(p.x - this.px, p.y - this.py);
+      const d = Math.hypot(p.x - this.player.x, p.y - this.player.y);
       if (d < bestD) {
         bestD = d;
         best = p;
@@ -1334,29 +2747,18 @@ export class GameRuntime {
     return best;
   }
 
-  private facingPoint(): { wx: number; wy: number; tx: number; ty: number } {
-    const off = 16;
-    let wx = this.px;
-    let wy = this.py - 4;
-    if (this.pdir === "up") wy -= off;
-    else if (this.pdir === "down") wy += off;
-    else if (this.pdir === "left") wx -= off;
-    else wx += off;
-    return { wx, wy, tx: Math.floor(wx / TILE), ty: Math.floor(wy / TILE) };
-  }
-
   private currentZone(): WorldZone | LegacyInteriorZone {
     if (this.zoneId === "mine") {
       return {
         id: "mine",
         name: `Old Mine — B${this.mineFloor}`,
-        width: 24,
-        height: 18,
+        width: MINE_WIDTH,
+        height: MINE_HEIGHT,
         bridges: [],
         fieldBounds: null,
         objects: [],
-        exits: [{ x0: 11, y0: 1, x1: 13, y1: 1, to: "forest", spawnX: 7 * TILE + 8, spawnY: 3 * TILE + 8, dir: "down" }],
-        defaultSpawn: { x: 12 * TILE, y: 3 * TILE + 8, dir: "down" },
+        exits: [{ ...MINE_EXIT_TILES, to: "forest", spawnX: 7 * TILE + 8, spawnY: 3 * TILE + 8, dir: "down" }],
+        defaultSpawn: { x: MINE_SPAWN_TILE.tx * TILE + 8, y: MINE_SPAWN_TILE.ty * TILE + 12, dir: "down" },
       };
     }
     const fallbackZone: WorldZone = {
@@ -1368,7 +2770,7 @@ export class GameRuntime {
       fieldBounds: null,
       objects: [],
       exits: [],
-      defaultSpawn: { x: 116, y: 148, dir: "down" },
+      defaultSpawn: { x: 7 * TILE + 8, y: 9 * TILE + 12, dir: "down" },
     };
     if (this.zoneId.startsWith("int_")) {
       return this.interiors[this.zoneId] || this.zones.farm || fallbackZone;
@@ -1376,12 +2778,16 @@ export class GameRuntime {
     return this.zones[this.zoneId] || this.zones.farm || fallbackZone;
   }
 
-  private enterZone(nextId: string, spawnX: number, spawnY: number, dir: string): void {
+  private snapPlayerToTile(tx: number, ty: number): void {
+    const z = this.currentZone();
+    snapToWalkableTile(this.player, tx, ty, z.width, z.height, (x, y) => this.canEnterTile(x, y));
+  }
+
+  private applyZoneSwap(nextId: string, spawnX: number, spawnY: number, dir: Dir): void {
     const nowReal = Date.now();
     const wasInterior = this.zoneId.startsWith("int_");
     const willBeInterior = nextId.startsWith("int_");
 
-    // Pause Time-of-Day clock seamlessly whenever player is inside ANY building/establishment
     if (!wasInterior && willBeInterior) {
       const effectiveReal = nowReal + this.serverClockOffsetMs - this.cosmeticShiftMs;
       this.pausedCosmeticMin = cosmeticMinuteOfDay(effectiveReal);
@@ -1393,36 +2799,65 @@ export class GameRuntime {
 
     this.zoneId = nextId;
     this.pfishing = null;
-    this.px = spawnX;
-    this.py = spawnY;
-    if (dir === "up" || dir === "down" || dir === "left" || dir === "right") {
-      this.pdir = dir;
-    }
+    this.pendingUse = null;
+    this.particles.length = 0;
     if (nextId === "mine") {
       this.mineFloor = 1;
       this.buildMineFloor();
     }
-    this.lastZoneTransitionAt = performance.now();
+    this.snapPlayerToTile(Math.floor(spawnX / TILE), Math.floor(spawnY / TILE));
+    this.player.dir = dir;
+    this.exitCooldown = wasInterior || willBeInterior ? 0.3 : 0.45;
     this.rebuildActiveNpcs();
-    this.playTone(480, 0.05, "triangle");
+    this.syncBgmTrack();
+    this.saveLocal();
     this.emit();
   }
 
-  private buildMineFloor(): void {
-    this.mineRocks = [];
-    this.mineLadder = null;
-    for (let ty = 4; ty < 16; ty++) {
-      for (let tx = 2; tx < 22; tx++) {
-        if (Math.random() < 0.24) {
-          this.mineRocks.push({
-            tx,
-            ty,
-            hp: Math.min(6, 2 + Math.floor(this.mineFloor / 2)),
-            kind: Math.random() < 0.35 ? "ore" : "rock",
-          });
-        }
-      }
+  private enterZone(nextId: string, spawnX: number, spawnY: number, dir: Dir, instant = false): void {
+    if (instant) {
+      this.applyZoneSwap(nextId, spawnX, spawnY, dir);
+      this.zoneTransition = null;
+      return;
     }
+    if (this.zoneTransition) return;
+    if (nextId.startsWith("int_") || this.zoneId.startsWith("int_")) this.audio.door();
+    const targetName =
+      nextId === "mine"
+        ? "Old Mine — B1"
+        : nextId.startsWith("int_")
+        ? this.interiors[nextId]?.name || nextId
+        : this.zones[nextId]?.name || nextId;
+    const kicker =
+      nextId === "mine"
+        ? "DESCENDING INTO MINE"
+        : nextId.endsWith("_2f")
+        ? "SECOND FLOOR · 2F"
+        : nextId.endsWith("_b1")
+        ? "UNDERGROUND · B1"
+        : nextId.startsWith("int_")
+        ? "ENTERING INTERIOR"
+        : "ENTERING AREA";
+
+    this.zoneTransition = {
+      phase: "out",
+      t: 0,
+      outDur: 0.14,
+      holdDur: 0.22,
+      inDur: 0.16,
+      targetZone: nextId,
+      spawnX,
+      spawnY,
+      dir,
+      kicker,
+      title: targetName,
+    };
+  }
+
+  private buildMineFloor(): void {
+    this.mineLayoutData = generateMineFloor(this.mineFloor);
+    this.mineRocks = this.mineLayoutData.rocks;
+    this.mineLadder = null;
   }
 
   private nowWorldMs(): number {
@@ -1434,6 +2869,103 @@ export class GameRuntime {
       return this.pausedCosmeticMin;
     }
     return cosmeticMinuteOfDay(this.nowWorldMs() - this.cosmeticShiftMs);
+  }
+
+  private syncRealtimeWorld(showToasts = true): void {
+    const nowReal = this.nowWorldMs();
+    const ws = weeklyState(nowReal);
+    const rainActive = isRainActive(nowReal) && ws.season !== 3;
+
+    // 1. Active sprinklers water neighboring tilled tiles in 6h rolling windows
+    for (const [k, sprId] of Object.entries(this.sprinklers)) {
+      const [sx, sy] = k.split(",").map(Number);
+      for (const [x, y] of sprinklerTiles(sprId, sx, sy)) {
+        const tk = `${x},${y}`;
+        const plot = this.plots[tk];
+        if (!plot?.tilled) continue;
+        const until = Math.max(plot.wateredUntilMs || 0, nowReal + WATER_BUFF_MS);
+        plot.wateredUntilMs = until;
+        if (plot.crop) plot.crop.wateredUntilMs = Math.max(plot.crop.wateredUntilMs || 0, until);
+      }
+    }
+
+    // 2. Advance crops & resolve Sunday 00:00 UTC season rollover + Monday Frost 24h grace window
+    const cropsMap: Record<string, CropRuntime> = {};
+    for (const [key, plot] of Object.entries(this.plots)) {
+      if (!plot.crop) continue;
+      const def = CROPS[plot.crop.type];
+      if (!def) {
+        plot.crop = null;
+        continue;
+      }
+      plot.crop = advanceCrop(plot.crop, def, nowReal, { rainActive });
+      cropsMap[key] = plot.crop;
+    }
+
+    const { autoShipped, withered } = resolveSeasonRollover(cropsMap, CROPS, nowReal);
+    if (autoShipped.length > 0 || withered.length > 0) {
+      let autoGold = 0;
+      for (const item of autoShipped) {
+        if (this.plots[item.key]) this.plots[item.key].crop = null;
+        autoGold += item.price;
+      }
+      for (const item of withered) {
+        if (this.plots[item.key]) this.plots[item.key].crop = null;
+      }
+      if (autoGold > 0 && !this.session?.farmId) {
+        this.gold += autoGold;
+      }
+      if (showToasts && autoShipped.length > 0) {
+        this.toast(`Season Rollover: ${autoShipped.length} ripe crop(s) auto-shipped for +${autoGold} G!`, "good");
+      }
+      if (showToasts && withered.length > 0) {
+        this.toast(`Monday Frost cleared ${withered.length} unripe out-of-season crop(s).`, "info");
+      }
+      this.saveLocal();
+    }
+
+    // 3. Daily 00:00 UTC animal regeneration + fodder consumption & forage respawn
+    if (this.animalLastUtcDay !== ws.utcDay) {
+      this.animalLastUtcDay = ws.utcDay;
+      for (const a of this.farmAnimals) {
+        a.petted = false;
+        a.brushed = false;
+        if (a.kind !== "horse") {
+          if (this.fodder > 0) {
+            this.fodder -= 1;
+            a.produceReady = true;
+            a.affection = Math.min(10, a.affection + 1);
+          } else {
+            a.produceReady = a.affection >= 2;
+          }
+        }
+      }
+      if (showToasts && this.fodder === 0 && this.farmAnimals.length > 0) {
+        this.toast("Out of Fodder! Buy more at Meadowbrook Poultry to keep animals thriving.", "warn");
+      }
+      this.saveLocal();
+    }
+
+    if (this.pickupsUtcDay !== ws.utcDay) {
+      this.pickupsUtcDay = ws.utcDay;
+      this.collectedPickups = {};
+      for (const z of Object.values(this.zones)) {
+        for (const o of z.objects || []) {
+          if (o.pickupItemId) o.collected = false;
+        }
+      }
+      this.saveLocal();
+    }
+  }
+
+  private applySavedCollectedPickups(): void {
+    for (const z of Object.values(this.zones)) {
+      for (const o of z.objects || []) {
+        if (o.pickupKey && this.collectedPickups[o.pickupKey]) {
+          o.collected = true;
+        }
+      }
+    }
   }
 
   private rebuildActiveNpcs(): void {
@@ -1475,6 +3007,7 @@ export class GameRuntime {
 
     this.zones = mapsRes.zones || mapsRes;
     this.catalogSheets = { ...(catRes.sheets || {}), ...(expRes.sheets || {}) };
+    this.retroFenceSheet = parseRetroFenceSheet(retroRes);
 
     const imgFiles: Record<string, string> = {
       terrain_wang81_retro: `/assets_retro/${retroRes.terrain.wang81}`,
@@ -1487,6 +3020,9 @@ export class GameRuntime {
       farmer_m_1: "/assets/farmer-spritesheet-autumn.png",
       farmer_m_2: "/assets/farmer-spritesheet-mineral_town.png",
     };
+    if (this.retroFenceSheet) {
+      imgFiles.fences_retro = this.retroFenceSheet.imagePath;
+    }
     for (const [k, s] of Object.entries(this.catalogSheets)) {
       const prefix = ["buildings_exp", "props_exp", "villagers_extra", "animals_exp"].includes(k)
         ? "/assets/expansion/"
@@ -1531,32 +3067,62 @@ export class GameRuntime {
   }
 
   private connectWs(): void {
-    this.ws?.close();
-    this.ws = api.connectStream(() => {
-      if (this.session) void this.syncFromServer();
-    });
+    this.stream?.close();
+    this.stream = api.connectStream(
+      () => {
+        if (this.session) void this.syncFromServer();
+      },
+      {
+        token: this.session?.token,
+        accountId: this.session?.accountId,
+        farmId: this.session?.farmId,
+      }
+    );
   }
 
   private bindWindowEvents(): void {
     window.addEventListener("keydown", this.onKeyDown);
     window.addEventListener("keyup", this.onKeyUp);
+    window.addEventListener("pointerdown", this.onPointerUnlock, { passive: true });
+    window.addEventListener("blur", this.onBlur);
+    window.addEventListener("wheel", this.onWheel, { passive: true });
     window.addEventListener("resize", this.onResize);
   }
 
+  private onPointerUnlock = (): void => {
+    this.audio.unlockFromGesture();
+  };
+
+  private onBlur = (): void => {
+    this.keys.clear();
+    this.dirStack.length = 0;
+    this.touchDir = null;
+  };
+
+  private onWheel = (e: WheelEvent): void => {
+    if (this.activeModal || this.dialogue) return;
+    const order: ToolKey[] = ["hoe", "water", "sickle", "axe", "pick", "rod", "seed"];
+    const idx = order.indexOf(this.activeTool);
+    const next = (idx + (e.deltaY > 0 ? 1 : -1) + order.length) % order.length;
+    this.setTool(order[next]);
+  };
+
   private onKeyDown = (e: KeyboardEvent): void => {
+    this.audio.unlockFromGesture();
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     const k = e.key.toLowerCase();
+
+    const moveDir = KEY_TO_DIR[k];
+    if (moveDir && !this.keys.has(k)) {
+      pushDirStack(this.dirStack, moveDir);
+    }
     this.keys.add(k);
 
-    if (k === " " || k === "e" || k === "enter") {
-      if (e.repeat && this.pfishing) return; // a held key isn't a timed press in the fishing combo
-      if (!this.activeModal) {
-        e.preventDefault();
-        this.triggerPrimaryAction(e.timeStamp);
-      }
-      return;
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k) && !this.activeModal) {
+      e.preventDefault();
     }
+
     if (k === "escape") {
       if (this.dialogue) this.closeDialogue();
       else if (this.activeModal) this.setModal(null);
@@ -1564,6 +3130,13 @@ export class GameRuntime {
       return;
     }
     if (this.activeModal || this.dialogue) return;
+
+    if (k === " " || k === "e" || k === "enter") {
+      if (e.repeat && this.pfishing) return;
+      e.preventDefault();
+      this.triggerPrimaryAction(e.timeStamp, k === "e");
+      return;
+    }
 
     const toolMap: Record<string, ToolKey> = {
       "1": "hoe",
@@ -1575,14 +3148,21 @@ export class GameRuntime {
       "7": "seed",
     };
     if (toolMap[k]) this.setTool(toolMap[k]);
+    else if (k === "q") this.cycleSeed();
+    else if (k === "x" && this.heldItemId) this.holdBagItem(null);
     else if (k === "b") this.setModal("bag");
     else if (k === "f") this.setModal("friends");
     else if (k === "m") this.setModal("market");
     else if (k === "r") this.setModal("rentals");
+    else if (k === "g") this.setAppearance(this.playerName, this.gender === "female" ? "male" : "female", this.outfitIdx);
+    else if (k === "o") this.setAppearance(this.playerName, this.gender, (this.outfitIdx + 1) % 3);
   };
 
   private onKeyUp = (e: KeyboardEvent): void => {
-    this.keys.delete(e.key.toLowerCase());
+    const k = e.key.toLowerCase();
+    this.keys.delete(k);
+    const moveDir = KEY_TO_DIR[k];
+    if (moveDir) releaseDirStack(this.dirStack, moveDir, this.keys);
   };
 
   private onResize = (): void => {
@@ -1604,59 +3184,121 @@ export class GameRuntime {
     this.rafId = requestAnimationFrame(this.loop);
   };
 
+  private checkExitsAtPlayerTile(): boolean {
+    if (this.exitCooldown > 0 || this.zoneTransition) return false;
+    const curZ = this.currentZone();
+    const { tx, ty } = this.player;
+    for (const ex of curZ.exits || []) {
+      if (tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1) {
+        this.enterZone(ex.to, ex.spawnX, ex.spawnY, (ex.dir as Dir) || "down");
+        return true;
+      }
+    }
+    if (this.zoneId === "mine") {
+      if (this.mineLadder && tx === this.mineLadder.tx && ty === this.mineLadder.ty) {
+        this.descendMineLadder();
+        return true;
+      }
+      const me = this.mineExitTiles;
+      if (tx >= me.x0 && tx <= me.x1 && ty >= me.y0 && ty <= me.y1) {
+        this.enterZone("forest", 7 * TILE + 8, 3 * TILE + 8, "down");
+        return true;
+      }
+    }
+    return false;
+  }
+
   private update(dt: number, nowPerf: number): void {
-    const nowReal = this.nowWorldMs();
-    const ws = weeklyState(nowReal);
-    const rainActive = isRainActive(nowReal) && ws.season !== 3;
-    for (const plot of Object.values(this.plots)) {
-      if (!plot.crop) continue;
-      plot.crop = advanceCrop(plot.crop, CROPS[plot.crop.type], nowReal, { rainActive });
+    if (this.exitCooldown > 0) this.exitCooldown = Math.max(0, this.exitCooldown - dt);
+
+    // Sync realtime crops, sprinklers, rollover & daily reset once per second
+    const secNow = Math.floor(nowPerf / 1000);
+    if (secNow !== this.lastRealtimeSyncSec) {
+      this.lastRealtimeSyncSec = secNow;
+      this.syncRealtimeWorld(true);
     }
 
-    updateWildAnimals(this.wildAnimals, this.zoneId, this.px, this.py, dt);
+    updateWildAnimals(this.wildAnimals, this.zoneId, this.player.x, this.player.y, dt);
     this.updateFarmAnimals(dt);
     this.updateNpcs(dt);
 
-    if (this.activeModal || this.dialogue) return;
-
-    let dx = this.touchMove.x;
-    let dy = this.touchMove.y;
-    if (this.keys.has("w") || this.keys.has("arrowup")) dy -= 1;
-    if (this.keys.has("s") || this.keys.has("arrowdown")) dy += 1;
-    if (this.keys.has("a") || this.keys.has("arrowleft")) dx -= 1;
-    if (this.keys.has("d") || this.keys.has("arrowright")) dx += 1;
-
-    if (dx !== 0 || dy !== 0) {
-      this.pfishing = null; // walking away reels the line in, as in the 8765 build
-      const len = Math.hypot(dx, dy);
-      dx /= len;
-      dy /= len;
-      if (Math.abs(dx) > Math.abs(dy)) this.pdir = dx > 0 ? "right" : "left";
-      else this.pdir = dy > 0 ? "down" : "up";
-
-      const speed = 96;
-      const nx = this.px + dx * speed * dt;
-      const ny = this.py + dy * speed * dt;
-      if (!this.isBlocked(nx, this.py)) this.px = nx;
-      if (!this.isBlocked(this.px, ny)) this.py = ny;
-      this.pwalkPhase += dt * 9;
-    } else {
-      this.pwalkPhase = 0;
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) this.particles.splice(i, 1);
     }
 
+    if (this.zoneTransition) {
+      const tr = this.zoneTransition;
+      tr.t += dt;
+      if (tr.phase === "out" && tr.t >= tr.outDur) {
+        this.applyZoneSwap(tr.targetZone, tr.spawnX, tr.spawnY, tr.dir);
+        tr.phase = "hold";
+        tr.t = 0;
+      } else if (tr.phase === "hold" && tr.t >= tr.holdDur) {
+        tr.phase = "in";
+        tr.t = 0;
+      } else if (tr.phase === "in" && tr.t >= tr.inDur) {
+        this.zoneTransition = null;
+      }
+      return;
+    }
+
+    if (this.activeModal || this.dialogue) return;
+
     if (this.pswingTimer > 0) this.pswingTimer = Math.max(0, this.pswingTimer - dt);
+
+    // Exact localhost:8765 movement-per-square loop!
+    const running = this.keys.has("shift") || this.mobileRunning;
+    const wantDir = () => (this.pswingTimer <= 0 && !this.zoneTransition ? heldMoveDir(this.dirStack, this.touchDir) : null);
+
+    advanceGridStep(
+      this.player,
+      dt,
+      running,
+      wantDir,
+      (tx, ty) => this.canEnterTile(tx, ty),
+      () => {
+        if (this.checkExitsAtPlayerTile()) return true;
+        if (this.pendingUse) {
+          const act = this.pendingUse;
+          this.pendingUse = null;
+          this.triggerPrimaryAction(act.pressedAt, act.smart);
+          return true;
+        }
+        return false;
+      },
+      () => {
+        if (this.pfishing) this.pfishing = null;
+      }
+    );
+
+    // Also allow turning in place even if blocked (matching 8765)
+    if (!this.player.step) {
+      const wDir = wantDir();
+      if (wDir && this.player.dir !== wDir) {
+        this.player.dir = wDir;
+      }
+    }
+
     if (this.pfishing) {
       const f = this.pfishing;
       if (f.phase === "wait" && nowPerf >= f.biteAt) {
         f.phase = "bite";
         f.goneAt = nowPerf + FISH_BITE_WINDOW_MS;
-        this.playTone(980, 0.08, "square");
+        this.audio.bite();
+        this.spawnParticles(f.wx, f.wy, "#ffffff", 6);
       } else if (f.phase === "bite" && nowPerf >= f.goneAt) {
         this.pfishing = null;
         this.toast("Got away!", "info");
+        this.emit();
       } else if (f.phase === "combo" && f.combo && !f.reeling) {
         const c = f.combo;
-        if (nowPerf - c.stepStartAt > c.steps[c.step].sweepMs) this.loseFish("Too slow! The fish got away."); // marker ran off the bar
+        if (nowPerf - c.stepStartAt > c.steps[c.step].sweepMs) {
+          this.loseFish("Too slow! The fish got away.");
+        }
       }
     }
 
@@ -1666,28 +3308,11 @@ export class GameRuntime {
       this.rebuildActiveNpcs();
     }
 
-    if (nowPerf - this.lastZoneTransitionAt > 350) {
-      const curZ = this.currentZone();
-      const ptx = Math.floor(this.px / TILE);
-      const ptyFeet = Math.floor(this.py / TILE);
-      const ptyBody = Math.floor((this.py - 5) / TILE);
-      for (const ex of curZ.exits || []) {
-        const hitFeet = ptx >= ex.x0 && ptx <= ex.x1 && ptyFeet >= ex.y0 && ptyFeet <= ex.y1;
-        const hitBody = ptx >= ex.x0 && ptx <= ex.x1 && ptyBody >= ex.y0 && ptyBody <= ex.y1;
-        if (hitFeet || hitBody) {
-          this.enterZone(ex.to, ex.spawnX, ex.spawnY, ex.dir);
-          break;
-        }
-      }
-      if (this.zoneId === "mine") {
-        const me = this.mineExitTiles;
-        if (ptx >= me.x0 && ptx <= me.x1 && ptyFeet >= me.y0 && ptyFeet <= me.y1 && this.pdir === "up") {
-          this.enterZone("forest", 7 * TILE + 8, 3 * TILE + 8, "down");
-        }
-      }
-    }
-
-    if (Math.floor(nowPerf / 400) !== Math.floor((nowPerf - dt * 1000) / 400)) {
+    // Only emit HUD updates when clock text changes or player moved (avoids needless React churn!)
+    const min = this.currentCosmeticMinute();
+    const minKey = `${Math.floor(min)}:${this.player.tx},${this.player.ty}:${this.player.dir}`;
+    if (minKey !== this.lastHudMinuteText) {
+      this.lastHudMinuteText = minKey;
       this.emit();
     }
   }
@@ -1699,8 +3324,9 @@ export class GameRuntime {
       if (a.timer <= 0) {
         if (a.vx === 0 && a.vy === 0) {
           const ang = Math.random() * Math.PI * 2;
-          a.vx = Math.cos(ang) * 14;
-          a.vy = Math.sin(ang) * 10;
+          const sp = a.kind === "horse" ? 18 : a.kind === "cow" ? 11 : 14;
+          a.vx = Math.cos(ang) * sp;
+          a.vy = Math.sin(ang) * sp * 0.65;
           a.dir = a.vx >= 0 ? "right" : "left";
           a.timer = 1.0 + Math.random();
         } else {
@@ -1709,8 +3335,15 @@ export class GameRuntime {
           a.timer = 1.2 + Math.random() * 2;
         }
       }
-      a.x = Math.max(390, Math.min(620, a.x + a.vx * dt));
-      a.y = Math.max(138, Math.min(200, a.y + a.vy * dt));
+      const nx = a.x + a.vx * dt;
+      const ny = a.y + a.vy * dt;
+      if (nx >= a.minX && nx <= a.maxX) a.x = nx;
+      else {
+        a.vx *= -1;
+        a.dir = a.vx >= 0 ? "right" : "left";
+      }
+      if (ny >= a.minY && ny <= a.maxY) a.y = ny;
+      else a.vy *= -1;
     }
   }
 
@@ -1733,66 +3366,54 @@ export class GameRuntime {
     }
   }
 
-  private isBlocked(x: number, y: number): boolean {
+  /** Exact tile passability matching localhost:8765's `canEnterTile` + `isBlockedPoint` */
+  private canEnterTile(tx: number, ty: number): boolean {
     const z = this.currentZone();
-    const totalW = z.width * TILE;
-    const totalH = z.height * TILE;
-    const margin = this.zoneId.startsWith("int_") ? 16 : 8;
-    if (x < margin || x > totalW - margin || y < margin || y > totalH - 6) {
-      const tx = Math.floor(x / TILE);
-      const ty = Math.floor(y / TILE);
-      for (const ex of z.exits || []) {
-        if (tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1) return false;
-      }
-      return true;
-    }
+    if (tx < 0 || ty < 0 || tx >= z.width || ty >= z.height) return false;
 
-    const tx = Math.floor(x / TILE);
-    const ty = Math.floor(y / TILE);
-    const tyHead = Math.floor((y - 6) / TILE);
-
-    // Doorway & zone exit tiles are always walkable so building colliders never block doors
+    // Exit tiles are always passable so building colliders never trap doors
     for (const ex of z.exits || []) {
-      const hitFeet = tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1;
-      const hitHead = tx >= ex.x0 && tx <= ex.x1 && tyHead >= ex.y0 && tyHead <= ex.y1;
-      if (hitFeet || hitHead) return false;
+      if (tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1) return true;
     }
 
-    const onBridge = (z.bridges || []).some((b) => (b as { tx: number; ty: number }).tx === tx && (b as { tx: number; ty: number }).ty === ty);
-    if (!onBridge && !this.zoneId.startsWith("int_") && "vx" in z && Array.isArray(z.vx)) {
-      const row = z.vx[ty];
-      if (Array.isArray(row) && row[tx] === 0) return true;
-    }
-
-    for (const o of z.objects || []) {
-      const c = (o as WorldObject).col;
-      if (!c) continue;
-      if (x + 5 > c.x && x - 5 < c.x + c.w && y + 2 > c.y && y - 6 < c.y + c.h) {
-        return true;
+    if (this.zoneId === "mine") {
+      if (tx === 0 || tx === z.width - 1 || ty === 0 || ty === z.height - 1) return false;
+      if (isMineElevatorFloor(this.mineFloor) && tx === MINE_ELEVATOR_TILE.tx && ty === MINE_ELEVATOR_TILE.ty) {
+        return false;
       }
+      if (this.mineLayoutData?.walls?.[ty]?.[tx]) return false;
+      if (this.mineRocks.some((r) => r.tx === tx && r.ty === ty)) return false;
+      return true;
     }
 
     if (this.zoneId.startsWith("int_")) {
       const iz = z as LegacyInteriorZone;
-      if (ty <= 1) return true;
+      if (ty <= 1 || tx === 0 || tx === iz.width - 1 || ty === iz.height - 1) return false;
       for (const f of iz.furniture || []) {
-        if (String(f.kind || "").startsWith("rug")) continue;
-        const fx = f.tx * TILE;
-        const fy = f.ty * TILE;
-        const fw = (f.w || 1) * TILE;
-        const fh = (f.h || 1) * TILE;
-        if (x + 4 > fx && x - 4 < fx + fw && y > fy + 4 && y - 6 < fy + fh) {
-          return true;
-        }
+        if (String(f.kind || "").startsWith("rug") || f.kind === "stairs-up" || f.kind === "stairs-down") continue;
+        if (f.solid === false) continue;
+        if (tx >= f.tx && tx < f.tx + (f.w || 1) && ty >= f.ty && ty < f.ty + (f.h || 1)) return false;
       }
+      return true;
     }
 
-    if (this.zoneId === "mine") {
-      for (const r of this.mineRocks) {
-        if (Math.floor(x / TILE) === r.tx && Math.floor(y / TILE) === r.ty) return true;
+    const wz = z as WorldZone;
+    if (wz.stone?.[ty]?.[tx]) return false;
+    if (this.isWaterTile(tx, ty)) return false;
+
+    // Placed sprinklers block walking directly onto them
+    if (this.zoneId === "farm" && this.sprinklers[`${tx},${ty}`]) return false;
+
+    const cx = tx * TILE + TILE / 2;
+    const cy = ty * TILE + TILE / 2;
+    for (const o of wz.objects || []) {
+      const c = o.col;
+      if (!c) continue;
+      if (cx >= c.x && cx <= c.x + c.w && cy >= c.y && cy <= c.y + c.h) {
+        return false;
       }
     }
-    return false;
+    return true;
   }
 
   private render(nowMs: number): void {
@@ -1809,6 +3430,9 @@ export class GameRuntime {
     if (!this.ready) return;
 
     const curZ = this.currentZone();
+    const nowReal = this.nowWorldMs();
+    const ws = weeklyState(nowReal);
+    const rainy = isRainActive(nowReal);
     const min = this.currentCosmeticMinute();
     const isNight = min >= 20 * 60 || min < 5 * 60;
     const isDusk = min >= 17 * 60 && min < 20 * 60;
@@ -1818,8 +3442,8 @@ export class GameRuntime {
     const baseZoom = Math.min(cw / 840, ch / 540);
     const zoom = Math.max(1, Math.min(2.2, Math.round(baseZoom * 4) / 4));
 
-    let camX = this.px * SCALE - cw / (2 * zoom);
-    let camY = this.py * SCALE - ch / (2 * zoom);
+    let camX = this.player.x * SCALE - cw / (2 * zoom);
+    let camY = this.player.y * SCALE - ch / (2 * zoom);
     if (worldW * zoom <= cw) camX = -(cw / zoom - worldW) / 2;
     else camX = Math.max(0, Math.min(worldW - cw / zoom, camX));
     if (worldH * zoom <= ch) camY = -(ch / zoom - worldH) / 2;
@@ -1842,7 +3466,9 @@ export class GameRuntime {
       }
       const intDrawables: Array<{ sortY: number; draw: () => void }> = [];
       for (const f of iz.furniture || []) {
-        const isFloor = !f.solid && (String(f.kind || "").startsWith("rug") || f.kind === "stairs-up" || f.kind === "stairs-down");
+        const isFloor =
+          !f.solid &&
+          (String(f.kind || "").startsWith("rug") || f.kind === "stairs-up" || f.kind === "stairs-down");
         intDrawables.push({
           sortY: isFloor ? 0 : (f.ty + (f.h || 1)) * TILE_REN - 1,
           draw: () => {
@@ -1856,11 +3482,27 @@ export class GameRuntime {
       drawInteriorAmbience(ctx, iz, nowMs, isNight, TILE_REN);
     } else {
       const wz = curZ as WorldZone;
-      this.renderOutdoorGround(ctx, wz, nowMs);
+      this.renderOutdoorGroundCached(ctx, wz, nowMs, ws.season);
       drawZoneTerrainExtras(ctx, this.zoneId, wz, nowMs);
-      if (this.zoneId === "farm") this.renderFarmPlots(ctx, nowMs);
+      if (this.zoneId === "farm") this.renderFarmPlots(ctx, nowMs, nowReal, rainy && ws.season !== 3);
+
+      // Target square reticle on farm / outdoor field
+      this.drawTargetReticle(ctx, nowMs);
 
       const drawables: Array<{ sortY: number; draw: () => void }> = [];
+      if (this.zoneId === "farm") {
+        const matsImg = this.images.get("mats");
+        for (const [key, sprId] of Object.entries(this.sprinklers)) {
+          const [stx, sty] = key.split(",").map(Number);
+          const sf = this.catalogSheets.mats?.frames?.[sprId];
+          if (matsImg && sf) {
+            drawables.push({
+              sortY: (sty + 1) * TILE_REN,
+              draw: () => ctx.drawImage(matsImg, sf.x, sf.y, sf.w, sf.h, stx * TILE_REN, sty * TILE_REN - 4, sf.w * SCALE, sf.h * SCALE),
+            });
+          }
+        }
+      }
       for (const o of wz.objects || []) {
         if (o.pickupItemId) {
           if (!o.collected) {
@@ -1875,18 +3517,164 @@ export class GameRuntime {
       }
       this.drawEntitiesSorted(ctx, nowMs, isNight, drawables);
 
+      // Subtle seasonal atmosphere tint (Autumn warm gold / Winter cool frost)
+      if (ws.season === 2) {
+        ctx.fillStyle = "rgba(185, 110, 42, 0.08)";
+        ctx.fillRect(0, 0, worldW, worldH);
+      } else if (ws.season === 3) {
+        ctx.fillStyle = "rgba(180, 215, 255, 0.14)";
+        ctx.fillRect(0, 0, worldW, worldH);
+      }
+
       if (isNight || isDusk) {
-        ctx.fillStyle = isNight ? "rgba(18, 22, 48, 0.36)" : "rgba(72, 42, 34, 0.16)";
+        ctx.fillStyle = isNight ? "rgba(18, 22, 48, 0.38)" : "rgba(72, 42, 34, 0.16)";
         ctx.fillRect(0, 0, worldW, worldH);
       }
       drawSmartLampHalos(ctx, wz.objects || [], nowMs, isNight, isDusk);
     }
 
-    const f = this.pfishing;
-    if (f?.phase === "combo" && f.combo) {
-      drawReelPanel(ctx, f.combo, this.px * SCALE, this.py * SCALE - 70, this.showTouchControls ? "Tap" : "Space", f.reeling, performance.now());
+    // Floating world particles & text popups
+    for (const p of this.particles) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const sx = Math.round(p.x * SCALE);
+      const sy = Math.round(p.y * SCALE);
+      if (p.text) {
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#1c1420";
+        ctx.fillText(p.text, sx + 1, sy + 1);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, sx, sy);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(sx, sy, 4, 4);
+      }
+      ctx.restore();
     }
 
+    const f = this.pfishing;
+    if (f?.phase === "combo" && f.combo) {
+      drawReelPanel(
+        ctx,
+        f.combo,
+        this.player.x * SCALE,
+        this.player.y * SCALE - 70,
+        this.showTouchControls ? "Tap" : "Space",
+        f.reeling,
+        performance.now()
+      );
+    }
+
+    ctx.restore();
+
+    // Screen-space Mine pitch-black darkness with tiny personal light cone
+    if (this.zoneId === "mine" && this.mineLightCanvas) {
+      const lx = (this.player.x * SCALE - Math.round(camX)) * zoom;
+      const ly = (this.player.y * SCALE - 24 - Math.round(camY)) * zoom;
+      const exitX = (12.5 * MINE_TILE_REN - Math.round(camX)) * zoom;
+      const exitY = (1.6 * MINE_TILE_REN - Math.round(camY)) * zoom;
+      drawMineDarkness(
+        ctx,
+        this.mineLightCanvas,
+        cw,
+        ch,
+        lx,
+        ly,
+        exitX,
+        exitY,
+        zoom,
+        this.hasLantern,
+        this.mineFloor,
+        nowMs
+      );
+    }
+
+    // Screen-space Rain / Snow weather particles outdoors
+    if (!this.zoneId.startsWith("int_") && this.zoneId !== "mine" && (rainy || ws.season === 3)) {
+      this.renderWeatherParticles(ctx, cw, ch, nowMs, ws.season === 3);
+    }
+
+    // Smooth zone transition veil + GBA location card
+    if (this.zoneTransition) {
+      this.renderZoneTransition(ctx, cw, ch, this.zoneTransition);
+    }
+  }
+
+  private drawTargetReticle(ctx: CanvasRenderingContext2D, nowMs: number): void {
+    if (this.activeModal || this.dialogue) return;
+    const { tx, ty } = getTargetTile(this.player);
+    const show =
+      (this.zoneId === "farm" && this.isFarmTile(tx, ty)) ||
+      Boolean(this.heldItemId) ||
+      this.zoneId === "mine";
+    if (!show) return;
+    const pulse = 0.45 + Math.sin(nowMs * 0.007) * 0.2;
+    ctx.save();
+    ctx.strokeStyle = this.heldItemId ? `rgba(110, 232, 165, ${pulse + 0.25})` : `rgba(255, 236, 153, ${pulse})`;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tx * TILE_REN + 2, ty * TILE_REN + 2, TILE_REN - 4, TILE_REN - 4);
+    ctx.restore();
+  }
+
+  private renderWeatherParticles(
+    ctx: CanvasRenderingContext2D,
+    cw: number,
+    ch: number,
+    nowMs: number,
+    isSnow: boolean
+  ): void {
+    ctx.save();
+    if (isSnow) {
+      ctx.fillStyle = "rgba(244, 250, 255, 0.75)";
+      for (let i = 0; i < 64; i++) {
+        const x = ((hash2(i, 1) * cw + nowMs * 0.025 + Math.sin(nowMs * 0.002 + i) * 18) % cw + cw) % cw;
+        const y = ((hash2(i, 2) * ch + nowMs * (0.045 + (i % 3) * 0.015)) % ch + ch) % ch;
+        const sz = i % 3 === 0 ? 4 : 3;
+        ctx.fillRect(Math.round(x), Math.round(y), sz, sz);
+      }
+    } else {
+      ctx.strokeStyle = "rgba(180, 224, 255, 0.46)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < 84; i++) {
+        const x = ((hash2(i, 7) * cw - nowMs * 0.16) % cw + cw) % cw;
+        const y = ((hash2(i, 11) * ch + nowMs * 0.55) % ch + ch) % ch;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 5, y + 14);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private renderZoneTransition(ctx: CanvasRenderingContext2D, cw: number, ch: number, tr: ZoneTransition): void {
+    let veilAlpha = 1;
+    if (tr.phase === "out") veilAlpha = Math.min(1, tr.t / tr.outDur);
+    else if (tr.phase === "in") veilAlpha = Math.max(0, 1 - tr.t / tr.inDur);
+    ctx.save();
+    ctx.fillStyle = `rgba(16, 12, 20, ${(veilAlpha * 0.88).toFixed(3)})`;
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.globalAlpha = Math.max(0, Math.min(1, tr.phase === "hold" ? 1 : veilAlpha));
+    const cardW = Math.min(440, cw - 32);
+    const cardH = 92;
+    const x0 = Math.round((cw - cardW) / 2);
+    const y0 = Math.round((ch - cardH) / 2);
+    ctx.fillStyle = "#2b1c12";
+    ctx.fillRect(x0 - 4, y0 - 4, cardW + 8, cardH + 8);
+    ctx.fillStyle = "#faf0d7";
+    ctx.fillRect(x0, y0, cardW, cardH);
+    ctx.strokeStyle = "#c99858";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x0 + 6, y0 + 6, cardW - 12, cardH - 12);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#8c572b";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(tr.kicker, cw / 2, y0 + 30);
+    ctx.fillStyle = "#2b1c12";
+    ctx.font = "bold 22px Georgia, serif";
+    ctx.fillText(tr.title, cw / 2, y0 + 62);
     ctx.restore();
   }
 
@@ -1894,7 +3682,47 @@ export class GameRuntime {
     return (z.bridges || []).some((b) => b.tx === tx && b.ty === ty);
   }
 
-  private renderOutdoorGround(ctx: CanvasRenderingContext2D, z: WorldZone, nowMs: number): void {
+  /** Renders static terrain into an offscreen cache per zone (rebuilt only on first visit) + live water glints. */
+  private renderOutdoorGroundCached(
+    ctx: CanvasRenderingContext2D,
+    z: WorldZone,
+    nowMs: number,
+    seasonIdx: number
+  ): void {
+    const cacheKey = `${z.id}:${seasonIdx}`;
+    let cached = this.groundCache.get(cacheKey);
+    if (!cached) {
+      cached = document.createElement("canvas");
+      cached.width = z.width * TILE_REN;
+      cached.height = z.height * TILE_REN;
+      const g = cached.getContext("2d")!;
+      g.imageSmoothingEnabled = false;
+      this.paintStaticOutdoorGround(g, z);
+      this.groundCache.set(cacheKey, cached);
+    }
+    ctx.drawImage(cached, 0, 0);
+
+    // Lightweight animated water glints only on water tiles
+    for (let ty = 0; ty < z.height; ty++) {
+      for (let tx = 0; tx < z.width; tx++) {
+        if (
+          z.vx?.[ty]?.[tx] === 0 &&
+          z.vx?.[ty]?.[tx + 1] === 0 &&
+          z.vx?.[ty + 1]?.[tx] === 0 &&
+          z.vx?.[ty + 1]?.[tx + 1] === 0 &&
+          !this.isBridgeAt(z, tx, ty)
+        ) {
+          const phase = (nowMs * 0.002 + hash2(tx * 13, ty * 29) * 6.28) % 6.28;
+          if (Math.sin(phase) > 0.72 && hash2(tx + 5, ty + 19) < 0.35) {
+            ctx.fillStyle = "#c4eeff";
+            ctx.fillRect(tx * TILE_REN + 8 + Math.floor(hash2(tx, ty + 3) * 14), ty * TILE_REN + 12, 4, 2);
+          }
+        }
+      }
+    }
+  }
+
+  private paintStaticOutdoorGround(ctx: CanvasRenderingContext2D, z: WorldZone): void {
     const wangRetro = this.images.get("terrain_wang81_retro");
     const stoneRetro = this.images.get("stone_bevel_retro");
     const extrasRetro = this.images.get("terrain_extras_retro");
@@ -1976,15 +3804,7 @@ export class GameRuntime {
           }
         }
 
-        if (tl === 0 && tr === 0 && bl === 0 && br === 0 && !this.isBridgeAt(z, tx, ty)) {
-          const phase = (nowMs * 0.002 + hash2(tx * 13, ty * 29) * 6.28) % 6.28;
-          if (Math.sin(phase) > 0.72 && hash2(tx + 5, ty + 19) < 0.35) {
-            ctx.fillStyle = "#c4eeff";
-            ctx.fillRect(px + 8 + Math.floor(hash2(tx, ty + 3) * 14), py + 12, 4, 2);
-          }
-        }
-
-        if (tl === 1 && tr === 1 && bl === 1 && br === 1 && !pKind && !this.isFarmTile(tx, ty) && !z.stone?.[ty]?.[tx]) {
+        if (tl === 1 && tr === 1 && bl === 1 && br === 1 && !pKind && !(z.id === "farm" && this.isFarmTile(tx, ty)) && !z.stone?.[ty]?.[tx]) {
           const hGrass = hash2(tx + 99, ty + 31);
           if (hGrass < 0.08 && extrasRetro) {
             const fCol = hash2(tx + 7, ty + 13) < 0.5 ? 4 : 5;
@@ -2008,7 +3828,17 @@ export class GameRuntime {
           const mask = (n ? 1 : 0) | (e ? 2 : 0) | (s ? 4 : 0) | (w ? 8 : 0);
           const sv = Math.floor(hash2(tx + 17, ty + 53) * 4);
           const bIdx = sv * 16 + mask;
-          ctx.drawImage(stoneRetro, (bIdx % 4) * TILE_REN, Math.floor(bIdx / 4) * TILE_REN, TILE_REN, TILE_REN, px, py, TILE_REN, TILE_REN);
+          ctx.drawImage(
+            stoneRetro,
+            (bIdx % 4) * TILE_REN,
+            Math.floor(bIdx / 4) * TILE_REN,
+            TILE_REN,
+            TILE_REN,
+            px,
+            py,
+            TILE_REN,
+            TILE_REN
+          );
         }
       }
     }
@@ -2062,67 +3892,102 @@ export class GameRuntime {
     }
   }
 
-  private renderFarmPlots(ctx: CanvasRenderingContext2D, nowMs: number): void {
+  // FIXED P0 BUG: compare wateredUntilMs against Unix epoch `nowReal`, NOT rAF `nowMs`!
+  private renderFarmPlots(
+    ctx: CanvasRenderingContext2D,
+    nowPerf: number,
+    nowReal: number,
+    rainActive: boolean
+  ): void {
     const extrasRetro = this.images.get("terrain_extras_retro");
     const cropsImg = this.images.get("crops");
-    const rainActive = isRainActive(this.nowWorldMs()) && weeklyState(this.nowWorldMs()).season !== 3;
 
     for (const [key, p] of Object.entries(this.plots)) {
-      if (!p.tilled) continue;
       const [txStr, tyStr] = key.split(",");
       const tx = Number(txStr);
       const ty = Number(tyStr);
-      const wet = p.wateredUntilMs > nowMs || rainActive;
+
+      if (!p.tilled) {
+        if (p.tillWork && p.tillWork > 0 && extrasRetro) {
+          ctx.save();
+          ctx.globalAlpha = 0.25 + (0.5 * p.tillWork) / TILL_WORK;
+          ctx.drawImage(extrasRetro, 2 * TILE_REN, 0, TILE_REN, TILE_REN, tx * TILE_REN, ty * TILE_REN, TILE_REN, TILE_REN);
+          ctx.restore();
+        }
+        continue;
+      }
+
+      const wet = p.wateredUntilMs > nowReal || rainActive;
       if (extrasRetro) {
-        ctx.drawImage(extrasRetro, (wet ? 3 : 2) * TILE_REN, 0, TILE_REN, TILE_REN, tx * TILE_REN, ty * TILE_REN, TILE_REN, TILE_REN);
+        ctx.drawImage(
+          extrasRetro,
+          (wet ? 3 : 2) * TILE_REN,
+          0,
+          TILE_REN,
+          TILE_REN,
+          tx * TILE_REN,
+          ty * TILE_REN,
+          TILE_REN,
+          TILE_REN
+        );
       } else {
         ctx.fillStyle = wet ? "#5c3b24" : "#8b5e3c";
         ctx.fillRect(tx * TILE_REN + 2, ty * TILE_REN + 2, TILE_REN - 4, TILE_REN - 4);
       }
+
+      if (p.fertile) {
+        ctx.fillStyle = "rgba(58, 34, 14, 0.5)";
+        for (const [dx, dy] of [
+          [6, 7],
+          [18, 5],
+          [11, 16],
+          [24, 20],
+          [7, 24],
+          [20, 13],
+        ]) {
+          ctx.fillRect(tx * TILE_REN + dx, ty * TILE_REN + dy, 3, 2);
+        }
+      }
+
       if (p.crop && cropsImg) {
         const keyF = `${p.crop.type}-${p.crop.stage}`;
         const cf = this.catalogSheets.crops?.frames?.[keyF];
         if (cf) {
           ctx.drawImage(cropsImg, cf.x, cf.y, cf.w, cf.h, tx * TILE_REN, ty * TILE_REN - 8, cf.w * SCALE, cf.h * SCALE);
         }
+        // Subtle golden ready-to-harvest sparkle on ripe crops
+        if (p.crop.stage >= 3 && Math.sin(nowPerf * 0.008 + tx * 3 + ty * 7) > 0.35) {
+          ctx.fillStyle = "#ffe97f";
+          ctx.fillRect(tx * TILE_REN + 14, ty * TILE_REN - 6, 4, 4);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(tx * TILE_REN + 15, ty * TILE_REN - 5, 2, 2);
+        }
       }
     }
   }
 
   private renderMine(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = "#2b2733";
-    ctx.fillRect(0, 0, 24 * TILE_REN, 18 * TILE_REN);
-    ctx.fillStyle = "#484254";
-    ctx.fillRect(TILE_REN, TILE_REN, 22 * TILE_REN, 16 * TILE_REN);
+    const natureImg = this.images.get("nature");
+    const rockFrame = this.catalogSheets.nature?.frames?.["rock-big"];
+    const nowPerf = performance.now();
 
-    ctx.fillStyle = "#b58b52";
-    ctx.fillRect(11 * TILE_REN, 1 * TILE_REN, 3 * TILE_REN, 2 * TILE_REN);
-    ctx.fillStyle = "#3a2514";
-    for (let i = 0; i < 4; i++) {
-      ctx.fillRect(11 * TILE_REN + 4, 1 * TILE_REN + i * 14, 3 * TILE_REN - 8, 4);
+    if (!this.mineLayoutData) {
+      this.buildMineFloor();
+    }
+    if (this.mineLayoutData) {
+      drawMineCavern(ctx, this.mineLayoutData, this.mineFloor, this.mineLadder, nowPerf, this.mineDeepestFloor);
     }
 
-    if (this.mineLadder) {
-      ctx.fillStyle = "#c99652";
-      ctx.fillRect(this.mineLadder.tx * TILE_REN + 4, this.mineLadder.ty * TILE_REN + 4, 24, 24);
-      ctx.fillStyle = "#1a141f";
-      ctx.fillRect(this.mineLadder.tx * TILE_REN + 10, this.mineLadder.ty * TILE_REN + 8, 12, 16);
-    }
+    this.drawTargetReticle(ctx, nowPerf);
 
+    const drawables: Array<{ sortY: number; draw: () => void }> = [];
     for (const r of this.mineRocks) {
-      const rx = r.tx * TILE_REN;
-      const ry = r.ty * TILE_REN;
-      ctx.fillStyle = "#221f28";
-      ctx.fillRect(rx + 4, ry + 6, 24, 22);
-      ctx.fillStyle = r.kind === "ore" ? "#7a85a8" : "#6c6d78";
-      ctx.fillRect(rx + 6, ry + 8, 20, 16);
-      if (r.kind === "ore") {
-        ctx.fillStyle = "#e8c456";
-        ctx.fillRect(rx + 10, ry + 12, 6, 4);
-        ctx.fillRect(rx + 18, ry + 16, 4, 4);
-      }
+      drawables.push({
+        sortY: (r.ty + 1) * TILE_REN,
+        draw: () => drawMineRockNode(ctx, r, this.mineFloor, natureImg, rockFrame),
+      });
     }
-    this.drawEntitiesSorted(ctx, performance.now(), true, []);
+    this.drawEntitiesSorted(ctx, nowPerf, true, drawables);
   }
 
   private drawPickupSprite(ctx: CanvasRenderingContext2D, o: WorldObject, nowMs: number): void {
@@ -2139,7 +4004,6 @@ export class GameRuntime {
       const frame = this.catalogSheets[sp.sheet]?.frames?.[sp.frame];
       if (img && frame) {
         ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, sx, sy, frame.w * SCALE, frame.h * SCALE);
-        return;
       }
     }
   }
@@ -2148,6 +4012,14 @@ export class GameRuntime {
     if (!o.sheet || !o.frame) return;
     const sx = Math.round(o.x * SCALE);
     const sy = Math.round(o.y * SCALE);
+    if (o.sheet === "fences") {
+      const fenceImg = this.images.get("fences_retro");
+      const rect = getRetroFenceRect(this.retroFenceSheet, o.frame);
+      if (fenceImg && rect) {
+        ctx.drawImage(fenceImg, rect.sx, rect.sy, rect.sw, rect.sh, sx, sy, rect.dw, rect.dh);
+      }
+      return;
+    }
     let frameName = o.frame;
     if (frameName === "fountain-grand") {
       frameName = Math.floor(nowMs / 280) % 2 === 0 ? "fountain-grand-a" : "fountain-grand-b";
@@ -2188,6 +4060,55 @@ export class GameRuntime {
     }
   }
 
+  public getItemIconData(
+    itemId: string
+  ): { img: HTMLImageElement | HTMLCanvasElement; frame: SheetFrame } | null {
+    const toolFrames: Record<string, string> = {
+      "tool:hoe": "tool-hoe",
+      "tool:water": "tool-watering-can",
+      "tool:sickle": "tool-sickle",
+      "tool:axe": "tool-axe",
+      "tool:pick": "tool-hammer",
+      "tool:rod": "tool-rod",
+      "tool:seed": "tool-seeds",
+    };
+    if (toolFrames[itemId]) {
+      const img = this.images.get("tools");
+      const frame = this.catalogSheets.tools?.frames?.[toolFrames[itemId]];
+      return img && frame ? { img, frame } : null;
+    }
+    if (itemId === "wood") {
+      const img = this.images.get("nature");
+      const frame = this.catalogSheets.nature?.frames?.["branch"];
+      return img && frame ? { img, frame } : null;
+    }
+    if (itemId === "stone") {
+      const img = this.images.get("nature");
+      const frame = this.catalogSheets.nature?.frames?.["rock-small"];
+      return img && frame ? { img, frame } : null;
+    }
+    if (itemId === "fodder") {
+      const img = this.images.get("tools");
+      const frame = this.catalogSheets.tools?.frames?.["item-fodder"];
+      return img && frame ? { img, frame } : null;
+    }
+    if (itemId.startsWith("seed:")) {
+      const cropId = itemId.slice(5);
+      const cropImg = this.images.get("crops");
+      const cropFrame = this.catalogSheets.crops?.frames?.[`${cropId}-3`];
+      if (cropImg && cropFrame) return { img: cropImg, frame: cropFrame };
+      const img = this.images.get("tools");
+      const frame = this.catalogSheets.tools?.frames?.["tool-seeds"];
+      return img && frame ? { img, frame } : null;
+    }
+    const def = ITEMS[itemId];
+    if (!def) return null;
+    const img = this.images.get(def.sheet);
+    const frames = this.catalogSheets[def.sheet]?.frames;
+    const frame = frames?.[itemId] || frames?.[def.frame];
+    return img && frame ? { img, frame } : null;
+  }
+
   public getFarmerPreviewSheet(gender: "female" | "male", outfitIdx: number): HTMLImageElement | null {
     const key = `farmer_${gender === "male" ? "m" : "f"}_${((outfitIdx % 3) + 3) % 3}`;
     return this.images.get(key) || this.images.get("farmer_f_0") || null;
@@ -2214,7 +4135,7 @@ export class GameRuntime {
     extras: Array<{ sortY: number; draw: () => void }>
   ): void {
     const queue = [...extras];
-    queue.push({ sortY: this.py * SCALE, draw: () => this.drawPlayer(ctx, nowMs) });
+    queue.push({ sortY: this.player.y * SCALE, draw: () => this.drawPlayer(ctx, nowMs) });
 
     for (const n of this.activeNpcs) {
       queue.push({ sortY: n.y * SCALE, draw: () => this.drawNpc(ctx, n, nowMs) });
@@ -2235,19 +4156,19 @@ export class GameRuntime {
   }
 
   private drawPlayer(ctx: CanvasRenderingContext2D, nowMs: number): void {
-    const x = Math.round(this.px * SCALE);
-    const y = Math.round(this.py * SCALE);
+    const x = Math.round(this.player.x * SCALE);
+    const y = Math.round(this.player.y * SCALE);
 
     ctx.fillStyle = "rgba(25, 20, 15, 0.28)";
     ctx.beginPath();
-    ctx.ellipse(x, y + 2, 13, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 1, 13, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     const key = `farmer_${this.gender === "male" ? "m" : "f"}_${((this.outfitIdx % 3) + 3) % 3}`;
     const img = this.images.get(key) || this.images.get("farmer_f_0");
 
-    const dirRow = { down: 0, up: 1, right: 2, left: 3 }[this.pdir];
-    const moving = this.pwalkPhase > 0;
+    const dirRow = { down: 0, up: 1, right: 2, left: 3 }[this.player.dir];
+    const moving = this.player.moving;
 
     const toolFrameMap: Record<ToolKey, string> = {
       hoe: "tool-hoe",
@@ -2262,24 +4183,62 @@ export class GameRuntime {
     const toolFrame = toolFrameMap[this.activeTool];
     const tf = this.catalogSheets.tools?.frames?.[toolFrame];
     const actionProg = this.pswingTimer > 0 ? 1 - this.pswingTimer / this.pswingMax : null;
-    const fishing = this.pswingTimer <= 0 ? this.pfishing : null; // line goes out once the cast swing ends
+    const fishing = this.pswingTimer <= 0 ? this.pfishing : null;
+    const carrying = Boolean(this.heldItemId && !fishing && actionProg === null);
+
     const pose = fishing
-      ? farmerFishingPose(this.pdir, fishing.phase !== "wait") // rod jerks up on the bite and stays up while landing it
-      : farmerToolPose(toolFrame, this.pdir, actionProg, moving, nowMs);
+      ? farmerFishingPose(this.player.dir, fishing.phase !== "wait")
+      : farmerToolPose(toolFrame, this.player.dir, actionProg, moving, nowMs, this.player.running);
+    const bodyStateRow = carrying ? (moving ? 4 : 3) : pose.stateRow;
+
     const drawTool = () => {
-      if (!toolImg || !tf) return;
-      drawFarmerTool(ctx, toolImg, tf, toolFrame, pose, x, y, this.pdir);
+      if (carrying || !toolImg || !tf) return;
+      drawFarmerTool(ctx, toolImg, tf, toolFrame, pose, x, y, this.player.dir);
       if (fishing) {
-        drawFishingLine(ctx, pose, x, y, this.pdir, fishing.wx * SCALE, fishing.wy * SCALE, fishing.phase === "bite", fishing.phase !== "wait", nowMs);
+        drawFishingLine(
+          ctx,
+          pose,
+          x,
+          y,
+          this.player.dir,
+          fishing.wx * SCALE,
+          fishing.wy * SCALE,
+          fishing.phase === "bite",
+          fishing.phase !== "wait",
+          nowMs
+        );
       } else if (actionProg !== null && this.activeTool === "water" && this.pwaterTarget) {
-        drawWaterDroplets(ctx, pose, x, y, this.pdir, actionProg, this.pwaterTarget.x * SCALE, this.pwaterTarget.y * SCALE);
+        drawWaterDroplets(
+          ctx,
+          pose,
+          x,
+          y,
+          this.player.dir,
+          actionProg,
+          this.pwaterTarget.x * SCALE,
+          this.pwaterTarget.y * SCALE
+        );
       }
     };
 
     if (pose.behind) drawTool();
     if (img) {
-      ctx.drawImage(img, pose.col * 24, (pose.stateRow * 4 + dirRow) * 32, 24, 32, x - 24, y - 62, 48, 64);
+      ctx.drawImage(img, pose.col * 24, (bodyStateRow * 4 + dirRow) * 32, 24, 32, x - 24, y - 62, 48, 64);
     }
+
+    // Held item overhead (matches 8765 carry sprite!)
+    if (carrying && this.heldItemId) {
+      const def = ITEMS[this.heldItemId];
+      if (def) {
+        const hiImg = this.images.get(def.sheet);
+        const hiFrame = this.catalogSheets[def.sheet]?.frames?.[def.frame];
+        if (hiImg && hiFrame) {
+          const bob = (bodyStateRow === 3 && pose.col === 1) || (bodyStateRow === 4 && pose.col % 2 === 0) ? 2 : 0;
+          ctx.drawImage(hiImg, hiFrame.x, hiFrame.y, hiFrame.w, hiFrame.h, x - 16, y - 82 + bob, hiFrame.w * SCALE, hiFrame.h * SCALE);
+        }
+      }
+    }
+
     if (!pose.behind) drawTool();
   }
 
@@ -2297,11 +4256,11 @@ export class GameRuntime {
     let dir = n.dir;
     if (this.dialogue?.npcId === c.id) {
       dir =
-        this.pdir === "down"
+        this.player.dir === "down"
           ? "up"
-          : this.pdir === "up"
+          : this.player.dir === "up"
           ? "down"
-          : this.pdir === "left"
+          : this.player.dir === "left"
           ? "right"
           : "left";
     }
@@ -2334,24 +4293,31 @@ export class GameRuntime {
   }
 
   private drawFarmAnimal(ctx: CanvasRenderingContext2D, a: FarmAnimal, nowMs: number): void {
-    const sheetName = a.kind === "cow" ? "cow_white" : "chicken_white";
+    const sheetName = a.sheet || (a.kind === "cow" ? "cow_white" : a.kind === "chicken" ? "chicken_white" : "animals_exp");
     const sheet = this.catalogSheets[sheetName];
     const img = this.images.get(sheetName);
     const moving = Math.hypot(a.vx, a.vy) > 0.5;
     const animBit = Math.floor(nowMs / (moving ? 220 : 480)) % 2 ? "b" : "a";
-    const pref = a.kind === "cow" ? "cow" : "hen";
+    const pref = a.kind === "cow" ? "cow" : a.kind === "chicken" ? "hen" : a.kind;
     const frameName = `${pref}-${a.dir}-${moving ? "walk" : "idle"}-${animBit}`;
-    const frame = sheet?.frames?.[frameName] || (Object.values(sheet?.frames || {})[0] as CatalogFrame | undefined);
+    const frame =
+      sheet?.frames?.[frameName] ||
+      sheet?.frames?.[`${pref}-${a.dir}-idle-a`] ||
+      (Object.values(sheet?.frames || {})[0] as CatalogFrame | undefined);
     const x = Math.round(a.x * SCALE);
     const y = Math.round(a.y * SCALE);
     ctx.fillStyle = "rgba(25, 20, 15, 0.25)";
     ctx.beginPath();
-    ctx.ellipse(x, y + 2, a.kind === "cow" ? 20 : 10, a.kind === "cow" ? 6 : 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y + 2, a.kind === "chicken" ? 10 : 18, a.kind === "chicken" ? 4 : 6, 0, 0, Math.PI * 2);
     ctx.fill();
     if (img && frame) {
-      const offX = a.kind === "cow" ? 32 : 16;
-      const offY = a.kind === "cow" ? 52 : 28;
-      ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, x - offX, y - offY, frame.w * SCALE, frame.h * SCALE);
+      const w = frame.w * SCALE;
+      const h = frame.h * SCALE;
+      ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, Math.round(x - w / 2), Math.round(y - h + 6), w, h);
+    }
+    if (a.produceReady && a.kind !== "horse") {
+      ctx.fillStyle = "#ffe97f";
+      ctx.fillRect(x - 2, y - 48 + Math.round(Math.sin(nowMs * 0.006 + a.x) * 2), 4, 4);
     }
   }
 
@@ -2365,27 +4331,6 @@ export class GameRuntime {
     }, 3600);
   }
 
-  private playTone(freq: number, dur: number, type: OscillatorType): void {
-    if (this.muted) return;
-    try {
-      if (!this.audioCtx) {
-        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (!AC) return;
-        this.audioCtx = new AC();
-      }
-      const osc = this.audioCtx.createOscillator();
-      const gain = this.audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.06, this.audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(this.audioCtx.destination);
-      osc.start();
-      osc.stop(this.audioCtx.currentTime + dur);
-    } catch {}
-  }
-
   private saveLocal(): void {
     try {
       localStorage.setItem(
@@ -2395,6 +4340,11 @@ export class GameRuntime {
           gender: this.gender,
           outfitIdx: this.outfitIdx,
           needsCharCreator: this.needsCharCreator,
+          zoneId: this.zoneId,
+          ptx: this.player.tx,
+          pty: this.player.ty,
+          pdir: this.player.dir,
+          cosmeticShiftMs: this.cosmeticShiftMs,
           houseTier: this.houseTier,
           gold: this.gold,
           wood: this.wood,
@@ -2402,11 +4352,28 @@ export class GameRuntime {
           fodder: this.fodder,
           stamina: this.stamina,
           water: this.water,
+          hasLantern: this.hasLantern,
+          mineDeepestFloor: this.mineDeepestFloor,
+          heldItemId: this.heldItemId,
           bag: this.bag,
           tools: this.tools,
           plots: this.plots,
+          sprinklers: this.sprinklers,
           hearts: this.hearts,
+          relationships: this.relationships,
+          talkedToday: this.talkedToday,
+          chattedToday: this.chattedToday,
+          giftedToday: this.giftedToday,
+          rewardedNpcs: this.rewardedNpcs,
+          hotSpringUtcDay: this.hotSpringUtcDay,
+          animalLastUtcDay: this.animalLastUtcDay,
+          farmAnimals: this.farmAnimals,
+          pickupsUtcDay: this.pickupsUtcDay,
+          collectedPickups: this.collectedPickups,
           muted: this.muted,
+          musicEnabled: this.musicEnabled,
+          musicVolume: this.musicVolume,
+          musicPrefVersion: 2,
           showTouchControls: this.showTouchControls,
         })
       );
@@ -2422,6 +4389,11 @@ export class GameRuntime {
       if (d.gender === "male" || d.gender === "female") this.gender = d.gender;
       if (typeof d.outfitIdx === "number") this.outfitIdx = d.outfitIdx;
       if (typeof d.needsCharCreator === "boolean") this.needsCharCreator = d.needsCharCreator;
+      if (typeof d.zoneId === "string" && d.zoneId !== "mine") this.zoneId = d.zoneId;
+      if (typeof d.ptx === "number") this.player.tx = Math.floor(d.ptx);
+      if (typeof d.pty === "number") this.player.ty = Math.floor(d.pty);
+      if (d.pdir === "up" || d.pdir === "down" || d.pdir === "left" || d.pdir === "right") this.player.dir = d.pdir;
+      if (typeof d.cosmeticShiftMs === "number") this.cosmeticShiftMs = d.cosmeticShiftMs;
       if (typeof d.houseTier === "number") this.houseTier = Math.max(1, Math.min(4, d.houseTier));
       if (typeof d.gold === "number") this.gold = d.gold;
       if (typeof d.wood === "number") this.wood = d.wood;
@@ -2429,13 +4401,44 @@ export class GameRuntime {
       if (typeof d.fodder === "number") this.fodder = d.fodder;
       if (typeof d.stamina === "number") this.stamina = d.stamina;
       if (typeof d.water === "number") this.water = d.water;
+      if (typeof d.hasLantern === "boolean") this.hasLantern = d.hasLantern;
+      if (typeof d.mineDeepestFloor === "number" && Number.isFinite(d.mineDeepestFloor)) {
+        this.mineDeepestFloor = Math.max(1, Math.min(MINE_MAX_FLOOR, Math.floor(d.mineDeepestFloor)));
+      }
+      if (typeof d.heldItemId === "string" || d.heldItemId === null) this.heldItemId = d.heldItemId;
       if (d.bag && typeof d.bag === "object" && Array.isArray((d.bag as BagState).slots)) {
         this.bag = d.bag as BagState;
       }
-      if (d.tools && typeof d.tools === "object") this.tools = d.tools as Record<string, number>;
+      if (d.tools && typeof d.tools === "object") this.tools = { ...this.tools, ...(d.tools as Record<string, number>) };
       if (d.plots && typeof d.plots === "object") this.plots = d.plots as Record<string, PlotData>;
-      if (d.hearts && typeof d.hearts === "object") this.hearts = d.hearts as Record<string, number>;
+      if (d.sprinklers && typeof d.sprinklers === "object") this.sprinklers = d.sprinklers as Record<string, string>;
+      if (d.hearts && typeof d.hearts === "object") {
+        // Sanitize any NaN/null hearts from older broken builds!
+        const cleaned: Record<string, number> = {};
+        for (const [k, v] of Object.entries(d.hearts as Record<string, unknown>)) {
+          cleaned[k] = typeof v === "number" && Number.isFinite(v) ? v : 0;
+        }
+        this.hearts = cleaned;
+      }
+      if (d.relationships && typeof d.relationships === "object") {
+        this.relationships = d.relationships as Record<string, "friend" | "dating" | "married">;
+      }
+      if (d.talkedToday && typeof d.talkedToday === "object") this.talkedToday = d.talkedToday as Record<string, number>;
+      if (d.chattedToday && typeof d.chattedToday === "object") this.chattedToday = d.chattedToday as Record<string, number>;
+      if (d.giftedToday && typeof d.giftedToday === "object") this.giftedToday = d.giftedToday as Record<string, number>;
+      if (d.rewardedNpcs && typeof d.rewardedNpcs === "object") this.rewardedNpcs = d.rewardedNpcs as Record<string, boolean>;
+      if (typeof d.hotSpringUtcDay === "number") this.hotSpringUtcDay = d.hotSpringUtcDay;
+      if (typeof d.animalLastUtcDay === "number") this.animalLastUtcDay = d.animalLastUtcDay;
+      if (Array.isArray(d.farmAnimals) && d.farmAnimals.length > 0) this.farmAnimals = d.farmAnimals as FarmAnimal[];
+      if (typeof d.pickupsUtcDay === "number") this.pickupsUtcDay = d.pickupsUtcDay;
+      if (d.collectedPickups && typeof d.collectedPickups === "object") this.collectedPickups = d.collectedPickups as Record<string, boolean>;
       if (typeof d.muted === "boolean") this.muted = d.muted;
+      if (d.musicPrefVersion === 2 && typeof d.musicEnabled === "boolean") {
+        this.musicEnabled = d.musicEnabled;
+      }
+      if (typeof d.musicVolume === "number" && Number.isFinite(d.musicVolume)) {
+        this.musicVolume = Math.max(0, Math.min(1, d.musicVolume));
+      }
       if (typeof d.showTouchControls === "boolean") this.showTouchControls = d.showTouchControls;
     } catch {}
   }
@@ -2443,6 +4446,103 @@ export class GameRuntime {
   private emit(): void {
     this.snapshotCache = this.buildSnapshot();
     for (const fn of this.listeners) fn();
+  }
+
+  private computeInteractHint(curZ: WorldZone | LegacyInteriorZone): string | null {
+    const { tx, ty, key, cx: wx, cy: wy } = getTargetTile(this.player);
+    const heldDef = this.heldItemId && bagCount(this.bag, this.heldItemId) > 0 ? ITEMS[this.heldItemId] : null;
+    const objects = (curZ?.objects || []) as WorldObject[];
+
+    // Context-aware held item actions take priority
+    if (this.heldItemId && heldDef) {
+      if (this.zoneId === "farm" && heldDef.place && this.isFarmTile(tx, ty)) {
+        return heldDef.place === "compost"
+          ? `E: Apply ${heldDef.label} to soil`
+          : `E: Place ${heldDef.label} on soil`;
+      }
+      const shipBin = objects.find((o) => o.frame === "shipping-bin" && Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 30);
+      if (shipBin && heldDef.price) {
+        return `E: Ship 1x ${heldDef.label} (+${heldDef.price} G)`;
+      }
+      if (this.zoneId === "harbor" && this.heldItemId.startsWith("fish-")) {
+        const finn = this.activeNpcs.find((n) => n.char.id === "finn" && Math.hypot(n.x - this.player.x, n.y - this.player.y) < 42);
+        if (finn) {
+          return `E: Sell ${heldDef.label} to ${finn.char.name} (+${heldDef.price + 20} G)`;
+        }
+      }
+    }
+
+    const nearNpc = this.findNearestNpc(38);
+    if (nearNpc) {
+      return heldDef ? `E: Gift ${heldDef.label} to ${nearNpc.char.name}` : `E: Talk to ${nearNpc.char.name}`;
+    }
+
+    const nearPickup = objects.find(
+      (o) =>
+        Boolean(o.pickupItemId) &&
+        !o.collected &&
+        Math.hypot(o.x + 8 - this.player.x, o.y + 8 - this.player.y) < 28
+    );
+    if (nearPickup) return `E: Pick up ${nearPickup.pickupLabel || "Item"}`;
+
+    const nearAnimal = this.farmAnimals.find(
+      (a) => a.zone === this.zoneId && Math.hypot(a.x - this.player.x, a.y - this.player.y) < 30
+    );
+    if (nearAnimal) {
+      return nearAnimal.produceReady && nearAnimal.kind !== "horse"
+        ? `E: Pet & Collect from ${nearAnimal.name}`
+        : `E: Pet ${nearAnimal.name}`;
+    }
+
+    if (this.zoneId === "farm") {
+      const plot = this.plots[key];
+      if (plot?.crop && plot.crop.stage >= 3) {
+        return `E: Harvest ${CROPS[plot.crop.type]?.name || "Crop"}`;
+      }
+    }
+
+    for (const o of objects) {
+      if (Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 28) {
+        if (o.frame === "shipping-bin") return "E: Ship Produce";
+        if (o.frame === "well") return "E: Refill Watering Can";
+        if (o.frame === "workbench" || o.kind === "workbench") return "E: Open Workbench";
+        if (o.hotspring) return "E: Soak in Hot Spring (+50 STA)";
+        if (o.sign) return "E: Read Signpost";
+      }
+    }
+
+    if (this.zoneId.startsWith("int_")) {
+      const iz = this.interiors[this.zoneId];
+      for (const f of iz?.furniture || []) {
+        if (tx >= f.tx && tx < f.tx + (f.w || 1) && ty >= f.ty && ty < f.ty + (f.h || 1)) {
+          if (f.sleep || String(f.kind || "").startsWith("bed")) return "E: Rest in Bed";
+          if (f.mirror) return "E: Change Appearance";
+          if (f.kind === "kitchen") return "E: Brew Cottage Tea (+20 STA)";
+          if (f.shop) return `E: Browse ${f.label || "Shop"}`;
+          if (f.bookIdx !== undefined || f.read) return "E: Read Book";
+          if (f.ledger) return "E: Read Town Ledger";
+        }
+      }
+    }
+
+    const doorExit = (curZ.exits || []).find(
+      (ex) => ex.to.startsWith("int_") && tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1
+    );
+    if (doorExit) return `E: Enter ${this.interiors[doorExit.to]?.name || "Building"}`;
+
+    if (this.isTargetingMineElevator(tx, ty)) {
+      return "E: Use Mine Elevator";
+    }
+
+    if (this.zoneId === "mine" && this.mineLadder && Math.abs(tx - this.mineLadder.tx) <= 1 && Math.abs(ty - this.mineLadder.ty) <= 1) {
+      return `E: Descend to Mine B${this.mineFloor + 1}`;
+    }
+
+    if (heldDef?.use?.stamina) {
+      return `E: Eat ${heldDef.label} (+${heldDef.use.stamina} STA)`;
+    }
+
+    return null;
   }
 
   private buildSnapshot(): HudSnapshot {
@@ -2453,22 +4553,6 @@ export class GameRuntime {
     const mm = String(Math.floor(min % 60)).padStart(2, "0");
     const curZ = this.currentZone();
     const isInterior = this.zoneId.startsWith("int_");
-    const nearNpc = this.findNearestNpc(34);
-    let interactHint: string | null = null;
-    if (nearNpc) {
-      interactHint = `E: Talk to ${nearNpc.char.name}`;
-    } else {
-      const nearPickup = (curZ?.objects || []).find(
-        (o) =>
-          Boolean((o as WorldObject).pickupItemId) &&
-          !(o as WorldObject).collected &&
-          Math.hypot((o as WorldObject).x + 8 - this.px, (o as WorldObject).y + 8 - this.py) < 28
-      ) as WorldObject | undefined;
-      if (nearPickup) {
-        interactHint = `E: Pick up ${nearPickup.pickupLabel || "Item"}`;
-      }
-    }
-
     const rainy = isRainActive(nowReal);
     const weather = ws.season === 3 ? (rainy ? "Snowy" : "Crisp") : rainy ? "Rainy" : "Sunny";
 
@@ -2501,23 +4585,34 @@ export class GameRuntime {
       fodder: this.fodder,
       activeTool: this.activeTool,
       selectedSeed: this.selectedSeed,
+      heldItemId: this.heldItemId,
+      hasLantern: this.hasLantern,
       bagSlots: [...this.bag.slots],
       bagCap: bagSize(this.bag),
       bagTier: this.bag.tier,
       tools: { ...this.tools },
       hearts: { ...this.hearts },
+      relationships: { ...this.relationships },
       talkedToday: { ...this.talkedToday },
       playerName: this.playerName,
       gender: this.gender,
       outfitIdx: this.outfitIdx,
       muted: this.muted,
+      musicEnabled: this.musicEnabled,
+      musicVolume: this.musicVolume,
       showTouchControls: this.showTouchControls,
+      mobileRunning: this.mobileRunning,
       session: this.session,
+      activeFarmLabel: this.activeFarmLabel,
+      accessibleFarms: [...this.accessibleFarms],
+      mailbox: [...this.mailbox],
       activeModal: this.activeModal,
       shopContext: this.shopContext,
       dialogue: this.dialogue,
-      interactHint,
+      interactHint: this.computeInteractHint(curZ),
       mineFloor: this.mineFloor,
+      mineMaxFloor: this.mineMaxFloor,
+      mineDeepestFloor: this.mineDeepestFloor,
       toasts: [...this.toasts],
       needsCharCreator: this.needsCharCreator,
     };

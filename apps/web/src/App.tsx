@@ -7,6 +7,7 @@ import {
   BagModal,
   CharCreatorModal,
   FriendsModal,
+  MineElevatorModal,
   SettingsModal,
   SleepModal,
 } from "./ui/modals/CoreModals.js";
@@ -41,6 +42,7 @@ export function App() {
       <ShopModal snap={snap} />
       <CharCreatorModal snap={snap} />
       <SleepModal snap={snap} />
+      <MineElevatorModal snap={snap} />
       <MarketModal snap={snap} />
       <RentalsModal snap={snap} />
       <WalletBridgeModal snap={snap} />

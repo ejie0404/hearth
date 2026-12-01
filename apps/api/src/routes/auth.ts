@@ -28,7 +28,8 @@ export function registerAuthRoutes(app: FastifyInstance, store: HearthStore) {
     }
     const account = store.getOrCreateAccountByWallet(body.walletPubkey, {
       displayName: body.displayName,
-      seedStarterDemoAssets: true,
+      seedStarterDemoAssets: store.config.seedDemoAssetsOnSiws,
+      isDemo: false,
     });
     const token = signJwt({ sub: account.id, wallet: account.primary_wallet_pubkey }, store.config.jwtSecret);
     return {
@@ -42,13 +43,29 @@ export function registerAuthRoutes(app: FastifyInstance, store: HearthStore) {
     };
   });
 
-  /** 1-click Devnet Demo Wallet login for local testing without a browser extension. */
-  app.post("/v1/auth/demo", async (req) => {
+  /**
+   * 1-click Devnet Demo Wallet login for local testing without a browser extension.
+   * Disabled in production and strictly blocked from impersonating any real SIWS wallet.
+   */
+  app.post("/v1/auth/demo", async (req, reply) => {
+    if (!store.config.allowDemoAuth) {
+      return reply.code(403).send({ error: "DEMO_AUTH_DISABLED", message: "Demo wallet login is disabled in production." });
+    }
     const body = (req.body || {}) as { label?: string; walletPubkey?: string };
+    if (body.walletPubkey) {
+      const existing = store.findAccountByWallet(body.walletPubkey);
+      if (existing && !existing.is_demo) {
+        return reply.code(403).send({
+          error: "REAL_WALLET_REQUIRES_SIWS",
+          message: "Cannot log into a real SIWS wallet using demo auth.",
+        });
+      }
+    }
     const walletPubkey = body.walletPubkey || Keypair.generate().publicKey.toBase58();
     const account = store.getOrCreateAccountByWallet(walletPubkey, {
       displayName: body.label || `Demo ${walletPubkey.slice(0, 4)}`,
       seedStarterDemoAssets: true,
+      isDemo: true,
     });
     const token = signJwt({ sub: account.id, wallet: account.primary_wallet_pubkey }, store.config.jwtSecret);
     return {

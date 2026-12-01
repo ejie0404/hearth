@@ -1,15 +1,26 @@
-import { CROPS } from "@hearthroot/shared";
+import {
+  CROPS,
+  ITEMS,
+  MINE_MAX_FLOOR,
+  TIER_COLORS,
+  TIER_NAMES,
+  isMineElevatorFloor,
+  mineDepthInfo,
+  mineNextCheckpoint,
+  mineRockHp,
+} from "@hearthroot/shared";
 import { gameRuntime, type HudSnapshot, type ToolKey } from "../engine/gameRuntime.js";
 import { shortWallet } from "../solana/walletClient.js";
+import { SpriteIcon } from "./SpriteIcon.js";
 
-const TOOLS: Array<{ key: ToolKey; num: string; icon: string; label: string }> = [
-  { key: "hoe", num: "1", icon: "⛏️", label: "Hoe" },
-  { key: "water", num: "2", icon: "💧", label: "Water" },
-  { key: "sickle", num: "3", icon: "🌾", label: "Sickle" },
-  { key: "axe", num: "4", icon: "🪓", label: "Axe" },
-  { key: "pick", num: "5", icon: "⚒️", label: "Pick" },
-  { key: "rod", num: "6", icon: "🎣", label: "Rod" },
-  { key: "seed", num: "7", icon: "🌱", label: "Seed" },
+const TOOLS: Array<{ key: ToolKey; toolId?: string; num: string; label: string }> = [
+  { key: "hoe", toolId: "hoe", num: "1", label: "Hoe" },
+  { key: "water", toolId: "water", num: "2", label: "Water" },
+  { key: "sickle", toolId: "sickle", num: "3", label: "Sickle" },
+  { key: "axe", toolId: "axe", num: "4", label: "Axe" },
+  { key: "pick", toolId: "hammer", num: "5", label: "Hammer" },
+  { key: "rod", toolId: "rod", num: "6", label: "Rod" },
+  { key: "seed", num: "7", label: "Seed" },
 ];
 
 function formatHearth(base: string): string {
@@ -21,6 +32,17 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
   const staminaPct = Math.max(0, Math.min(100, (snap.stamina / snap.maxStamina) * 100));
   const waterPct = Math.max(0, Math.min(100, (snap.water / snap.waterCap) * 100));
   const ownedSeeds = snap.bagSlots.filter((b) => b.id.startsWith("seed:"));
+  const quickItems = snap.bagSlots.filter((b) => !b.id.startsWith("seed:")).slice(0, 3);
+  const selectedSeedQty = ownedSeeds.reduce((n, b) => (b.id === `seed:${snap.selectedSeed}` ? n + b.qty : n), 0);
+  const heldDef = snap.heldItemId ? ITEMS[snap.heldItemId] : null;
+  const heldQty = snap.heldItemId
+    ? snap.bagSlots.reduce((n, b) => (b.id === snap.heldItemId ? n + b.qty : n), 0)
+    : 0;
+  const mailboxCount = snap.mailbox.length;
+  const mineDepth = snap.zoneId === "mine" ? mineDepthInfo(snap.mineFloor) : null;
+  const minePct = mineDepth ? Math.max(3, Math.min(100, (mineDepth.floor / MINE_MAX_FLOOR) * 100)) : 0;
+  const nextCheckpoint = mineDepth ? mineNextCheckpoint(snap.mineDeepestFloor) : null;
+  const canOpenElevator = mineDepth ? isMineElevatorFloor(snap.mineFloor) : false;
 
   return (
     <>
@@ -47,6 +69,23 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
             <span>· {snap.weather}</span>
             <span>· Next Sun: {snap.seasonCountdown}</span>
           </div>
+          {snap.accessibleFarms.length > 1 && (
+            <div style={{ marginTop: 5 }}>
+              <select
+                className="field-select"
+                style={{ padding: "3px 6px", fontSize: 11.5 }}
+                value={snap.session?.farmId || ""}
+                onChange={(e) => void gameRuntime.switchActiveFarm(e.target.value)}
+                title="Switch Active Farm / Rented Land NFT"
+              >
+                {snap.accessibleFarms.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    🏡 {f.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="bars-stack">
             <div className="bar-line">
               <span style={{ width: 52 }}>Stamina</span>
@@ -66,6 +105,34 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
                 {snap.water}/{snap.waterCap}
               </span>
             </div>
+            {mineDepth && (
+              <div className="mine-depth-box" title="Current cavern depth and rock durability">
+                <div className="mine-depth-head">
+                  <span>
+                    ⛏️ Depth: <b>B{mineDepth.floor}/{MINE_MAX_FLOOR}</b> (-{mineDepth.depthMeters}m)
+                  </span>
+                  <span className="mine-depth-tier">
+                    {mineDepth.label} · HP {mineRockHp(mineDepth.floor)}
+                  </span>
+                </div>
+                <div className="bar-track" style={{ height: 7 }}>
+                  <div className={`bar-fill-depth tier-${mineDepth.tier}`} style={{ width: `${minePct}%` }} />
+                </div>
+                <div className="mine-depth-foot">
+                  <span>{nextCheckpoint ? `Next Lift: B${nextCheckpoint}` : "All Lifts Unlocked"}</span>
+                  {canOpenElevator && (
+                    <button
+                      type="button"
+                      className="mine-elev-btn"
+                      onClick={() => gameRuntime.setModal("elevator")}
+                      title="Open Mine Elevator Checkpoints"
+                    >
+                      🛗 Elevator
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -80,7 +147,7 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
         <button
           className="hud-btn web3"
           onClick={() => gameRuntime.setModal("wallet")}
-          title="Solana Wallet & Deposit/Withdraw Bridge"
+          title="Solana Wallet, Seasons & Deposit/Withdraw Bridge"
         >
           {snap.session ? `🔗 ${shortWallet(snap.session.walletPubkey)}` : "🔗 Connect Wallet"}
         </button>
@@ -89,7 +156,7 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
           🏪 Market
         </button>
         <button className="hud-btn" onClick={() => gameRuntime.setModal("rentals")}>
-          🌾 Rentals
+          🌾 Rentals{mailboxCount > 0 ? ` (${mailboxCount})` : ""}
         </button>
         <button className="hud-btn" onClick={() => gameRuntime.setModal("friends")}>
           💛 Friends
@@ -99,8 +166,16 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
         </button>
         <button
           className="hud-btn gear"
+          aria-label={snap.musicEnabled ? "Mute Background Music" : "Play Background Music"}
+          title={snap.musicEnabled ? "Background Music: On (click to mute)" : "Background Music: Off (click to play)"}
+          onClick={() => gameRuntime.toggleMusic()}
+        >
+          {snap.musicEnabled ? "🎵" : "🔇"}
+        </button>
+        <button
+          className="hud-btn gear"
           aria-label="Settings"
-          title="Settings, Outfit, Guide & Controls"
+          title="Settings, Audio, Outfit & Controls"
           onClick={() => gameRuntime.setModal("settings")}
         >
           ⚙
@@ -118,20 +193,54 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
       )}
 
       <div className="hud-bottom">
+        {snap.heldItemId && (
+          <div className="held-bar">
+            <SpriteIcon itemId={snap.heldItemId} size={22} ready={snap.ready} />
+            <span className="held-bar-title">
+              <b>{heldDef?.label || snap.heldItemId}</b>
+              <span className="held-bar-qty">×{heldQty}</span>
+            </span>
+            {heldDef?.use?.stamina && (
+              <button className="seed-chip action" onClick={() => void gameRuntime.eatBagItem(snap.heldItemId!)}>
+                Eat +{heldDef.use.stamina}
+              </button>
+            )}
+            {heldDef?.price && (
+              <button className="seed-chip" onClick={() => void gameRuntime.sellBagItem(snap.heldItemId!, 1)}>
+                Ship ({heldDef.price} G)
+              </button>
+            )}
+            <button
+              className="seed-chip"
+              onClick={() => gameRuntime.holdBagItem(null)}
+              title="Put away held item [X]"
+            >
+              Put Away [X]
+            </button>
+          </div>
+        )}
+
         {snap.interactHint && <div className="interact-hint">{snap.interactHint}</div>}
 
         {snap.activeTool === "seed" && ownedSeeds.length > 0 && (
           <div className="seed-chip-bar">
             {ownedSeeds.map((s) => {
               const cropId = s.id.replace("seed:", "");
+              const crop = CROPS[cropId];
               const active = snap.selectedSeed === cropId;
+              const inSeason = !crop || crop.seasons.includes(snap.seasonIndex);
               return (
                 <button
                   key={s.id}
-                  className={`seed-chip ${active ? "active" : ""}`}
+                  className={`seed-chip ${active ? "active" : ""} ${!inSeason ? "offseason" : ""}`}
                   onClick={() => gameRuntime.selectSeed(cropId)}
+                  title={inSeason ? `${crop?.name || cropId} Seeds` : `${crop?.name || cropId} Seeds (Off-season)`}
                 >
-                  {CROPS[cropId]?.name || cropId} ×{s.qty}
+                  <SpriteIcon itemId={s.id} size={16} ready={snap.ready} />
+                  <span>
+                    {crop?.name || cropId} ×{s.qty}
+                  </span>
+                  {!inSeason && <span className="offseason-tag">Off-season</span>}
                 </button>
               );
             })}
@@ -140,20 +249,61 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
 
         <div className="hotbar-dock">
           {TOOLS.map((t) => {
-            const active = snap.activeTool === t.key;
+            const active = snap.activeTool === t.key && !snap.heldItemId;
+            const tier = t.toolId ? snap.tools[t.toolId] || 0 : 0;
+            const iconId = t.key === "seed" && snap.selectedSeed ? `seed:${snap.selectedSeed}` : `tool:${t.key}`;
+            const label = t.key === "seed" ? (CROPS[snap.selectedSeed]?.name || snap.selectedSeed) : t.label;
             return (
               <button
                 key={t.key}
                 className={`hotbar-slot ${active ? "active" : ""}`}
                 onClick={() => gameRuntime.setTool(t.key)}
-                title={`${t.label} [${t.num}]`}
+                title={`${tier > 0 ? `${TIER_NAMES[tier]} ` : ""}${t.label} [${t.num}]`}
               >
                 <span className="keycap">{t.num}</span>
-                <span className="emoji">{t.icon}</span>
-                <span>{t.key === "seed" ? snap.selectedSeed : t.label}</span>
+                {tier > 0 && <span className="tier-gem" style={{ background: TIER_COLORS[tier] }} />}
+                {t.key === "seed" && selectedSeedQty > 0 && <span className="slot-qty">×{selectedSeedQty}</span>}
+                <SpriteIcon itemId={iconId} size={22} ready={snap.ready} />
+                <span className="slot-label">{label}</span>
+                {t.key === "water" && (
+                  <span className="slot-meter">
+                    <span className="slot-meter-fill" style={{ width: `${waterPct}%` }} />
+                  </span>
+                )}
               </button>
             );
           })}
+
+          <span className="hotbar-sep" aria-hidden="true" />
+
+          {quickItems.map((slot) => {
+            const isHeld = snap.heldItemId === slot.id;
+            const label = ITEMS[slot.id]?.label || slot.id;
+            return (
+              <button
+                key={slot.id}
+                className={`hotbar-slot quick ${isHeld ? "held" : ""}`}
+                onClick={() => gameRuntime.holdBagItem(isHeld ? null : slot.id)}
+                title={isHeld ? `Put away ${label}` : `Hold ${label}`}
+              >
+                <span className="slot-qty">×{slot.qty}</span>
+                <SpriteIcon itemId={slot.id} size={22} ready={snap.ready} />
+                <span className="slot-label">{label}</span>
+              </button>
+            );
+          })}
+
+          <button
+            className="hotbar-slot bag-trigger"
+            onClick={() => gameRuntime.setModal("bag")}
+            title="Open Rucksack & Workbench [B]"
+          >
+            <span className="keycap">B</span>
+            <span style={{ fontSize: 16, lineHeight: 1.1 }}>🎒</span>
+            <span className="slot-label">
+              {snap.bagSlots.length}/{snap.bagCap}
+            </span>
+          </button>
         </div>
       </div>
     </>

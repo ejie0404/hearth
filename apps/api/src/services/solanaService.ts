@@ -116,21 +116,22 @@ export class SolanaService {
     }
   }
 
+  /**
+   * Checks finalized on-chain ClaimNonce PDA existence.
+   * SECURITY: MUST fail closed (throw) on RPC failure — never return false on network error,
+   * otherwise an already-claimed voucher could be refunded and double-spent.
+   */
   async claimNonceExists(nonce: bigint): Promise<boolean> {
-    try {
-      const programId = new PublicKey(this.config.vaultProgramId);
-      const vaultConfig = new PublicKey(this.config.vaultConfigPubkey);
-      const nonceBuf = Buffer.alloc(8);
-      nonceBuf.writeBigUInt64LE(nonce, 0);
-      const [pda] = PublicKey.findProgramAddressSync(
-        [Buffer.from("claim_nonce"), vaultConfig.toBuffer(), nonceBuf],
-        programId
-      );
-      const info = await this.connection.getAccountInfo(pda, "finalized");
-      return info !== null;
-    } catch {
-      return false;
-    }
+    const programId = new PublicKey(this.config.vaultProgramId);
+    const vaultConfig = new PublicKey(this.config.vaultConfigPubkey);
+    const nonceBuf = Buffer.alloc(8);
+    nonceBuf.writeBigUInt64LE(nonce, 0);
+    const [pda] = PublicKey.findProgramAddressSync(
+      [Buffer.from("claim_nonce"), vaultConfig.toBuffer(), nonceBuf],
+      programId
+    );
+    const info = await this.connection.getAccountInfo(pda, "finalized");
+    return info !== null;
   }
 
   /**
@@ -170,5 +171,21 @@ export class SolanaService {
     if (delta <= 0n) return null;
 
     return { txSignature, senderWallet, amountBaseUnits: delta, slot };
+  }
+
+  extractVerifiedClaim(payload: any): {
+    txSignature: string;
+    nonce: number;
+    recipientWallet: string;
+    amountBaseUnits: bigint;
+  } | null {
+    if (!payload || payload.commitment !== "finalized") return null;
+    if (payload.programId !== this.config.vaultProgramId) return null;
+    const txSignature = String(payload.signature || "");
+    const nonce = Number(payload.nonce);
+    const recipientWallet = String(payload.recipientWallet || payload.feePayer || "");
+    const amountBaseUnits = BigInt(payload.amountBaseUnits || "0");
+    if (!txSignature || !Number.isInteger(nonce) || nonce <= 0 || !recipientWallet) return null;
+    return { txSignature, nonce, recipientWallet, amountBaseUnits };
   }
 }

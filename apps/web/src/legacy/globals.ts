@@ -5,12 +5,17 @@ export interface LegacyFurniture {
   ty: number;
   w?: number;
   h?: number;
+  solid?: boolean;
   color?: string;
   bed?: boolean;
   sleep?: boolean;
   sleepSpot?: boolean;
   mirror?: boolean;
   toolUpgrade?: boolean;
+  shop?: string;
+  ledger?: boolean;
+  bookIdx?: number;
+  inspect?: string;
   label?: string;
   read?: { title: string; lines: string[] };
   [k: string]: unknown;
@@ -61,10 +66,34 @@ export interface LegacyPortraitSpec {
   accessory?: string;
 }
 
+export interface LegacyChatOption {
+  label: string;
+  playerExpr?: string;
+  reply: string;
+  expr?: string;
+  pts?: number;
+}
+
+export interface LegacyChatTopic {
+  prompt: string;
+  expr?: string;
+  options: LegacyChatOption[];
+}
+
+export interface LegacyRomanceSpec {
+  confessLine?: string;
+  proposeLine?: string;
+  partnerLines?: string[];
+  dateOptions?: Array<{ label: string; playerExpr?: string; reply: string; expr?: string; pts?: number }>;
+}
+
 export interface LegacyCharacter {
   id: string;
   name: string;
   ageGroup: string;
+  gender?: string;
+  romanceable?: boolean;
+  romance?: LegacyRomanceSpec;
   home: string;
   household: string;
   role: string;
@@ -79,7 +108,7 @@ export interface LegacyCharacter {
   loves: string[];
   likes: string[];
   dislikes: string[];
-  reward?: { at: number; text: string; give?: Record<string, unknown> };
+  reward?: { at: number; text: string; give?: { gold?: number; wood?: number; stone?: number; stamina?: number; seeds?: Record<string, number> } };
   schedule: Array<{
     zone: string;
     x: number;
@@ -96,7 +125,7 @@ export interface LegacyCharacter {
 
 export interface LegacyBridge {
   INTERIOR_ZONES: Record<string, LegacyInteriorZone>;
-  LIBRARY_BOOKS: Array<{ title: string; author?: string; lines: string[] }>;
+  LIBRARY_BOOKS: Array<{ title: string; author?: string; pages?: string[]; lines?: string[] }>;
   buildInteriorZone: ((spec: Record<string, unknown>) => LegacyInteriorZone) | null;
   drawInteriorBackground:
     | ((ctx: CanvasRenderingContext2D, z: LegacyInteriorZone, now: number, isNight: boolean, tile: number) => void)
@@ -105,13 +134,15 @@ export interface LegacyBridge {
     | ((ctx: CanvasRenderingContext2D, f: LegacyFurniture, now: number, isNight: boolean, tile: number) => void)
     | null;
   CHARACTERS: LegacyCharacter[];
-  HEART_TIERS: Array<{ min: number; label: string; color?: string }>;
-  heartTierOf: ((pts: number) => { tier: number; label: string; color?: string }) | null;
-  scheduleSlot: ((c: LegacyCharacter, hour: number, day: number) => LegacyCharacter["schedule"][number] | null) | null;
+  HEART_TIERS: Array<{ min: number; label: string; color?: string; hex?: string; border?: string }>;
+  heartTierOf: ((pts: number) => { tier: number; label: string; color?: string; hex?: string; border?: string }) | null;
+  // Matches MineralTown2D/characters.js: scheduleSlot(c, weekday, hour)
+  scheduleSlot: ((c: LegacyCharacter, weekday: number, hour: number) => LegacyCharacter["schedule"][number] | null) | null;
   heartsOf: ((pts: number) => number) | null;
   giftReaction: ((c: LegacyCharacter, itemId: string) => "love" | "like" | "neutral" | "dislike") | null;
-  giftPoints: ((c: LegacyCharacter, itemId: string) => number) | null;
-  getChatTopics: ((c: LegacyCharacter, pts: number, seasonIdx: number, weather: string) => Array<Record<string, unknown>>) | null;
+  // Matches MineralTown2D/characters.js: giftPoints(reaction, isBirthday)
+  giftPoints: ((reaction: "love" | "like" | "neutral" | "dislike", isBirthday?: boolean) => number) | null;
+  getChatTopics: ((c: LegacyCharacter) => LegacyChatTopic[]) | null;
   TALK_PTS: number;
   PTS_PER_HEART: number;
   renderCharacterPortrait:

@@ -9,7 +9,6 @@ export interface SheetFrame {
 }
 
 const gbaSheetCache = new Map<string, HTMLCanvasElement>();
-const OUTLINE = "#2b1a14";
 
 function shade(hex: string, t: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -154,124 +153,6 @@ export function recolorSheet(
   return c;
 }
 
-function findContentTopY(
-  px: Uint8ClampedArray,
-  sheetW: number,
-  fx: number,
-  fy: number,
-  fw: number,
-  fh: number
-): number {
-  for (let y = 0; y < fh; y++) {
-    for (let x = 0; x < fw; x++) {
-      if (px[((fy + y) * sheetW + (fx + x)) * 4 + 3] > 20) {
-        return y;
-      }
-    }
-  }
-  return 3;
-}
-
-function stampPortraitAccessory(
-  g: CanvasRenderingContext2D,
-  id: string,
-  fx: number,
-  fy: number,
-  fw: number,
-  topY: number,
-  frameName: string
-): void {
-  const facing = frameName.includes("-left-")
-    ? "left"
-    : frameName.includes("-right-")
-    ? "right"
-    : frameName.includes("-up-")
-    ? "up"
-    : "down";
-  const p = (x: number, y: number, w: number, h: number, col: string) => {
-    g.fillStyle = col;
-    g.fillRect(fx + x, fy + y, w, h);
-  };
-  const cx = Math.floor(fw / 2);
-
-  if (id === "iris") {
-    // Curved white clinic nurse cap perched atop her rounded golden GBA head
-    const capY = Math.max(0, topY - 2);
-    p(cx - 4, capY, 8, 1, OUTLINE);
-    p(cx - 5, capY + 1, 10, 3, OUTLINE);
-    p(cx - 4, capY + 1, 8, 2, "#ffffff");
-    p(cx - 4, capY + 3, 8, 1, "#9ce0d8");
-    if (facing === "down") p(cx - 1, capY + 1, 2, 2, "#46a89c");
-  } else if (id === "taro" || id === "clara" || id === "julian" || id === "arthur") {
-    // Delicate 1px round glasses across GBA eyes
-    if (facing === "up") return;
-    const ey = topY + 8;
-    const rim = id === "clara" || id === "arthur" ? "#8a6222" : "#403228";
-    if (facing === "down") {
-      p(cx - 4, ey, 3, 1, rim);
-      p(cx + 1, ey, 3, 1, rim);
-      p(cx - 4, ey + 2, 3, 1, rim);
-      p(cx + 1, ey + 2, 3, 1, rim);
-      p(cx - 1, ey + 1, 2, 1, rim);
-    } else if (facing === "left") {
-      p(cx - 5, ey, 3, 1, rim);
-      p(cx - 5, ey + 2, 3, 1, rim);
-    } else {
-      p(cx + 2, ey, 3, 1, rim);
-      p(cx + 2, ey + 2, 3, 1, rim);
-    }
-  } else if (id === "rosie" || id === "willa") {
-    // Small GBA-shaded flower hair clip matching portrait
-    const flY = topY + 2;
-    const flX = facing === "left" ? cx - 2 : cx + 3;
-    const petal = id === "willa" ? "#dcd0f5" : "#ffe07d";
-    p(flX, flY, 3, 3, OUTLINE);
-    p(flX + 1, flY, 1, 3, petal);
-    p(flX, flY + 1, 3, 1, petal);
-    p(flX + 1, flY + 1, 1, 1, "#ffe875");
-  } else if (id === "freya") {
-    // Red checkered bandana wrap + trailing side knot
-    p(cx - 5, topY + 1, 10, 4, OUTLINE);
-    p(cx - 4, topY + 1, 8, 3, "#b82d38");
-    p(cx - 3, topY + 2, 2, 1, "#7a1820");
-    p(cx + 1, topY + 1, 2, 1, "#e05560");
-    p(cx + 4, topY + 3, 2, 3, "#b82d38");
-  } else if (id === "marisol") {
-    // Warm cream headscarf + knotted side tail
-    p(cx - 5, topY + 1, 10, 4, OUTLINE);
-    p(cx - 4, topY + 1, 8, 3, "#f5ecd8");
-    p(cx - 3, topY + 3, 6, 1, "#d9ccb2");
-    p(cx + 4, topY + 3, 2, 3, "#f5ecd8");
-  } else if (id === "kai") {
-    // Coral bandana tied on forehead + side tails
-    p(cx - 5, topY + 4, 10, 2, "#e86e48");
-    p(cx - 4, topY + 4, 8, 1, "#ffa17a");
-    if (facing !== "down") {
-      const tx = facing === "left" ? cx + 4 : cx - 6;
-      p(tx, topY + 5, 2, 3, "#e86e48");
-    }
-  } else if (id === "sable") {
-    // Curved silver/lavender headband matching starlight portrait
-    p(cx - 5, topY + 2, 10, 2, "#eef1f7");
-    p(cx - 4, topY + 2, 8, 1, "#ffffff");
-  } else if (id === "duke") {
-    // Neat dark-brown mustache on GBA face
-    if (facing === "up") return;
-    const my = topY + 10;
-    if (facing === "down") p(cx - 2, my, 4, 1, "#3c2724");
-    else if (facing === "left") p(cx - 4, my, 2, 1, "#3c2724");
-    else p(cx + 2, my, 2, 1, "#3c2724");
-  } else if (id === "kenji") {
-    // Crimson chef scarf knot at collar
-    if (facing === "up") return;
-    p(cx - 2, topY + 13, 4, 2, "#a82e2e");
-    p(cx - 1, topY + 15, 2, 2, "#c93b3b");
-  } else if (id === "leo") {
-    // Flip cap feel / teal accent trim matching Leo's teal overalls & cap
-    p(cx - 4, topY + 1, 8, 2, "#3e9ca6");
-  }
-}
-
 export function getVillagerGbaSheet(
   c: LegacyCharacter,
   baseImg: HTMLImageElement,
@@ -281,16 +162,8 @@ export function getVillagerGbaSheet(
   const cached = gbaSheetCache.get(key);
   if (cached) return cached;
 
+  // Portrait details (hair, glasses, hats) are drawn into each villager's own row by MineralTown2D/tools/gen_villagers.py.
   const canvas = recolorSheet(baseImg, c.recolor);
-  const g = canvas.getContext("2d")!;
-  const imgData = g.getImageData(0, 0, canvas.width, canvas.height).data;
-
-  for (const [frameName, f] of Object.entries(sheetFrames)) {
-    if (!frameName.startsWith(`${c.prefix}-`)) continue;
-    const topY = findContentTopY(imgData, canvas.width, f.x, f.y, f.w, f.h);
-    stampPortraitAccessory(g, c.id, f.x, f.y, f.w, topY, frameName);
-  }
-
   gbaSheetCache.set(key, canvas);
   return canvas;
 }

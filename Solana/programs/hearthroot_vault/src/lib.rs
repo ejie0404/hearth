@@ -8,7 +8,7 @@ use anchor_lang::solana_program::{
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 
-declare_id!("HrthVault1111111111111111111111111111111111");
+declare_id!("J5UXpvXnBHzptRiyj6qsmXYTWQaHx6BmYW62zfE3wdQM");
 
 /// Canonical message length:
 /// program_id (32) + vault_config (32) + recipient_owner (32)
@@ -41,6 +41,7 @@ pub mod hearthroot_vault {
         let clock = Clock::get()?;
         let cfg = &mut ctx.accounts.vault_config;
         cfg.admin = ctx.accounts.admin.key();
+        cfg.pending_admin = None;
         cfg.signer_pubkey = signer_pubkey;
         cfg.mint = ctx.accounts.mint.key();
         cfg.vault_authority_bump = ctx.bumps.vault_authority;
@@ -225,6 +226,10 @@ pub mod hearthroot_vault {
             cfg.daily_outflow_cap = daily_cap;
         }
         require!(
+            cfg.hourly_outflow_cap >= cfg.max_claim_per_tx,
+            VaultError::InvalidConfig
+        );
+        require!(
             cfg.daily_outflow_cap >= cfg.hourly_outflow_cap,
             VaultError::InvalidConfig
         );
@@ -233,6 +238,24 @@ pub mod hearthroot_vault {
 
     pub fn set_paused(ctx: Context<AdminOnly>, paused: bool) -> Result<()> {
         ctx.accounts.vault_config.paused = paused;
+        Ok(())
+    }
+
+    /// Two-step admin rotation prevents accidental bricking via mistyped pubkey.
+    pub fn propose_admin(ctx: Context<AdminOnly>, new_admin: Pubkey) -> Result<()> {
+        require!(new_admin != Pubkey::default(), VaultError::InvalidConfig);
+        ctx.accounts.vault_config.pending_admin = Some(new_admin);
+        Ok(())
+    }
+
+    pub fn accept_admin(ctx: Context<AcceptAdmin>) -> Result<()> {
+        let cfg = &mut ctx.accounts.vault_config;
+        require!(
+            cfg.pending_admin == Some(ctx.accounts.new_admin.key()),
+            VaultError::UnauthorizedPendingAdmin
+        );
+        cfg.admin = ctx.accounts.new_admin.key();
+        cfg.pending_admin = None;
         Ok(())
     }
 }
@@ -442,10 +465,22 @@ pub struct AdminOnly<'info> {
     pub vault_config: Account<'info, VaultConfig>,
 }
 
+#[derive(Accounts)]
+pub struct AcceptAdmin<'info> {
+    pub new_admin: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [b"vault_config", vault_config.mint.as_ref()],
+        bump
+    )]
+    pub vault_config: Account<'info, VaultConfig>,
+}
+
 #[account]
 #[derive(InitSpace)]
 pub struct VaultConfig {
     pub admin: Pubkey,
+    pub pending_admin: Option<Pubkey>,
     pub signer_pubkey: [u8; 32],
     pub mint: Pubkey,
     pub vault_authority_bump: u8,
@@ -516,4 +551,6 @@ pub enum VaultError {
     InvalidVoucherMessage,
     #[msg("Arithmetic overflow.")]
     MathOverflow,
+    #[msg("Caller is not the proposed pending admin.")]
+    UnauthorizedPendingAdmin,
 }
