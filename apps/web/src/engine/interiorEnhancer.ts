@@ -13,13 +13,15 @@ export function drawInteriorAmbience(
 
   ctx.save();
 
-  // Soft sunlit window shafts during daytime, warm cozy amber pools at night
+  const pulse = 0.94 + Math.sin(nowMs * 0.005) * 0.06;
+
+  // Soft sunlit window shafts during daytime, warm cozy amber pools at night (skip in basements/windowless barns)
   const winXs =
     z.width >= 18
       ? [Math.floor(z.width * 0.22) * tile, Math.floor(z.width * 0.5) * tile, Math.floor(z.width * 0.78) * tile]
       : [Math.floor(z.width * 0.28) * tile, Math.floor(z.width * 0.72) * tile];
 
-  if (!z.isBasement) {
+  if (!z.isBasement && !z.noWindows) {
     for (const wx of winXs) {
       const cx = wx + tile * 0.5;
       if (!isNight) {
@@ -48,10 +50,32 @@ export function drawInteriorAmbience(
         ctx.fill();
       }
     }
+  } else if (z.noWindows) {
+    const lanternCenters =
+      z.width >= 18
+        ? [
+            Math.floor(z.width * 0.22) * tile + tile * 0.5,
+            Math.floor(z.width * 0.5) * tile,
+            Math.floor(z.width * 0.78) * tile - tile * 0.5,
+          ]
+        : [
+            Math.floor(z.width * 0.28) * tile + tile * 0.5,
+            Math.floor(z.width * 0.72) * tile - tile * 0.5,
+          ];
+    for (const lx of lanternCenters) {
+      const ly = 26 * s;
+      const radius = 44 * s * pulse;
+      const g = ctx.createRadialGradient(lx, ly, 3 * s, lx, ly, radius);
+      g.addColorStop(0, "rgba(255, 210, 120, 0.24)");
+      g.addColorStop(1, "rgba(255, 210, 120, 0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // Warm radial glow around fireplaces, stoves, and floor lamps
-  const pulse = 0.94 + Math.sin(nowMs * 0.005) * 0.06;
   for (const f of z.furniture || []) {
     const k = f.kind || f.type;
     if (k === "hearth" || k === "fireplace" || k === "lamp" || k === "stove" || k === "forge") {

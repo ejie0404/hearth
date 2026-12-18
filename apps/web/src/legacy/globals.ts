@@ -26,6 +26,7 @@ export interface LegacyInteriorZone {
   name: string;
   isInterior: true;
   isBasement?: boolean;
+  noWindows?: boolean;
   hasBottomDoor?: boolean;
   residents?: string;
   width: number;

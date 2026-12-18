@@ -22,13 +22,17 @@ import { gameRuntime, portraitOutfitIdx, type HudSnapshot } from "../../engine/g
 import { getLegacy, type LegacyCharacter } from "../../legacy/globals.js";
 import { SpriteIcon } from "../SpriteIcon.js";
 
+const OUTFIT_SHEET_KEYS = ["hearthroot", "autumn", "mineral_town"] as const;
+
 function FarmerSpritePreview({
   gender,
   outfitIdx,
+  ready,
   scale = 3,
 }: {
   gender: "female" | "male";
   outfitIdx: number;
+  ready: boolean;
   scale?: number;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
@@ -37,28 +41,50 @@ function FarmerSpritePreview({
     const c = ref.current;
     if (!c) return;
     const g = c.getContext("2d");
-    const img = gameRuntime.getFarmerPreviewSheet(gender, outfitIdx);
-    if (!g || !img) return;
-    g.clearRect(0, 0, c.width, c.height);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(img, 0, 0, 24, 32, 0, 0, 24 * scale, 32 * scale);
-  }, [gender, outfitIdx, scale]);
+    if (!g) return;
+    let cancelled = false;
+
+    const drawSheet = (img: HTMLImageElement) => {
+      if (cancelled) return;
+      g.clearRect(0, 0, c.width, c.height);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(img, 0, 0, 24, 32, 0, 0, 24 * scale, 32 * scale);
+    };
+
+    const cached = gameRuntime.getFarmerPreviewSheet(gender, outfitIdx);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      drawSheet(cached);
+      return;
+    }
+
+    const theme = OUTFIT_SHEET_KEYS[((outfitIdx % 3) + 3) % 3];
+    const src = `/assets/farmer-${gender === "male" ? "" : "f-"}spritesheet-${theme}.png`;
+    const fallbackImg = new Image();
+    fallbackImg.onload = () => drawSheet(fallbackImg);
+    fallbackImg.src = src;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [gender, outfitIdx, ready, scale]);
 
   return (
     <canvas
       ref={ref}
       width={24 * scale}
       height={32 * scale}
-      style={{ imageRendering: "pixelated", flexShrink: 0 }}
+      style={{ imageRendering: "pixelated", flexShrink: 0, display: "block", margin: "0 auto" }}
     />
   );
 }
 
 function VillagerSpritePreview({
   char,
+  ready,
   scale = 2,
 }: {
   char: LegacyCharacter;
+  ready: boolean;
   scale?: number;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
@@ -73,7 +99,7 @@ function VillagerSpritePreview({
     g.clearRect(0, 0, c.width, c.height);
     g.imageSmoothingEnabled = false;
     g.drawImage(sheet, frame.x, frame.y, frame.w, frame.h, 0, 0, 24 * scale, 32 * scale);
-  }, [char, scale]);
+  }, [char, ready, scale]);
 
   return (
     <canvas
@@ -88,9 +114,11 @@ function VillagerSpritePreview({
 function PortraitPreviewCanvas({
   gender,
   outfitIdx,
+  ready,
 }: {
   gender: "female" | "male";
   outfitIdx: number;
+  ready: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
@@ -106,7 +134,7 @@ function PortraitPreviewCanvas({
       };
       legacy.renderCharacterPortrait(c, spec, "neutral");
     }
-  }, [gender, outfitIdx]);
+  }, [gender, outfitIdx, ready]);
 
   return <canvas ref={ref} width={256} height={256} style={{ width: 92, height: 92, objectFit: "contain" }} />;
 }
@@ -140,6 +168,17 @@ export function SettingsModal({ snap }: { snap: HudSnapshot }) {
               <button className="hud-btn" onClick={() => gameRuntime.toggleMute()}>
                 Sound Effects: {snap.muted ? "🔇 Muted" : "🔊 On"}
               </button>
+              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, fontWeight: 700, color: "#4e3623" }}>
+                <span>SFX Vol ({Math.round(snap.sfxVolume * 100)}%)</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(snap.sfxVolume * 100)}
+                  onChange={(e) => gameRuntime.setSfxVolume(Number(e.target.value) / 100)}
+                  style={{ flex: 1 }}
+                />
+              </label>
               <button className="hud-btn" onClick={() => gameRuntime.toggleMusic()}>
                 Background Music: {snap.musicEnabled ? "🎵 On" : "🔇 Off"}
               </button>
@@ -188,18 +227,26 @@ export function SettingsModal({ snap }: { snap: HudSnapshot }) {
             </div>
           </div>
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <button
-              className="hud-btn"
-              style={{ borderColor: "#8f2720", color: "#8f2720" }}
-              onClick={() => {
-                if (confirm("Reset your local farm save back to Starter Tier 1 Cabin?")) {
-                  gameRuntime.resetLocalSave();
-                }
-              }}
-            >
-              Reset Local Save
-            </button>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                className="hud-btn"
+                onClick={() => gameRuntime.setWorldEntered(false)}
+              >
+                🏡 Title Screen
+              </button>
+              <button
+                className="hud-btn"
+                style={{ borderColor: "#8f2720", color: "#8f2720" }}
+                onClick={() => {
+                  if (confirm("Reset your local farm save back to Starter Tier 1 Cabin?")) {
+                    gameRuntime.resetLocalSave();
+                  }
+                }}
+              >
+                Reset Local Save
+              </button>
+            </div>
             <button className="hud-btn primary" onClick={() => gameRuntime.setModal(null)}>
               Back to Game
             </button>
@@ -379,21 +426,6 @@ export function BagModal({ snap }: { snap: HudSnapshot }) {
                             Eat (+{activeItem.use.stamina} STA)
                           </button>
                         )}
-                        {activeItem?.price && !activeIsSeed && (
-                          <>
-                            <button className="hud-btn" onClick={() => void gameRuntime.sellBagItem(activeSlot.id, 1)}>
-                              Ship 1 ({activeItem.price} G)
-                            </button>
-                            {activeSlot.qty > 1 && (
-                              <button
-                                className="hud-btn"
-                                onClick={() => void gameRuntime.sellBagItem(activeSlot.id, activeSlot.qty)}
-                              >
-                                Ship Stack ({activeItem.price * activeSlot.qty} G)
-                              </button>
-                            )}
-                          </>
-                        )}
                         {!snap.session?.farmId && (
                           <button
                             className="hud-btn"
@@ -512,7 +544,7 @@ export function FriendsModal({ snap }: { snap: HudSnapshot }) {
               const rel = snap.relationships[c.id];
               return (
                 <div key={c.id} className="item-card" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                  <VillagerSpritePreview char={c} scale={2} />
+                  <VillagerSpritePreview char={c} ready={snap.ready} scale={2} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 4 }}>
                       <strong>
@@ -569,10 +601,18 @@ export function CharCreatorModal({ snap }: { snap: HudSnapshot }) {
               padding: "10px 14px",
             }}
           >
-            <PortraitPreviewCanvas gender={snap.gender} outfitIdx={snap.outfitIdx} />
-            <div style={{ textAlign: "center" }}>
-              <FarmerSpritePreview gender={snap.gender} outfitIdx={snap.outfitIdx} scale={3} />
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#6a4e39" }}>In-Game Sprite</div>
+            <PortraitPreviewCanvas gender={snap.gender} outfitIdx={snap.outfitIdx} ready={snap.ready} />
+            <div
+              style={{
+                textAlign: "center",
+                padding: "6px 12px",
+                borderRadius: 10,
+                background: "rgba(235, 214, 174, 0.45)",
+                border: "1.5px solid rgba(140, 99, 59, 0.35)",
+              }}
+            >
+              <FarmerSpritePreview gender={snap.gender} outfitIdx={snap.outfitIdx} ready={snap.ready} scale={3} />
+              <div style={{ fontSize: 11, fontWeight: 800, color: "#6a4e39", marginTop: 4 }}>In-Game Sprite</div>
             </div>
           </div>
 
@@ -607,7 +647,7 @@ export function CharCreatorModal({ snap }: { snap: HudSnapshot }) {
           <div>
             <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>Outfit Palette</div>
             <div className="tab-row">
-              {["Hearthroot Classic", "Autumn Flannel", "Mineral Town"].map((label, idx) => (
+              {["Hearthcroft Classic", "Autumn Flannel", "Mineral Town"].map((label, idx) => (
                 <button
                   key={label}
                   className={`tab-btn ${snap.outfitIdx === idx ? "active" : ""}`}
@@ -653,7 +693,7 @@ export function SleepModal({ snap }: { snap: HudSnapshot }) {
         </div>
         <div className="modal-body">
           <p style={{ margin: 0, fontSize: 13.5 }}>
-            Because Hearthroot runs on a live global Sunday 00:00 UTC calendar, resting restores your Stamina without skipping anyone else&apos;s season clock. Indoor time stays paused (⏸) while you&apos;re inside!
+            Because Hearthcroft runs on a live global Sunday 00:00 UTC calendar, resting restores your Stamina without skipping anyone else&apos;s season clock. Indoor time stays paused (⏸) while you&apos;re inside!
           </p>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
             <button className="hud-btn" onClick={() => gameRuntime.setModal(null)}>

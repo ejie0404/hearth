@@ -30,7 +30,7 @@ const INTERIOR_SPECS = [
     id: "int_barn",
     name: "Livestock Barn",
     w: 16, h: 13, mx: 8, ix: 8, iy: 11,
-    to: "farm", rtx: 27, rty: 8,
+    to: "farm", rtx: 27, rty: 6,
     floorStyle: "barn-hay", wallStyle: "timber",
     residents: "Daisy & Maple's Barn",
     furniture: [
@@ -46,7 +46,7 @@ const INTERIOR_SPECS = [
     id: "int_coop",
     name: "Chicken Coop",
     w: 14, h: 12, mx: 7, ix: 7, iy: 10,
-    to: "farm", rtx: 34, rty: 8,
+    to: "farm", rtx: 34, rty: 6,
     floorStyle: "barn-hay", wallStyle: "wood",
     residents: "Farm Hens' Coop",
     furniture: [
@@ -59,34 +59,70 @@ const INTERIOR_SPECS = [
     ],
   },
   {
+    id: "int_pigpen",
+    name: "Pigsty Barn",
+    subtitle: "Truffle Pen & Warm Straw Sty",
+    w: 14, h: 12, mx: 6, ix: 7, iy: 10,
+    to: "farm", rtx: 6, rty: 23,
+    floorStyle: "pigsty-straw", wallStyle: "barn",
+    residents: "Truffles & Farm Pigs",
+    furniture: [
+      { tx: 9, ty: 4, w: 3, h: 2, kind: "mud-bath", solid: false, label: "Warm Mud Wallow", inspect: "Soft damp clay mud where Truffles loves to cool off after rooting for truffles." },
+      { tx: 2, ty: 2, w: 3, h: 1, kind: "feed-trough", solid: true, label: "Pigsty Feed Trough", inspect: "Steamed sweet potatoes, acorns, and warm grain mash for hungry pigs." },
+      { tx: 6, ty: 2, w: 2, h: 1, kind: "pig-plaque", solid: true, label: "Truffle Hunter Board", inspect: "Prize Truffles Dug: Rooted from damp oak soil each well-fed morning!" },
+      { tx: 9, ty: 2, w: 2, h: 1, kind: "quench-trough", solid: true, label: "Pigsty Water Trough", inspect: "Cool clear spring water kept topped up for the pigs." },
+      { tx: 1, ty: 4, w: 1, h: 3, kind: "stall-rail-v", solid: true, label: "Timber Pen Divider", inspect: "Stout oak rails rubbed smooth by stout snouts." },
+      { tx: 2, ty: 8, w: 2, h: 1, kind: "crate-hay", solid: true, label: "Straw Bedding Bales", inspect: "Fresh golden straw bundled neatly for cozy sleeping mounds." },
+      { tx: 10, ty: 8, w: 2, h: 1, kind: "truffle-crate", solid: true, label: "Rooted Truffle & Turnip Basket", inspect: "Fragrant black truffles, crisp turnips, and woodland acorns gathered in the pen." },
+      { tx: 1, ty: 9, w: 1, h: 1, kind: "feed-sacks", solid: true, label: "Acorn & Grain Sacks", inspect: "Burlap feed sacks tied neatly beside the sty gate." },
+    ],
+  },
+  {
     id: "int_stable",
     name: "Horse Ranch Stable",
-    subtitle: "Warm Timber Barn & Tack Room",
-    w: 14, h: 12, mx: 6, ix: 7, iy: 10,
-    defaultSpawn: { x: 7 * 16, y: 10 * 16 },
+    subtitle: "Timber Horse Stalls & Golden Hay Barn",
+    noWindows: true,
+    w: 16, h: 13, mx: 7, ix: 8, iy: 11,
+    defaultSpawn: { x: 8 * 16, y: 11 * 16 },
     exits: [
-      { x0: 6, y0: 11, x1: 7, y1: 11, to: "farm", spawnX: 35 * 16 + 8, spawnY: 24 * 16 + 8, dir: "down" },
+      { x0: 7, y0: 12, x1: 8, y1: 12, to: "farm", spawnX: 35 * 16 + 8, spawnY: 24 * 16 + 8, dir: "down" },
     ],
-    floorStyle: "wood", wallStyle: "barn",
+    floorStyle: "stable-aisle", wallStyle: "barn",
     floorDark: "#8c6239", floorLight: "#a37446",
     residents: "Chestnut & Ranch Horses",
     furniture: [
-      { tx: 6, ty: 4, w: 2, h: 5, kind: "rug-red", solid: false },
-      { tx: 1, ty: 2, w: 2, h: 1, kind: "feed-trough", solid: true, label: "West Stall Feed Trough", inspect: "Sweet timothy hay and crushed oats piled fresh for the horses." },
-      { tx: 3, ty: 2, w: 1, h: 1, kind: "quench-trough", solid: true, label: "West Water Trough", inspect: "Cool spring water kept full for thirsty horses after a ride." },
-      { tx: 5, ty: 2, w: 1, h: 1, kind: "horseshoe-plaque", solid: true, label: "Lucky Horseshoe Plaque", inspect: "A burnished iron horseshoe nailed above the aisle for good fortune on every trail." },
-      { tx: 6, ty: 2, w: 2, h: 1, kind: "fireplace", solid: true, label: "Warm Barn Hearth", inspect: "Shielded iron lanterns and a banked hearth keep the stable cozy on frosty nights." },
-      { tx: 8, ty: 2, w: 1, h: 1, kind: "hanging-herbs", solid: true, label: "Dried Clover Bundle", inspect: "Sweet-smelling clover and lavender hung to keep the tack room fresh." },
-      { tx: 10, ty: 2, w: 1, h: 1, kind: "quench-trough", solid: true, label: "East Water Trough", inspect: "Clean trough water topped up each morning." },
-      { tx: 11, ty: 2, w: 2, h: 1, kind: "feed-trough", solid: true, label: "East Stall Feed Trough", inspect: "Golden clover hay and crisp apple slices waiting in the manger." },
-      { tx: 1, ty: 5, w: 3, h: 1, kind: "counter", solid: true, label: "West Stall Partition", inspect: "Hand-planed cedar stall rails worn smooth by leaning horses." },
-      { tx: 10, ty: 5, w: 3, h: 1, kind: "counter", solid: true, label: "East Stall Partition", inspect: "Reinforced oak stall partition scented with pine shavings." },
-      { tx: 1, ty: 7, w: 2, h: 1, kind: "crate-hay", solid: true, label: "Golden Hay Bales", inspect: "Dry, fragrant meadow hay stacked neatly for horse bedding and feed." },
-      { tx: 11, ty: 7, w: 2, h: 1, kind: "crate-hay", solid: true, label: "Fresh Straw Bedding", inspect: "Thick, clean straw ready to spread across the stalls." },
-      { tx: 3, ty: 8, w: 2, h: 1, kind: "ledger", solid: true, label: "Tack Table & Grooming Ledger", inspect: "Stable Care Log: Brush Chestnut & your horses daily to build shiny coats and fast affection!" },
-      { tx: 9, ty: 8, w: 2, h: 1, kind: "saddle-rack", solid: true, label: "Leather Saddles & Bridles", inspect: "Oiled leather saddles, polished brass stirrups, and braided bridles ready for a ride." },
-      { tx: 1, ty: 9, w: 2, h: 1, kind: "feed-sacks", solid: true, label: "Oat & Bran Sacks", inspect: "Heavy burlap sacks of rolled oats and sweet molasses mash." },
-      { tx: 11, ty: 9, w: 2, h: 1, kind: "wine-barrel", solid: true, label: "Grooming Water Cask", inspect: "Cool well water stored beside the stable door for grooming." },
+      // West Horse Stall (tx=1..5, ty=2..7; Chestnut roams x:34..74, y:64..96)
+      { tx: 1, ty: 2, w: 2, h: 1, kind: "feed-trough", solid: true, label: "West Stall Hay Manger", inspect: "Sweet timothy hay piled fresh for Chestnut and your ranch horses." },
+      { tx: 3, ty: 2, w: 1, h: 1, kind: "quench-trough", solid: true, label: "West Water Trough", inspect: "Cool spring water kept fresh for thirsty horses." },
+      { tx: 4, ty: 2, w: 1, h: 1, kind: "hay-stack", solid: true, label: "West Stall Hay Bale", inspect: "Golden meadow hay stacked right beside the manger." },
+      { tx: 2, ty: 4, w: 2, h: 2, kind: "hay-pile", solid: false },
+      { tx: 5, ty: 2, w: 1, h: 2, kind: "stall-rail-v", solid: true, label: "West Stall Divider", inspect: "Sturdy oak stall partition rails." },
+      { tx: 1, ty: 7, w: 2, h: 1, kind: "stall-wall-h", solid: true, label: "West Horse Stall Wall", inspect: "Heavy oak kickboards and wrought-iron stall bars." },
+      { tx: 3, ty: 7, w: 2, h: 1, kind: "horse-stall-door", solid: true, label: "West Horse Stall Door", inspect: "Cross-braced oak Dutch horse stall door with iron hinges and brass latch." },
+      { tx: 5, ty: 7, w: 1, h: 1, kind: "stall-rail-v", solid: true, label: "West Stall Gate Post", inspect: "Heavy corner post anchoring the horse stall gate." },
+
+      // Center Rear Wall (tx=6..9, ty=2)
+      { tx: 6, ty: 2, w: 1, h: 1, kind: "horseshoe-plaque", solid: true, label: "Lucky Horseshoe", inspect: "A burnished iron horseshoe nailed up for good trail luck." },
+      { tx: 7, ty: 2, w: 2, h: 1, kind: "hay-stack", solid: true, label: "Reserve Golden Hay Stack", inspect: "Tall stacked bales of sun-cured timothy hay ready for feeding." },
+      { tx: 9, ty: 2, w: 1, h: 1, kind: "horseshoe-plaque", solid: true, label: "Ranch Horseshoe", inspect: "A polished ranch horseshoe hanging beside the hay stack." },
+
+      // East Horse Stall (tx=10..14, ty=2..7; second horse roams x:182..224, y:64..96)
+      { tx: 11, ty: 2, w: 1, h: 1, kind: "hay-stack", solid: true, label: "East Stall Hay Bale", inspect: "Fresh golden clover hay stacked inside the east stall." },
+      { tx: 12, ty: 2, w: 1, h: 1, kind: "quench-trough", solid: true, label: "East Water Trough", inspect: "Clean trough water topped up each morning." },
+      { tx: 13, ty: 2, w: 2, h: 1, kind: "feed-trough", solid: true, label: "East Stall Hay Manger", inspect: "Golden clover hay waiting in the east stall manger." },
+      { tx: 12, ty: 4, w: 2, h: 2, kind: "hay-pile", solid: false },
+      { tx: 10, ty: 2, w: 1, h: 2, kind: "stall-rail-v", solid: true, label: "East Stall Divider", inspect: "Sturdy oak stall partition rails." },
+      { tx: 10, ty: 7, w: 1, h: 1, kind: "stall-rail-v", solid: true, label: "East Stall Gate Post", inspect: "Heavy corner post anchoring the east horse stall gate." },
+      { tx: 11, ty: 7, w: 2, h: 1, kind: "horse-stall-door", solid: true, label: "East Horse Stall Door", inspect: "Cross-braced oak Dutch horse stall door with iron hinges and brass latch." },
+      { tx: 13, ty: 7, w: 2, h: 1, kind: "stall-wall-h", solid: true, label: "East Horse Stall Wall", inspect: "Heavy oak kickboards and wrought-iron stall bars." },
+
+      // Front Barn Hay Bays (ty=9..10)
+      { tx: 1, ty: 9, w: 2, h: 1, kind: "hay-stack", solid: true, label: "Golden Hay Bales", inspect: "Stacked golden hay bales tied tightly with barn twine." },
+      { tx: 3, ty: 9, w: 2, h: 1, kind: "crate-hay", solid: true, label: "Loose Hay Bin", inspect: "Sweet meadow hay ready to pitch into the horse stalls." },
+      { tx: 1, ty: 10, w: 2, h: 1, kind: "hay-pile", solid: false },
+      { tx: 11, ty: 9, w: 2, h: 1, kind: "crate-hay", solid: true, label: "Loose Hay Bin", inspect: "Fragrant golden straw for bedding down the stalls." },
+      { tx: 13, ty: 9, w: 2, h: 1, kind: "hay-stack", solid: true, label: "Golden Hay Bales", inspect: "Tall stacked bales of golden pasture hay." },
+      { tx: 13, ty: 10, w: 2, h: 1, kind: "hay-pile", solid: false },
     ],
   },
   {
@@ -188,8 +224,28 @@ const INTERIOR_SPECS = [
   },
 ];
 
+// Declarative backyard doors for every house/building that has a walkable backyard behind it.
+// (Winery uses a dedicated right-side door in interiors/winery.js leading straight into its vineyard.)
+const BACKYARD_DOOR_SPECS = {
+  int_farmhouse: { bx: 6, to: "farm", sx: 7, sy: 4 },
+  int_grocery: { bx: 9, to: "town", sx: 6, sy: 4 },
+  int_inn: { bx: 10, to: "town", sx: 29, sy: 4 },
+  int_bakery: { bx: 9, to: "town", sx: 29, sy: 17 },
+  int_clinic: { bx: 9, to: "town_north", sx: 7, sy: 4 },
+  int_library: { bx: 8, to: "town_north", sx: 30, sy: 4 },
+  int_smithy: { bx: 9, to: "town_north", sx: 7, sy: 16 },
+  int_carpenter: { bx: 9, to: "town_north", sx: 30, sy: 16 },
+  int_poultry: { bx: 9, to: "town_east", sx: 6, sy: 4 },
+  int_elders: { bx: 9, to: "town_east", sx: 6, sy: 18 },
+  int_willow: { bx: 9, to: "town_east", sx: 18, sy: 18 },
+  int_craftsmen: { bx: 9, to: "town_east", sx: 30, sy: 18 },
+  int_stargazer: { bx: 7, to: "forest", sx: 31, sy: 5 },
+  int_boathouse: { bx: 7, to: "harbor", sx: 8, sy: 7 },
+  int_garrick: { bx: 6, to: "harbor", sx: 31, sy: 7 },
+};
+
 function buildInteriorZone(spec) {
-  const { id, name, subtitle, w, h, mx, ix, iy, to, rtx, rty, floorStyle, wallStyle, floorDark, floorLight, residents, furniture, isBasement, extraExits } = spec;
+  const { id, name, subtitle, w, h, mx, ix, iy, to, rtx, rty, floorStyle, wallStyle, floorDark, floorLight, residents, furniture, isBasement, noWindows, extraExits } = spec;
   const vx = Array.from({ length: h + 1 }, () => Array(w + 1).fill(2));
   const exits = Array.isArray(spec.exits)
     ? spec.exits.map((e) => ({ ...e }))
@@ -206,14 +262,32 @@ function buildInteriorZone(spec) {
         },
         ...(extraExits || []).map((e) => ({ ...e })),
       ];
+  const backDoor = BACKYARD_DOOR_SPECS[id];
+  if (backDoor && !exits.some((e) => e.y0 === 1 && !String(e.to || "").startsWith("int_"))) {
+    exits.push({
+      x0: backDoor.bx,
+      y0: 1,
+      x1: backDoor.bx,
+      y1: 1,
+      to: backDoor.to,
+      spawnX: backDoor.sx * 16 + 8,
+      spawnY: backDoor.sy * 16 + 8,
+      dir: "up",
+      isBackDoor: true,
+      label: "Backyard",
+    });
+  }
   const bottomExit = exits.find((e) => e.y0 === h - 1);
   const hasBottomDoor = (mx !== null && mx !== undefined) || Boolean(bottomExit);
   const doorX0 = bottomExit ? bottomExit.x0 : mx;
   const doorX1 = bottomExit ? (bottomExit.x1 ?? bottomExit.x0) : mx;
+  const isExitTile = (tx, ty) =>
+    exits.some((e) => tx >= e.x0 && tx <= (e.x1 ?? e.x0) && ty >= e.y0 && ty <= (e.y1 ?? e.y0));
   const stone = Array.from({ length: h }, (_, ty) =>
-    Array.from({ length: w }, (_, tx) =>
-      tx === 0 || tx === w - 1 || ty <= 1 || (ty === h - 1 && (!hasBottomDoor || tx < doorX0 || tx > doorX1))
-    )
+    Array.from({ length: w }, (_, tx) => {
+      if (isExitTile(tx, ty)) return false;
+      return tx === 0 || tx === w - 1 || ty <= 1 || (ty === h - 1 && (!hasBottomDoor || tx < doorX0 || tx > doorX1));
+    })
   );
   return {
     id,
@@ -221,6 +295,7 @@ function buildInteriorZone(spec) {
     subtitle: subtitle || residents || "",
     isInterior: true,
     isBasement: Boolean(isBasement),
+    noWindows: Boolean(noWindows),
     hasBottomDoor,
     width: w,
     height: h,
@@ -300,7 +375,7 @@ const LIBRARY_BOOKS = [
     title: "Legends of Wickstead Hollow",
     pages: [
       "Old-timers say the first farmer of Wickstead Hollow guided lost travelers through winter fog using a bronze lantern hung beside the springhouse—a custom still honored at the farm workbench.",
-      "Up in Pinewood Forest, steam from the Hot Spring rises even in midwinter snow. Soaking there once a day restores +50 Stamina, whispered to be a gift from the mountain itself.",
+      "Up in Pinewood Forest, steam from the Hot Spring rises even in midwinter snow. Stepping down the cedar deck into its steaming mineral waters steadily restores your Stamina as you soak.",
       "At Breezy Harbor, Captain Finn swears a Golden Carp the size of a rudder swims beneath the outer piers—and Sable's grandmother wrote that whoever tends the soil well makes the stars shine steadier overhead.",
     ],
   },
@@ -382,6 +457,72 @@ function drawInteriorFloorTile(ctx, style, tx, ty, TILE, z) {
       ctx.fillRect(sx, sy, 8, 2);
       ctx.fillRect(sx + 2, sy + 2, 6, 2);
       ctx.fillStyle = "#b58b32";
+      ctx.fillRect(sx + 1, sy + 3, 5, 1);
+    }
+  } else if (style === "stable-aisle") {
+    const r = hashTile(tx + 31, ty + 7);
+    if (tx >= 6 && tx <= 9) {
+      // Seamless packed-earth / sawdust center ranch walkway (no checkerboard or tile lines!)
+      ctx.fillStyle = "#855e3a";
+      ctx.fillRect(x, y, TILE, TILE);
+      // Soft organic dirt mottling & hoof/wagon tracks (varying naturally across tiles without grid borders)
+      const ox = Math.floor(r * 14);
+      const oy = Math.floor(((r * 37) % 1) * 14);
+      ctx.fillStyle = "#775231";
+      ctx.fillRect(x + ox + 1, y + oy + 2, 7, 4);
+      ctx.fillRect(x + ((ox + 13) % 20) + 2, y + ((oy + 17) % 20) + 2, 6, 3);
+      ctx.fillStyle = "#946b44";
+      ctx.fillRect(x + ((ox + 7) % 19) + 2, y + ((oy + 9) % 19) + 2, 6, 3);
+      ctx.fillStyle = "#694729";
+      ctx.fillRect(x + Math.floor(r * 18) + 3, y + 6, 3, 2);
+      ctx.fillRect(x + 8 + ((tx * 7) % 14), y + 20, 4, 2);
+      // Scattered golden hay wisps spilled along the stall edges
+      if (tx === 6 || tx === 9 || r > 0.45) {
+        const sx = x + 3 + Math.floor(((r * 67) % 1) * 16);
+        const sy = y + 4 + Math.floor(((r * 29) % 1) * 20);
+        ctx.fillStyle = "#dfb852";
+        ctx.fillRect(sx, sy, 8, 2);
+        ctx.fillStyle = "#f2d67c";
+        ctx.fillRect(sx + 2, sy + 1, 5, 1);
+      }
+    } else if (ty <= 7) {
+      // Warm barn planks richly bedded with golden hay/straw inside West & East stalls
+      drawWoodFloor(ctx, x, y, TILE, tx, ty, "#9a713c", "#8c6533", "#5c3e1b", "#6e4b22");
+      const sx = x + 2 + Math.floor(r * 10);
+      const sy = y + 4 + Math.floor(((r * 53) % 1) * 14);
+      ctx.fillStyle = "#b8892c";
+      ctx.fillRect(sx - 1, sy + 1, 12, 4);
+      ctx.fillRect(x + 3, y + 19, 11, 4);
+      ctx.fillStyle = "#e6be4c";
+      ctx.fillRect(sx, sy, 11, 3);
+      ctx.fillRect(x + 4, y + 20, 10, 2);
+      ctx.fillRect(x + 17, y + 11, 9, 2);
+      ctx.fillStyle = "#f5dc84";
+      ctx.fillRect(sx + 2, sy + 1, 7, 1);
+      ctx.fillRect(x + 6, y + 20, 6, 1);
+    } else {
+      // Rough-sawn rustic timber planks in front hay-storage bays with stray hay wisps
+      drawWoodFloor(ctx, x, y, TILE, tx, ty, "#78502e", "#6b4627", "#472c18", "#57371f");
+      if (r > 0.35) {
+        const sx = x + 4 + Math.floor(r * 14);
+        const sy = y + 6 + Math.floor(((r * 73) % 1) * 16);
+        ctx.fillStyle = "#dfb852";
+        ctx.fillRect(sx, sy, 8, 2);
+        ctx.fillStyle = "#f2d67c";
+        ctx.fillRect(sx + 2, sy + 1, 4, 1);
+      }
+    }
+  } else if (style === "pigsty-straw") {
+    // Packed earthy barn planks generously sprinkled with fresh golden straw
+    drawWoodFloor(ctx, x, y, TILE, tx, ty, "#7d5939", "#704f31", "#4c321c", "#5e3f25");
+    const r = hashTile(tx + 19, ty + 43);
+    if (r > 0.28) {
+      const sx = x + 4 + Math.floor(r * 14);
+      const sy = y + 5 + Math.floor(((r * 73) % 1) * 16);
+      ctx.fillStyle = "#dfb958";
+      ctx.fillRect(sx, sy, 9, 2);
+      ctx.fillRect(sx + 2, sy + 2, 7, 2);
+      ctx.fillStyle = "#b88d34";
       ctx.fillRect(sx + 1, sy + 3, 5, 1);
     }
   } else if (style === "clinic-tile") {
@@ -650,6 +791,37 @@ function drawInteriorBackground(ctx, z, now, isNight, TILE) {
       ctx.fillRect(x + 2, 24, 4, 18);
       drawFireGlow(ctx, x + 4, 21, 7, now, txX);
     }
+  } else if (z.noWindows) {
+    // Heavy rustic barn timber uprights along the north wall (zero glass windows)
+    for (let bx = innerX + TILE * 2; bx < innerX + innerW - 8; bx += TILE * 3) {
+      ctx.fillStyle = "#331d0d";
+      ctx.fillRect(bx - 1, 0, 10, wallH - 2);
+      ctx.fillStyle = "#543218";
+      ctx.fillRect(bx, 0, 8, wallH - 3);
+      ctx.fillStyle = "#754826";
+      ctx.fillRect(bx + 1, 0, 2, wallH - 4);
+    }
+    // Iron wall brackets & warm hanging brass barn lanterns
+    for (const txX of winXs) {
+      const lx = Math.round(txX + TILE * 0.5 - 6);
+      // Wall bracket
+      ctx.fillStyle = "#2b1810";
+      ctx.fillRect(lx + 4, 14, 4, 4);
+      ctx.fillRect(lx + 3, 18, 6, 3);
+      // Brass lantern cap & iron cage
+      ctx.fillStyle = "#2b1810";
+      ctx.fillRect(lx, 21, 12, 16);
+      ctx.fillStyle = "#8a5c2e";
+      ctx.fillRect(lx + 2, 22, 8, 2);
+      ctx.fillRect(lx + 2, 34, 8, 2);
+      // Glowing amber lantern glass
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(lx + 2, 24, 8, 10);
+      ctx.fillStyle = "#fff6c2";
+      ctx.fillRect(lx + 4, 26, 4, 6);
+      ctx.fillStyle = "#2b1810";
+      ctx.fillRect(lx + 5, 24, 2, 10);
+    }
   } else {
     for (const wx of winXs) {
       drawInteriorWindow(ctx, wx, 0, TILE, now, isNight);
@@ -705,10 +877,85 @@ function drawInteriorBackground(ctx, z, now, isNight, TILE) {
   ctx.fillStyle = OUTLINE;
   ctx.fillRect(0, 0, totalW, 2);
 
-  // 4. Exit Doormat
+  // 4. Exit Doormat (bottom front door)
   if (hasDoor) {
     for (let dtx = mx0; dtx <= mx1; dtx++) {
       drawDoormat(ctx, dtx, exit.y0, TILE, now);
+    }
+  }
+
+  // 5. Backyard Back Doors (north wall y0 === 1) & Side Doors (right wall x0 === w - 1)
+  for (const ex of z.exits || []) {
+    if (!ex || String(ex.to || "").startsWith("int_")) continue;
+    // North-wall Backyard Door
+    if (ex.y0 === 1) {
+      const dx0 = ex.x0;
+      const dx1 = ex.x1 ?? ex.x0;
+      const pulse = 0.55 + 0.3 * Math.sin((now || 0) * 0.005);
+      for (let dtx = dx0; dtx <= dx1; dtx++) {
+        const px = dtx * TILE;
+        // Dark timber doorframe embedded into north interior wall
+        ctx.fillStyle = OUTLINE;
+        ctx.fillRect(px + 1, 14, TILE - 2, wallH - 14);
+        ctx.fillStyle = "#5c361d";
+        ctx.fillRect(px + 3, 16, TILE - 6, wallH - 16);
+        // Warm oak panel door leaf
+        ctx.fillStyle = "#9c6333";
+        ctx.fillRect(px + 5, 19, TILE - 10, wallH - 21);
+        ctx.fillStyle = "#b87a42";
+        ctx.fillRect(px + 7, 21, TILE - 14, 14);
+        ctx.fillRect(px + 7, 39, TILE - 14, 18);
+        // Upper daylight glass pane
+        ctx.fillStyle = isNight ? "#2c3d63" : "#9bd7f2";
+        ctx.fillRect(px + 8, 22, TILE - 16, 11);
+        ctx.fillStyle = isNight ? "#485d8a" : "#d8f2ff";
+        ctx.fillRect(px + 9, 23, 5, 4);
+        // Brass doorknob
+        ctx.fillStyle = "#f3c95b";
+        ctx.fillRect(px + TILE - 10, 42, 3, 3);
+        // Threshold mat on floor tile directly south of back door (ty = 2)
+        ctx.fillStyle = "#472914";
+        ctx.fillRect(px + 3, wallH + 2, TILE - 6, 14);
+        ctx.fillStyle = "#9e6234";
+        ctx.fillRect(px + 5, wallH + 4, TILE - 10, 10);
+        ctx.fillStyle = `rgba(255, 235, 165, ${pulse.toFixed(2)})`;
+        ctx.fillRect(px + TILE / 2 - 1, wallH + 5, 2, 2);
+        ctx.fillRect(px + TILE / 2 - 3, wallH + 7, 6, 2);
+        ctx.fillRect(px + TILE / 2 - 5, wallH + 9, 10, 2);
+      }
+    }
+    // Right-wall Vineyard / Side Door
+    if (ex.x0 === w - 1) {
+      const dy0 = ex.y0;
+      const dy1 = ex.y1 ?? ex.y0;
+      const doorX = (w - 1) * TILE;
+      const doorY = dy0 * TILE;
+      const doorH = (dy1 - dy0 + 1) * TILE;
+      const pulse = 0.55 + 0.3 * Math.sin((now || 0) * 0.005);
+      // Cut open the right perimeter wall and fill with floor + sunlit vineyard glow
+      for (let dty = dy0; dty <= dy1; dty++) {
+        drawInteriorFloorTile(ctx, z.floorStyle || "wood-warm", w - 1, dty, TILE, z);
+      }
+      ctx.fillStyle = isNight ? "rgba(110, 145, 210, 0.16)" : "rgba(255, 234, 165, 0.24)";
+      ctx.fillRect(doorX - TILE, doorY + 2, TILE * 2, doorH - 4);
+      // Top & bottom oak doorway jambs
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(doorX, doorY - 2, TILE, 5);
+      ctx.fillRect(doorX, doorY + doorH - 3, TILE, 5);
+      ctx.fillStyle = "#9c6333";
+      ctx.fillRect(doorX + 2, doorY - 1, TILE - 4, 3);
+      ctx.fillRect(doorX + 2, doorY + doorH - 2, TILE - 4, 3);
+      // Outer wooden threshold sill
+      ctx.fillStyle = "#6e4220";
+      ctx.fillRect(doorX + TILE - 7, doorY + 2, 7, doorH - 4);
+      ctx.fillStyle = "#c78b4b";
+      ctx.fillRect(doorX + TILE - 5, doorY + 4, 3, doorH - 8);
+      // Pulsing rightward exit chevron
+      const cy = doorY + Math.floor(doorH / 2);
+      ctx.fillStyle = `rgba(255, 235, 165, ${pulse.toFixed(2)})`;
+      ctx.fillRect(doorX + 6, cy - 5, 2, 10);
+      ctx.fillRect(doorX + 8, cy - 3, 2, 6);
+      ctx.fillRect(doorX + 10, cy - 1, 2, 2);
     }
   }
 }
@@ -2112,6 +2359,246 @@ function drawInteriorFurniture(ctx, f, now, isNight, TILE) {
     // Wooden ladle handle
     ctx.fillStyle = "#b87a45";
     ctx.fillRect(x + w - 12, y + 1, 3, 7);
+    return;
+  }
+
+  if (k === "stall-wall-h") {
+    // Classic box-stall oak kickboard + wrought-iron vertical bars + brass hitching ring
+    drawOutlinedBox(ctx, x + 1, y + 14, w - 2, h - 15, "#875329", "#b37640", "#543015");
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(x + 2, y + 2, 5, h - 4);
+    ctx.fillRect(x + w - 7, y + 2, 5, h - 4);
+    ctx.fillStyle = "#6e401d";
+    ctx.fillRect(x + 3, y + 3, 3, h - 6);
+    ctx.fillRect(x + w - 6, y + 3, 3, h - 6);
+    // Top rail bar
+    drawOutlinedBox(ctx, x + 2, y + 2, w - 4, 4, "#9e6334", "#c78950", "#5e3619");
+    // Vertical iron grill bars between upper rail and kickboard
+    for (let bx = x + 12; bx < x + w - 10; bx += 8) {
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(bx, y + 6, 3, 9);
+      ctx.fillStyle = "#6c7685";
+      ctx.fillRect(bx + 1, y + 6, 1, 9);
+    }
+    // Brass hitching ring
+    ctx.fillStyle = "#f2c14e";
+    ctx.fillRect(x + w - 12, y + 16, 4, 4);
+    ctx.fillStyle = "#543015";
+    ctx.fillRect(x + w - 11, y + 17, 2, 2);
+    return;
+  }
+
+  if (k === "stall-rail-v") {
+    // Vertical timber pen divider posts and horizontal slats
+    for (let py = y + 4; py < y + h - 4; py += Math.max(18, Math.floor(h / 2) - 2)) {
+      drawOutlinedBox(ctx, x + 8, py, w - 16, 10, "#875329", "#b37640", "#543015");
+    }
+    drawOutlinedBox(ctx, x + 11, y + 2, w - 22, h - 4, "#754621", "#9c6234", "#472710");
+    return;
+  }
+
+  if (k === "bridle-rack") {
+    // Timber wall rack with coiled leather bridles, halter, and glowing stable lantern
+    drawOutlinedBox(ctx, x + 2, y + 2, w - 4, h - 5, "#6b3e1f", "#945b33", "#40220f");
+    // Coiled brown leather bridle & brass buckle on left
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(x + 7, y + 6, 12, 16);
+    ctx.fillStyle = "#7a3b1a";
+    ctx.fillRect(x + 9, y + 8, 8, 12);
+    ctx.fillStyle = "#3a1c0c";
+    ctx.fillRect(x + 11, y + 10, 4, 8);
+    ctx.fillStyle = "#f0c056";
+    ctx.fillRect(x + 12, y + 7, 2, 2);
+    // Warm hanging brass stable lantern on right
+    const lx = x + w - 18;
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(lx, y + 5, 10, 15);
+    ctx.fillStyle = "#ffd166";
+    ctx.fillRect(lx + 2, y + 8, 6, 9);
+    ctx.fillStyle = "#fff6c2";
+    ctx.fillRect(lx + 4, y + 10, 2, 5);
+    return;
+  }
+
+  if (k === "grooming-box") {
+    // Open oak grooming tote with dandy brush, folded saddle blanket, and apple bucket
+    drawOutlinedBox(ctx, x + 3, y + 7, Math.floor(w * 0.56), h - 10, "#8f592d", "#bc7c47", "#543015");
+    // Folded crimson saddle blanket & wooden curry brush inside box
+    ctx.fillStyle = "#b83c38";
+    ctx.fillRect(x + 6, y + 5, 11, 7);
+    ctx.fillStyle = "#e0b354";
+    ctx.fillRect(x + 18, y + 6, 8, 5);
+    // Wooden bucket brimming with shiny red apples
+    const bx = x + Math.floor(w * 0.6);
+    drawOutlinedBox(ctx, bx, y + 8, w - (bx - x) - 3, h - 10, "#754624", "#9e6638", "#472710");
+    ctx.fillStyle = "#d9362b";
+    ctx.fillRect(bx + 3, y + 4, 6, 6);
+    ctx.fillRect(bx + 10, y + 5, 6, 5);
+    ctx.fillStyle = "#ffd4c2";
+    ctx.fillRect(bx + 4, y + 5, 2, 2);
+    return;
+  }
+
+  if (k === "mud-bath") {
+    // Soft clay-rimmed indoor mud wallow for happy pigs
+    ctx.fillStyle = "#5c3d24";
+    ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+    ctx.fillRect(x + 2, y + 8, w - 4, h - 16);
+    ctx.fillStyle = "#3f2716";
+    ctx.fillRect(x + 7, y + 7, w - 14, h - 14);
+    ctx.fillStyle = "#6e4a2e";
+    ctx.fillRect(x + 12, y + 11, Math.max(8, w - 34), 3);
+    const glint = Math.round(Math.sin((now || 0) * 0.004) * 2);
+    ctx.fillStyle = "#8c613e";
+    ctx.fillRect(x + 18 + glint, y + Math.floor(h / 2) + 2, 6, 3);
+    ctx.fillRect(x + w - 26 - glint, y + Math.floor(h / 2) - 4, 5, 2);
+    return;
+  }
+
+  if (k === "truffle-crate") {
+    // Harvest crate brimming with dark Forest Truffles and turnips
+    drawOutlinedBox(ctx, x + 3, y + 5, w - 6, h - 7, "#8c562c", "#ba7d49", "#522f15");
+    ctx.fillStyle = "#4d2f24";
+    ctx.fillRect(x + 7, y + 8, w - 14, 10);
+    // Dark bumpy truffles + turnips
+    ctx.fillStyle = "#2b1914";
+    ctx.fillRect(x + 9, y + 7, 7, 7);
+    ctx.fillRect(x + 19, y + 8, 7, 6);
+    ctx.fillStyle = "#8a5a44";
+    ctx.fillRect(x + 11, y + 8, 2, 2);
+    ctx.fillRect(x + 21, y + 9, 2, 2);
+    ctx.fillStyle = "#f2e6ff";
+    ctx.fillRect(x + w - 18, y + 7, 7, 7);
+    ctx.fillStyle = "#b84592";
+    ctx.fillRect(x + w - 18, y + 6, 7, 3);
+    return;
+  }
+
+  if (k === "pig-plaque") {
+    // Rustic wooden plaque with pink pig snout emblem
+    drawOutlinedBox(ctx, x + 4, y + 3, w - 8, h - 6, "#754624", "#a36b3c", "#472710");
+    ctx.fillStyle = "#f5d7b0";
+    ctx.fillRect(x + 8, y + 6, w - 16, h - 12);
+    ctx.fillStyle = "#f498b0";
+    ctx.fillRect(x + Math.floor(w / 2) - 7, y + 8, 14, 9);
+    ctx.fillStyle = "#bd4e6c";
+    ctx.fillRect(x + Math.floor(w / 2) - 4, y + 11, 2, 3);
+    ctx.fillRect(x + Math.floor(w / 2) + 2, y + 11, 2, 3);
+    return;
+  }
+
+  if (k === "horse-stall-door") {
+    // Classic wooden Dutch horse ranch stall gate with heavy corner posts, vertical planks, X-brace, iron hinges & brass latch
+    const innerL = x + 6;
+    const innerR = x + w - 6;
+    const doorW = innerR - innerL;
+    const topY = y + 3;
+    const botY = y + h - 2;
+    const doorH = botY - topY;
+    // Top wooden latch rail across the gate
+    drawOutlinedBox(ctx, x + 2, topY, w - 4, 5, "#8f582b", "#ba7c46", "#522f15");
+    // Slatted oak door panel
+    drawOutlinedBox(ctx, innerL, topY + 3, doorW, doorH - 3, "#9e6535", "#ba7e48", "#5c3518");
+    ctx.fillStyle = "#663d1c";
+    for (let px = innerL + 6; px < innerR - 4; px += 7) {
+      ctx.fillRect(px, topY + 5, 1, doorH - 7);
+    }
+    // Crisp X-brace diagonal cross-beams
+    const steps = Math.max(8, Math.floor(doorW / 3));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const bx1 = Math.round(innerL + 2 + t * (doorW - 7));
+      const by1 = Math.round(topY + 5 + t * (doorH - 9));
+      const by2 = Math.round(botY - 5 - t * (doorH - 9));
+      ctx.fillStyle = "#6b3f1d";
+      ctx.fillRect(bx1, by1, 4, 3);
+      ctx.fillRect(bx1, by2, 4, 3);
+      ctx.fillStyle = "#c78b52";
+      ctx.fillRect(bx1 + 1, by1, 2, 1);
+      ctx.fillRect(bx1 + 1, by2, 2, 1);
+    }
+    // Heavy dark-oak vertical gate posts framing left and right
+    drawOutlinedBox(ctx, x + 1, y + 1, 6, h - 2, "#6e401d", "#9c6234", "#3d200d");
+    drawOutlinedBox(ctx, x + w - 7, y + 1, 6, h - 2, "#6e401d", "#9c6234", "#3d200d");
+    // Wrought-iron strap hinges on left side
+    ctx.fillStyle = "#2e2c33";
+    ctx.fillRect(x + 4, topY + 6, 9, 3);
+    ctx.fillRect(x + 4, botY - 8, 9, 3);
+    ctx.fillStyle = "#575361";
+    ctx.fillRect(x + 5, topY + 6, 6, 1);
+    ctx.fillRect(x + 5, botY - 8, 6, 1);
+    // Brass sliding bolt latch on right side
+    ctx.fillStyle = "#2e2c33";
+    ctx.fillRect(x + w - 13, topY + 6, 8, 4);
+    ctx.fillStyle = "#e8b948";
+    ctx.fillRect(x + w - 12, topY + 7, 6, 2);
+    return;
+  }
+
+  if (k === "hay-stack") {
+    // Tall, plump stacked golden hay bales tied with twine and bristling straw wisps
+    const botY = y + h;
+    // Bottom bale spanning width
+    drawOutlinedBox(ctx, x + 2, y + 10, w - 4, h - 12, "#d9a938", "#f5d873", "#9e701e");
+    // Twine cords & straw highlights on bottom bale
+    ctx.fillStyle = "#6e431c";
+    ctx.fillRect(x + 4, y + 15, w - 8, 2);
+    ctx.fillRect(x + 4, botY - 6, w - 8, 1);
+    ctx.fillStyle = "#fff0a8";
+    ctx.fillRect(x + 6, y + 12, Math.max(6, w - 14), 2);
+    // Offset upper bale stacked cleanly on top
+    const topW = Math.max(18, w - 10);
+    const topX = x + Math.floor((w - topW) / 2);
+    drawOutlinedBox(ctx, topX, y + 1, topW, 14, "#e3b542", "#fae387", "#a87922");
+    ctx.fillStyle = "#6e431c";
+    ctx.fillRect(topX + 2, y + 7, topW - 4, 2);
+    ctx.fillStyle = "#fff4bd";
+    ctx.fillRect(topX + 4, y + 3, Math.max(4, topW - 10), 2);
+    // Jagged golden straw wisps sticking out from sides and top
+    ctx.fillStyle = "#f7de7e";
+    ctx.fillRect(x, y + 14, 3, 2);
+    ctx.fillRect(x + w - 3, y + 17, 3, 2);
+    ctx.fillRect(topX - 2, y + 5, 3, 2);
+    ctx.fillRect(topX + topW - 1, y + 8, 3, 2);
+    ctx.fillStyle = "#fff0a8";
+    ctx.fillRect(topX + 5, y - 1, 3, 2);
+    ctx.fillRect(topX + topW - 9, y, 4, 2);
+    return;
+  }
+
+  if (k === "hay-pile") {
+    // Organic tufted loose golden hay mound scattered on stall/barn floor (non-solid floor layer)
+    const cx = x + Math.floor(w * 0.5);
+    const cy = y + Math.floor(h * 0.5);
+    const rx = Math.max(10, Math.floor(w * 0.36));
+    const ry = Math.max(7, Math.floor(h * 0.32));
+    // Soft warm amber shadow skirt
+    ctx.fillStyle = "#8a5e18";
+    ctx.fillRect(cx - rx - 2, cy - ry + 3, rx * 2 + 4, ry * 2 - 2);
+    ctx.fillRect(cx - rx + 4, cy - ry - 1, rx * 2 - 8, ry * 2 + 4);
+    // Rich golden straw mound layers
+    ctx.fillStyle = "#c9942a";
+    ctx.fillRect(cx - rx, cy - ry + 2, rx * 2, ry * 2 - 3);
+    ctx.fillRect(cx - rx + 5, cy - ry, rx * 2 - 10, ry * 2);
+    ctx.fillStyle = "#e6b83e";
+    ctx.fillRect(cx - rx + 5, cy - ry + 3, rx * 2 - 10, ry * 2 - 6);
+    // Individual crisscrossed straw tufts & wisps (broken up organically so it reads as loose hay, not a mat)
+    const tufts = [
+      [-0.7, -0.3, 10, 2, "#f7de7e"],
+      [0.1, -0.5, 9, 2, "#fff2b3"],
+      [-0.5, 0.2, 12, 2, "#f7de7e"],
+      [0.2, 0.3, 10, 2, "#f7de7e"],
+      [-0.2, -0.1, 8, 3, "#b87f20"],
+      [0.35, -0.15, 7, 2, "#b87f20"],
+      [-0.85, 0.05, 6, 2, "#deb13e"],
+      [0.65, 0.1, 7, 2, "#deb13e"],
+      [-0.1, 0.6, 8, 2, "#f7de7e"],
+      [-0.35, -0.65, 7, 2, "#e6be4c"],
+    ];
+    for (const [ox, oy, tw, th, col] of tufts) {
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.round(cx + ox * rx), Math.round(cy + oy * ry), tw, th);
+    }
     return;
   }
 

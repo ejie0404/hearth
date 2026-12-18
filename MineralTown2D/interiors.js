@@ -30,7 +30,7 @@ const INTERIOR_SPECS = [
     id: "int_barn",
     name: "Livestock Barn",
     w: 16, h: 13, mx: 8, ix: 8, iy: 11,
-    to: "farm", rtx: 27, rty: 8,
+    to: "farm", rtx: 27, rty: 6,
     floorStyle: "barn-hay", wallStyle: "timber",
     residents: "Daisy & Maple's Barn",
     furniture: [
@@ -46,7 +46,7 @@ const INTERIOR_SPECS = [
     id: "int_coop",
     name: "Chicken Coop",
     w: 14, h: 12, mx: 7, ix: 7, iy: 10,
-    to: "farm", rtx: 34, rty: 8,
+    to: "farm", rtx: 34, rty: 6,
     floorStyle: "barn-hay", wallStyle: "wood",
     residents: "Farm Hens' Coop",
     furniture: [
@@ -188,6 +188,26 @@ const INTERIOR_SPECS = [
   },
 ];
 
+// Declarative backyard doors for every house/building that has a walkable backyard behind it.
+// (Winery uses a dedicated right-side door in interiors/winery.js leading straight into its vineyard.)
+const BACKYARD_DOOR_SPECS = {
+  int_farmhouse: { bx: 6, to: "farm", sx: 7, sy: 4 },
+  int_grocery: { bx: 9, to: "town", sx: 6, sy: 4 },
+  int_inn: { bx: 10, to: "town", sx: 29, sy: 4 },
+  int_bakery: { bx: 9, to: "town", sx: 29, sy: 17 },
+  int_clinic: { bx: 9, to: "town_north", sx: 7, sy: 4 },
+  int_library: { bx: 8, to: "town_north", sx: 30, sy: 4 },
+  int_smithy: { bx: 9, to: "town_north", sx: 7, sy: 16 },
+  int_carpenter: { bx: 9, to: "town_north", sx: 30, sy: 16 },
+  int_poultry: { bx: 9, to: "town_east", sx: 6, sy: 4 },
+  int_elders: { bx: 9, to: "town_east", sx: 6, sy: 18 },
+  int_willow: { bx: 9, to: "town_east", sx: 18, sy: 18 },
+  int_craftsmen: { bx: 9, to: "town_east", sx: 30, sy: 18 },
+  int_stargazer: { bx: 7, to: "forest", sx: 31, sy: 5 },
+  int_boathouse: { bx: 7, to: "harbor", sx: 8, sy: 7 },
+  int_garrick: { bx: 6, to: "harbor", sx: 31, sy: 7 },
+};
+
 function buildInteriorZone(spec) {
   const { id, name, subtitle, w, h, mx, ix, iy, to, rtx, rty, floorStyle, wallStyle, floorDark, floorLight, residents, furniture, isBasement, extraExits } = spec;
   const vx = Array.from({ length: h + 1 }, () => Array(w + 1).fill(2));
@@ -206,14 +226,32 @@ function buildInteriorZone(spec) {
         },
         ...(extraExits || []).map((e) => ({ ...e })),
       ];
+  const backDoor = BACKYARD_DOOR_SPECS[id];
+  if (backDoor && !exits.some((e) => e.y0 === 1 && !String(e.to || "").startsWith("int_"))) {
+    exits.push({
+      x0: backDoor.bx,
+      y0: 1,
+      x1: backDoor.bx,
+      y1: 1,
+      to: backDoor.to,
+      spawnX: backDoor.sx * 16 + 8,
+      spawnY: backDoor.sy * 16 + 8,
+      dir: "up",
+      isBackDoor: true,
+      label: "Backyard",
+    });
+  }
   const bottomExit = exits.find((e) => e.y0 === h - 1);
   const hasBottomDoor = (mx !== null && mx !== undefined) || Boolean(bottomExit);
   const doorX0 = bottomExit ? bottomExit.x0 : mx;
   const doorX1 = bottomExit ? (bottomExit.x1 ?? bottomExit.x0) : mx;
+  const isExitTile = (tx, ty) =>
+    exits.some((e) => tx >= e.x0 && tx <= (e.x1 ?? e.x0) && ty >= e.y0 && ty <= (e.y1 ?? e.y0));
   const stone = Array.from({ length: h }, (_, ty) =>
-    Array.from({ length: w }, (_, tx) =>
-      tx === 0 || tx === w - 1 || ty <= 1 || (ty === h - 1 && (!hasBottomDoor || tx < doorX0 || tx > doorX1))
-    )
+    Array.from({ length: w }, (_, tx) => {
+      if (isExitTile(tx, ty)) return false;
+      return tx === 0 || tx === w - 1 || ty <= 1 || (ty === h - 1 && (!hasBottomDoor || tx < doorX0 || tx > doorX1));
+    })
   );
   return {
     id,
@@ -705,10 +743,85 @@ function drawInteriorBackground(ctx, z, now, isNight, TILE) {
   ctx.fillStyle = OUTLINE;
   ctx.fillRect(0, 0, totalW, 2);
 
-  // 4. Exit Doormat
+  // 4. Exit Doormat (bottom front door)
   if (hasDoor) {
     for (let dtx = mx0; dtx <= mx1; dtx++) {
       drawDoormat(ctx, dtx, exit.y0, TILE, now);
+    }
+  }
+
+  // 5. Backyard Back Doors (north wall y0 === 1) & Side Doors (right wall x0 === w - 1)
+  for (const ex of z.exits || []) {
+    if (!ex || String(ex.to || "").startsWith("int_")) continue;
+    // North-wall Backyard Door
+    if (ex.y0 === 1) {
+      const dx0 = ex.x0;
+      const dx1 = ex.x1 ?? ex.x0;
+      const pulse = 0.55 + 0.3 * Math.sin((now || 0) * 0.005);
+      for (let dtx = dx0; dtx <= dx1; dtx++) {
+        const px = dtx * TILE;
+        // Dark timber doorframe embedded into north interior wall
+        ctx.fillStyle = OUTLINE;
+        ctx.fillRect(px + 1, 14, TILE - 2, wallH - 14);
+        ctx.fillStyle = "#5c361d";
+        ctx.fillRect(px + 3, 16, TILE - 6, wallH - 16);
+        // Warm oak panel door leaf
+        ctx.fillStyle = "#9c6333";
+        ctx.fillRect(px + 5, 19, TILE - 10, wallH - 21);
+        ctx.fillStyle = "#b87a42";
+        ctx.fillRect(px + 7, 21, TILE - 14, 14);
+        ctx.fillRect(px + 7, 39, TILE - 14, 18);
+        // Upper daylight glass pane
+        ctx.fillStyle = isNight ? "#2c3d63" : "#9bd7f2";
+        ctx.fillRect(px + 8, 22, TILE - 16, 11);
+        ctx.fillStyle = isNight ? "#485d8a" : "#d8f2ff";
+        ctx.fillRect(px + 9, 23, 5, 4);
+        // Brass doorknob
+        ctx.fillStyle = "#f3c95b";
+        ctx.fillRect(px + TILE - 10, 42, 3, 3);
+        // Threshold mat on floor tile directly south of back door (ty = 2)
+        ctx.fillStyle = "#472914";
+        ctx.fillRect(px + 3, wallH + 2, TILE - 6, 14);
+        ctx.fillStyle = "#9e6234";
+        ctx.fillRect(px + 5, wallH + 4, TILE - 10, 10);
+        ctx.fillStyle = `rgba(255, 235, 165, ${pulse.toFixed(2)})`;
+        ctx.fillRect(px + TILE / 2 - 1, wallH + 5, 2, 2);
+        ctx.fillRect(px + TILE / 2 - 3, wallH + 7, 6, 2);
+        ctx.fillRect(px + TILE / 2 - 5, wallH + 9, 10, 2);
+      }
+    }
+    // Right-wall Vineyard / Side Door
+    if (ex.x0 === w - 1) {
+      const dy0 = ex.y0;
+      const dy1 = ex.y1 ?? ex.y0;
+      const doorX = (w - 1) * TILE;
+      const doorY = dy0 * TILE;
+      const doorH = (dy1 - dy0 + 1) * TILE;
+      const pulse = 0.55 + 0.3 * Math.sin((now || 0) * 0.005);
+      // Cut open the right perimeter wall and fill with floor + sunlit vineyard glow
+      for (let dty = dy0; dty <= dy1; dty++) {
+        drawInteriorFloorTile(ctx, z.floorStyle || "wood-warm", w - 1, dty, TILE, z);
+      }
+      ctx.fillStyle = isNight ? "rgba(110, 145, 210, 0.16)" : "rgba(255, 234, 165, 0.24)";
+      ctx.fillRect(doorX - TILE, doorY + 2, TILE * 2, doorH - 4);
+      // Top & bottom oak doorway jambs
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(doorX, doorY - 2, TILE, 5);
+      ctx.fillRect(doorX, doorY + doorH - 3, TILE, 5);
+      ctx.fillStyle = "#9c6333";
+      ctx.fillRect(doorX + 2, doorY - 1, TILE - 4, 3);
+      ctx.fillRect(doorX + 2, doorY + doorH - 2, TILE - 4, 3);
+      // Outer wooden threshold sill
+      ctx.fillStyle = "#6e4220";
+      ctx.fillRect(doorX + TILE - 7, doorY + 2, 7, doorH - 4);
+      ctx.fillStyle = "#c78b4b";
+      ctx.fillRect(doorX + TILE - 5, doorY + 4, 3, doorH - 8);
+      // Pulsing rightward exit chevron
+      const cy = doorY + Math.floor(doorH / 2);
+      ctx.fillStyle = `rgba(255, 235, 165, ${pulse.toFixed(2)})`;
+      ctx.fillRect(doorX + 6, cy - 5, 2, 10);
+      ctx.fillRect(doorX + 8, cy - 3, 2, 6);
+      ctx.fillRect(doorX + 10, cy - 1, 2, 2);
     }
   }
 }

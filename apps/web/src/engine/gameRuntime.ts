@@ -68,7 +68,7 @@ import {
   type ServerFarmRecord,
   type StreamHandle,
 } from "../net/apiClient.js";
-import { AudioEngine, type BgmTrackKey } from "./audioEngine.js";
+import { AudioEngine, type BgmTrackKey, type FootstepSurface } from "./audioEngine.js";
 import { sortAndMergeBagSlots } from "./bagHelpers.js";
 import {
   buildMatsSheet,
@@ -88,8 +88,39 @@ import {
   type Dir,
   type GridPlayerState,
 } from "./gridMovement.js";
+import {
+  drawChickenCoopExterior,
+  drawPigBarnExterior,
+} from "./animalBuildings.js";
+import {
+  FEEDER_MAX_STOCK,
+  FEEDER_META,
+  advanceAnimalDayRollover,
+  daysUntilDeath,
+  defaultFeederStocks,
+  depositFodderIntoFeeder,
+  getAnimalHungerStage,
+  indoorHabitatForAnimal,
+  normalizeFarmAnimal,
+  normalizeFeederStocks,
+  penForAnimalKind,
+  penForInteriorZone,
+  summarizeLivestockHunger,
+  type FeederPenId,
+  type FeederStocks,
+  type LivestockHungerSummary,
+} from "./animalFeeding.js";
 import { applyHouseTierToInteriors, drawHouseTierExterior } from "./houseTiers.js";
+import { generateDailyFarmGrass } from "./farmGrass.js";
 import { drawInteriorAmbience } from "./interiorEnhancer.js";
+import {
+  ANIMAL_TOUCH_COOLDOWN_MS,
+  collectNewlyTouchedAnimals,
+  findInteractableNpc,
+  findTargetedRanchGate,
+  isTileInRanchGate,
+  ranchGateKey,
+} from "./interactions.js";
 import { drawReelPanel, type ComboView } from "./reelPanel.js";
 import {
   getRetroFenceRect,
@@ -119,12 +150,19 @@ import {
   type MineRockNode,
 } from "./mineLayout.js";
 import {
+  drawHotSpringSteam,
   drawSmartLampHalos,
   drawZoneTerrainExtras,
   enhanceWorldZones,
   type WorldObject,
   type WorldZone,
 } from "./worldEnhancer.js";
+import {
+  advanceHotSpringSoak,
+  isHotSpringRimBlocked,
+  isPointInHotSpring,
+  type HotSpringSoakState,
+} from "./hotSpring.js";
 
 function hash2(x: number, y: number): number {
   let n = (x * 374761393 + y * 668265263) ^ 0x5bf03635;
@@ -211,11 +249,18 @@ export interface FarmAnimal {
   brushed: boolean;
   produceReady: boolean;
   affection: number;
+  fedToday: boolean;
+  daysUnfed: number;
   timer: number;
 }
 
 export interface HudSnapshot {
   ready: boolean;
+  loadProgress: number;
+  loadLabel: string;
+  serverOnline: boolean;
+  hasLocalSave: boolean;
+  worldEntered: boolean;
   zoneId: string;
   zoneName: string;
   isInterior: boolean;
@@ -241,6 +286,8 @@ export interface HudSnapshot {
   wood: number;
   stone: number;
   fodder: number;
+  feeders: FeederStocks;
+  livestockSummary: LivestockHungerSummary;
   activeTool: ToolKey;
   selectedSeed: string;
   heldItemId: string | null;
@@ -256,6 +303,7 @@ export interface HudSnapshot {
   gender: "female" | "male";
   outfitIdx: number;
   muted: boolean;
+  sfxVolume: number;
   musicEnabled: boolean;
   musicVolume: number;
   showTouchControls: boolean;
@@ -334,17 +382,11 @@ interface CatalogSheet {
 function defaultFarmAnimals(): FarmAnimal[] {
   return [
     {
-      id: "cow_1",
-      name: "Bessie",
+      id: "daisy",
+      name: "Daisy",
       kind: "cow",
       sheet: "cow_white",
-      zone: "farm",
-      x: 430,
-      y: 196,
-      minX: 392,
-      maxX: 528,
-      minY: 176,
-      maxY: 248,
+      ...indoorHabitatForAnimal("cow", 0),
       vx: 0,
       vy: 0,
       dir: "right",
@@ -352,20 +394,16 @@ function defaultFarmAnimals(): FarmAnimal[] {
       brushed: false,
       produceReady: true,
       affection: 1,
+      fedToday: false,
+      daysUnfed: 1,
       timer: 1.4,
     },
     {
-      id: "chk_1",
-      name: "Clover",
-      kind: "chicken",
-      sheet: "chicken_white",
-      zone: "farm",
-      x: 520,
-      y: 196,
-      minX: 400,
-      maxX: 560,
-      minY: 176,
-      maxY: 248,
+      id: "maple",
+      name: "Maple",
+      kind: "cow",
+      sheet: "cow_brown",
+      ...indoorHabitatForAnimal("cow", 2),
       vx: 0,
       vy: 0,
       dir: "left",
@@ -373,20 +411,33 @@ function defaultFarmAnimals(): FarmAnimal[] {
       brushed: false,
       produceReady: true,
       affection: 1,
+      fedToday: false,
+      daysUnfed: 1,
+      timer: 1.7,
+    },
+    {
+      id: "pip",
+      name: "Pip",
+      kind: "chicken",
+      sheet: "chicken_white",
+      ...indoorHabitatForAnimal("chicken", 0),
+      vx: 0,
+      vy: 0,
+      dir: "left",
+      petted: false,
+      brushed: false,
+      produceReady: true,
+      affection: 1,
+      fedToday: false,
+      daysUnfed: 1,
       timer: 0.9,
     },
     {
-      id: "chk_2",
-      name: "Nutmeg",
+      id: "clover",
+      name: "Clover",
       kind: "chicken",
       sheet: "chicken_brown",
-      zone: "farm",
-      x: 544,
-      y: 214,
-      minX: 400,
-      maxX: 560,
-      minY: 176,
-      maxY: 248,
+      ...indoorHabitatForAnimal("chicken", 1),
       vx: 0,
       vy: 0,
       dir: "right",
@@ -394,7 +445,60 @@ function defaultFarmAnimals(): FarmAnimal[] {
       brushed: false,
       produceReady: true,
       affection: 1,
+      fedToday: false,
+      daysUnfed: 1,
       timer: 1.8,
+    },
+    {
+      id: "ginger",
+      name: "Ginger",
+      kind: "chicken",
+      sheet: "chicken_white",
+      ...indoorHabitatForAnimal("chicken", 4),
+      vx: 0,
+      vy: 0,
+      dir: "left",
+      petted: false,
+      brushed: false,
+      produceReady: true,
+      affection: 1,
+      fedToday: false,
+      daysUnfed: 1,
+      timer: 1.3,
+    },
+    {
+      id: "truffles",
+      name: "Truffles",
+      kind: "pig",
+      sheet: "animals_exp",
+      ...indoorHabitatForAnimal("pig", 0),
+      vx: 0,
+      vy: 0,
+      dir: "left",
+      petted: false,
+      brushed: false,
+      produceReady: true,
+      affection: 1,
+      fedToday: false,
+      daysUnfed: 1,
+      timer: 1.1,
+    },
+    {
+      id: "chestnut",
+      name: "Chestnut",
+      kind: "horse",
+      sheet: "animals_exp",
+      ...indoorHabitatForAnimal("horse", 0),
+      vx: 0,
+      vy: 0,
+      dir: "right",
+      petted: false,
+      brushed: false,
+      produceReady: false,
+      affection: 1,
+      fedToday: false,
+      daysUnfed: 1,
+      timer: 1.6,
     },
   ];
 }
@@ -409,6 +513,12 @@ export class GameRuntime {
   private groundCache = new Map<string, HTMLCanvasElement>();
 
   private ready = false;
+  private initPromise: Promise<void> | null = null;
+  private loadProgress = 0;
+  private loadLabel = "Waking up Wickstead Hollow…";
+  private serverOnline = false;
+  private hasLocalSave = false;
+  private worldEntered = false;
   private zones: Record<string, WorldZone> = {};
   private interiors: Record<string, LegacyInteriorZone> = {};
   private images = new Map<string, HTMLImageElement>();
@@ -485,9 +595,15 @@ export class GameRuntime {
   private giftedToday: Record<string, number> = {};
   private rewardedNpcs: Record<string, boolean> = {};
   private hotSpringUtcDay = -1;
+  private hotSpringSoak: HotSpringSoakState = { inWater: false, timerSec: 0, notifiedFull: false };
+  private lastHotSpringEnterToastMs = 0;
   private animalLastUtcDay = -1;
   private pickupsUtcDay = -1;
   private collectedPickups: Record<string, boolean> = {};
+  private feeders: FeederStocks = defaultFeederStocks();
+  private cutGrassTiles: Record<string, number> = {};
+  private farmGrass: Record<string, boolean> = {};
+  private farmGrassUtcDay = -1;
   private farmAnimals: FarmAnimal[] = defaultFarmAnimals();
   private wildAnimals: WildAnimal[] = createWildAnimals();
 
@@ -510,8 +626,12 @@ export class GameRuntime {
 
   private keys = new Set<string>();
   private muted = false;
+  private sfxVolume = 0.85;
   private musicEnabled = true;
   private musicVolume = 0.45;
+  private animalTouchCooldowns = new Map<string, number>();
+  private touchingAnimals = new Set<string>();
+  private wildSoundCooldowns = new Map<string, number>();
   private showTouchControls =
     typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
   private activeModal: ActiveModal = null;
@@ -526,26 +646,66 @@ export class GameRuntime {
   private nextToastId = 1;
   private activeNpcs: PlacedNpc[] = [];
   private lastNpcHour = -1;
+  private openRanchGates = new Set<string>();
+
+  private setLoadProgress(pct: number, label?: string): void {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    if (clamped === this.loadProgress && (!label || label === this.loadLabel)) return;
+    this.loadProgress = clamped;
+    if (label) this.loadLabel = label;
+    this.emit();
+  }
+
+  unlockAudio(): void {
+    this.audio.unlockFromGesture();
+  }
+
+  setWorldEntered(entered: boolean): void {
+    this.worldEntered = entered;
+    this.keys.clear();
+    this.dirStack.length = 0;
+    this.touchDir = null;
+    if (entered) {
+      this.audio.unlockFromGesture();
+      this.audio.click();
+    } else {
+      this.activeModal = null;
+      this.dialogue = null;
+    }
+    this.emit();
+  }
 
   async init(): Promise<void> {
     if (this.ready) return;
+    if (this.initPromise) return this.initPromise;
+    this.initPromise = this.runInit();
+    return this.initPromise;
+  }
+
+  private async runInit(): Promise<void> {
+    this.setLoadProgress(6, "Reading homestead ledger…");
     this.loadLocalSave();
     this.audio.sfxMuted = this.muted;
+    this.audio.setSfxVolume(this.sfxVolume);
     this.audio.setMusicVolume(this.musicVolume);
     this.syncBgmTrack();
     this.audio.setMusicEnabled(this.musicEnabled);
     await Promise.all([this.loadWorldAndAssets(), this.syncWorldClock()]);
+    this.setLoadProgress(90, "Waking up Wickstead's villagers…");
     this.setupHouseAndEnhancements();
     this.applySavedCollectedPickups();
     this.snapPlayerToTile(this.player.tx, this.player.ty);
     this.syncRealtimeWorld(false);
     this.rebuildActiveNpcs();
     if (this.session) {
+      this.setLoadProgress(95, "Syncing your Solana estate…");
       await this.syncFromServer();
     }
     this.connectWs();
     this.bindWindowEvents();
     this.ready = true;
+    this.loadProgress = 100;
+    this.loadLabel = "Wickstead Hollow is ready!";
     this.lastTickMs = performance.now();
     this.emit();
     this.loop(this.lastTickMs);
@@ -696,7 +856,7 @@ export class GameRuntime {
 
   discardBagItem(itemId: string, qty = 1): void {
     if (this.session?.farmId) {
-      this.toast("Online farm items cannot be discarded — Ship or list them on Market instead.", "warn");
+      this.toast("Online farm items cannot be discarded — list them on Market instead.", "warn");
       return;
     }
     if (!bagRemove(this.bag, itemId, qty)) return;
@@ -724,6 +884,14 @@ export class GameRuntime {
   toggleMute(): void {
     this.muted = !this.muted;
     this.audio.sfxMuted = this.muted;
+    if (!this.muted) this.audio.click();
+    this.saveLocal();
+    this.emit();
+  }
+
+  setSfxVolume(volume: number): void {
+    this.sfxVolume = Math.max(0, Math.min(1, Number.isFinite(volume) ? volume : 0.85));
+    this.audio.setSfxVolume(this.sfxVolume);
     this.saveLocal();
     this.emit();
   }
@@ -802,6 +970,14 @@ export class GameRuntime {
     this.giftedToday = {};
     this.rewardedNpcs = {};
     this.collectedPickups = {};
+    this.feeders = defaultFeederStocks();
+    this.cutGrassTiles = {};
+    this.farmGrass = {};
+    this.farmGrassUtcDay = -1;
+    this.openRanchGates.clear();
+    this.animalTouchCooldowns.clear();
+    this.touchingAnimals.clear();
+    this.wildSoundCooldowns.clear();
     this.farmAnimals = defaultFarmAnimals();
     this.setupHouseAndEnhancements();
     this.groundCache.clear();
@@ -813,16 +989,17 @@ export class GameRuntime {
     this.emit();
   }
 
-  setSession(session: AuthSession | null): void {
+  setSession(session: AuthSession | null): Promise<void> {
     this.session = session;
     saveStoredSession(session);
     if (session) {
-      void this.syncFromServer();
       this.stream?.updateSubscription({
         token: session.token,
         accountId: session.accountId,
         farmId: session.farmId,
       });
+      this.emit();
+      return this.syncFromServer();
     } else {
       this.hearthAvailable = "0";
       this.accessibleFarms = [];
@@ -830,6 +1007,7 @@ export class GameRuntime {
       this.activeFarmLabel = "Wickstead Hollow (Local)";
       this.stream?.updateSubscription({});
       this.emit();
+      return Promise.resolve();
     }
   }
 
@@ -1123,13 +1301,10 @@ export class GameRuntime {
     }
     const PET_NAMES = ["Sunny", "Biscuit", "Mochi", "Buttercup", "Rosy", "Dandelion", "Pepper", "Bramble", "Chestnut", "Maple"];
     const idx = this.farmAnimals.length + 1;
+    const sameSpeciesCount = this.farmAnimals.filter((a) => a.kind === kind).length;
     const name = `${PET_NAMES[idx % PET_NAMES.length]}${idx >= PET_NAMES.length ? ` ${idx}` : ""}`;
-    const bounds =
-      kind === "pig"
-        ? { x: 100 + (idx % 5) * 14, y: 360, minX: 84, maxX: 180, minY: 348, maxY: 380 }
-        : kind === "horse"
-        ? { x: 420 + (idx % 5) * 14, y: 358, minX: 408, maxX: 512, minY: 340, maxY: 380 }
-        : { x: 416 + (idx % 7) * 18, y: 196 + (idx % 3) * 16, minX: 392, maxX: 552, minY: 176, maxY: 248 };
+    const bounds = indoorHabitatForAnimal(kind, sameSpeciesCount);
+    const buildingName = FEEDER_META[penForAnimalKind(kind)].buildingName;
 
     this.gold -= price;
     this.farmAnimals.push({
@@ -1137,19 +1312,23 @@ export class GameRuntime {
       name,
       kind,
       sheet,
-      zone: "farm",
       ...bounds,
       vx: 0,
       vy: 0,
       dir: "right",
       petted: false,
       brushed: false,
-      produceReady: true,
+      produceReady: kind !== "horse",
       affection: 1,
+      fedToday: true,
+      daysUnfed: 0,
       timer: 1.2,
     });
-    this.audio.heart();
-    this.toast(`${name} (${label}) settled on your farm!`, "good");
+    this.audio.animal(kind);
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => this.audio.heart(), 260);
+    }
+    this.toast(`${name} (${label}) settled inside your ${buildingName}!`, "good");
     this.saveLocal();
     this.emit();
   }
@@ -1204,7 +1383,7 @@ export class GameRuntime {
       }
       this.wood -= recipe.wood;
     }
-    this.audio.hammer();
+    this.audio.forge();
     this.toast(`Smelted 1x ${ITEMS[recipe.out]?.label || recipe.out}!`, "good");
     this.saveLocal();
     this.emit();
@@ -1242,7 +1421,7 @@ export class GameRuntime {
       this.tools[tool] = cur + 1;
     }
     if (tool === "water") this.water = WATER_CAP[this.tools.water] || 20;
-    this.audio.hammer();
+    this.audio.forge();
     this.toast(`Forged ${TIER_NAMES[this.tools[tool]]} ${tool}!`, "good");
     this.saveLocal();
     this.emit();
@@ -1327,27 +1506,8 @@ export class GameRuntime {
     this.emit();
   }
 
-  async sellBagItem(itemId: string, qty = 1): Promise<void> {
-    const item = ITEMS[itemId];
-    if (!item?.price) {
-      this.toast("That item cannot be shipped.", "warn");
-      return;
-    }
-    if (bagCount(this.bag, itemId) < qty) return;
-    const earned = item.price * qty;
-    if (this.session?.farmId) {
-      const res = await this.runOnlineAction({ action: "ship", itemId, qty });
-      if (!res) return;
-      await this.syncFromServer();
-    } else {
-      bagRemove(this.bag, itemId, qty);
-      this.gold += earned;
-    }
-    if (this.heldItemId === itemId && bagCount(this.bag, itemId) <= 0) this.heldItemId = null;
-    this.audio.coin();
-    this.toast(`Shipped ${qty}x ${item.label} for +${earned} G!`, "good");
-    this.saveLocal();
-    this.emit();
+  async sellBagItem(_itemId: string, _qty = 1): Promise<void> {
+    this.toast("Shipping is currently disabled. Trade items on the Market or gift them to villagers!", "info");
   }
 
   async eatBagItem(itemId: string): Promise<void> {
@@ -1363,7 +1523,7 @@ export class GameRuntime {
       this.stamina = Math.min(this.maxStamina, this.stamina + item.use.stamina);
     }
     if (this.heldItemId === itemId && bagCount(this.bag, itemId) <= 0) this.heldItemId = null;
-    this.audio.heart();
+    this.audio.eat();
     this.spawnParticles(this.player.x, this.player.y - 24, "#85cf48", 6, `STA +${item.use.stamina}`);
     this.toast(`Ate ${item.label} (+${item.use.stamina} Stamina).`, "good");
     this.saveLocal();
@@ -1407,6 +1567,7 @@ export class GameRuntime {
       if (this.pswingTimer <= 0) this.fishingPress(pressedAt);
       return;
     }
+    if (this.pswingTimer > 0) return;
     // Buffer action mid-step exactly like localhost:8765 so inputs never feel dropped
     if (this.player.step) {
       this.pendingUse = { smart: smartInteract, pressedAt };
@@ -1426,13 +1587,13 @@ export class GameRuntime {
         return;
       }
       const shipBin = objects.find((o) => o.frame === "shipping-bin" && Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 30);
-      if (shipBin && heldDef?.price) {
-        void this.sellBagItem(this.heldItemId, 1);
+      if (shipBin) {
+        this.toast("The Shipping Bin is currently closed.", "info");
         return;
       }
       if (this.zoneId === "harbor" && this.heldItemId.startsWith("fish-")) {
-        const finn = this.activeNpcs.find((n) => n.char.id === "finn" && Math.hypot(n.x - this.player.x, n.y - this.player.y) < 42);
-        if (finn && heldDef) {
+        const finn = this.findNearbyInteractableNpc();
+        if (finn && finn.char.id === "finn" && heldDef) {
           const val = heldDef.price + 20;
           bagRemove(this.bag, this.heldItemId, 1);
           this.gold += val;
@@ -1452,7 +1613,7 @@ export class GameRuntime {
           return;
         }
       }
-      const nearNpc = this.findNearestNpc(38);
+      const nearNpc = this.findNearbyInteractableNpc();
       if (nearNpc) {
         this.giveGiftToNpc(nearNpc.char, this.heldItemId);
         return;
@@ -1468,7 +1629,7 @@ export class GameRuntime {
       if (o.pickupItemId && !o.collected && Math.hypot(o.x + 8 - this.player.x, o.y + 8 - this.player.y) < 28) {
         const q = o.pickupQty || 1;
         if (o.pickupItemId !== "wood" && o.pickupItemId !== "stone" && bagAdd(this.bag, o.pickupItemId, q) > 0) {
-          this.toast("Bag full! Ship items or upgrade your rucksack.", "warn");
+          this.toast("Bag full! Upgrade your rucksack at Mei's General Store.", "warn");
           return;
         }
         o.collected = true;
@@ -1484,17 +1645,30 @@ export class GameRuntime {
       }
     }
 
-    // 2. Nearby NPC (including across shop counters)
-    const nearNpc = this.findNearestNpc(40);
+    // 1b. Interactive Ranch Gates (open/close only when player interacts facing the gate)
+    const targetedGate = findTargetedRanchGate(objects, tx, ty);
+    if (targetedGate) {
+      this.toggleRanchGate(targetedGate);
+      return;
+    }
+
+    // 2. Nearby NPC (facing adjacent square, touching, or across an interior shop counter)
+    const nearNpc = this.findNearbyInteractableNpc();
     if (nearNpc) {
       this.talkToNpc(nearNpc);
       return;
     }
 
-    // 2b. Enter indoor door or staircase directly with E
+    // 2b. Enter indoor door, staircase, or interior back/side door directly with E
     if (smartInteract) {
       const doorExit = (curZ.exits || []).find(
-        (ex) => ex.to.startsWith("int_") && tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1
+        (ex) =>
+          (ex.to.startsWith("int_") ||
+            (this.zoneId.startsWith("int_") && (ex.y0 === 1 || ex.x0 === curZ.width - 1))) &&
+          tx >= ex.x0 &&
+          tx <= ex.x1 &&
+          ty >= ex.y0 &&
+          ty <= ex.y1
       );
       if (doorExit) {
         this.enterZone(doorExit.to, doorExit.spawnX, doorExit.spawnY, doorExit.dir as Dir);
@@ -1505,11 +1679,22 @@ export class GameRuntime {
     // 3. Barn/coop/ranch animals
     for (const a of this.farmAnimals) {
       if (a.zone === this.zoneId && Math.hypot(a.x - this.player.x, a.y - this.player.y) < 30) {
+        let pettedNow = false;
+        let collectedNow = false;
         if (!a.petted) {
           a.petted = true;
           a.affection = Math.min(10, a.affection + 1);
+          pettedNow = true;
           this.spawnParticles(a.x, a.y - 18, "#ff8fb8", 5, "♥");
-          this.toast(`Petted ${a.name} (${a.kind})! ♥`, "good");
+          const hungerSuffix = !a.fedToday
+            ? ` (Hungry — add Fodder to ${FEEDER_META[penForAnimalKind(a.kind)].label}!)`
+            : "";
+          this.toast(`Petted ${a.name} (${a.kind})! ♥${hungerSuffix}`, "good");
+        } else if (!a.fedToday) {
+          const left = daysUntilDeath(a);
+          const stage = getAnimalHungerStage(a);
+          const label = FEEDER_META[penForAnimalKind(a.kind)].label;
+          this.toast(`${a.name} is ${stage} (${left}d left)! Add Fodder to the ${label}.`, "warn");
         }
         if (a.produceReady && a.kind !== "horse") {
           const out =
@@ -1522,13 +1707,21 @@ export class GameRuntime {
               : "egg";
           if (bagAdd(this.bag, out, 1) === 0) {
             a.produceReady = false;
+            collectedNow = true;
             this.spawnParticles(a.x, a.y - 24, "#fffcf2", 6, ITEMS[out]?.label || out);
             this.toast(`Collected ${ITEMS[out]?.label || out} from ${a.name}!`, "good");
           } else {
             this.toast("Bag full!", "warn");
           }
         }
-        this.audio.heart();
+        const nowPerf = performance.now();
+        this.animalTouchCooldowns.set(a.id, nowPerf + ANIMAL_TOUCH_COOLDOWN_MS);
+        this.touchingAnimals.add(a.id);
+        this.audio.animal(a.kind);
+        if (typeof window !== "undefined") {
+          if (collectedNow) window.setTimeout(() => this.audio.pickup(), 150);
+          else if (pettedNow) window.setTimeout(() => this.audio.heart(), 180);
+        }
         this.saveLocal();
         this.emit();
         return;
@@ -1556,7 +1749,7 @@ export class GameRuntime {
           }
           if (f.kind === "kitchen") {
             this.stamina = Math.min(this.maxStamina, this.stamina + 20);
-            this.audio.heart();
+            this.audio.eat();
             this.toast("Simmered a warm cottage tea at your kitchen (+20 Stamina)!", "good");
             this.saveLocal();
             this.emit();
@@ -1615,6 +1808,13 @@ export class GameRuntime {
             this.emit();
             return;
           }
+          if (f.kind === "feed-trough") {
+            const penId = penForInteriorZone(this.zoneId);
+            if (penId) {
+              this.depositIntoFeeder(penId, fx, fy);
+              return;
+            }
+          }
           if (f.inspect || f.label) {
             this.toast(String(f.inspect || f.label), "info");
             return;
@@ -1623,9 +1823,23 @@ export class GameRuntime {
       }
     }
 
-    // 5. Special farm & world structures
+    // 5. Special farm & world structures (check animal feeders first)
     for (const o of objects) {
-      if (Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 28) {
+      if (o.feederId) {
+        const cx = o.x + (o.w || 24) / 2;
+        const cy = o.y + 8;
+        if (Math.hypot(cx - wx, cy - wy) < 34 || Math.hypot(cx - this.player.x, cy - this.player.y) < 34) {
+          this.depositIntoFeeder(o.feederId, cx, cy);
+          return;
+        }
+      }
+    }
+
+    for (const o of objects) {
+      const cx = o.frame === "well" ? o.x + 15 : o.x + 12;
+      const cy = o.frame === "well" ? o.y + 22 : o.y + 12;
+      const rad = o.frame === "well" ? 30 : 28;
+      if (Math.hypot(cx - wx, cy - wy) < rad) {
         if (o.frame === "shipping-bin") {
           void this.shipAllSellablesFromBag();
           return;
@@ -1643,7 +1857,21 @@ export class GameRuntime {
           return;
         }
         if (o.hotspring) {
-          void this.useHotSpring();
+          this.dialogue = {
+            npcId: null,
+            npcName: "Wooden Signpost",
+            speaker: "narrator",
+            lines: [
+              {
+                text: "Pinewood Mountain Hot Spring — Step down the cedar deck into the steaming mineral waters to restore +5 Stamina every 2 seconds.",
+                speaker: "narrator",
+              },
+            ],
+            index: 0,
+            hearts: 0,
+            maxHearts: 0,
+          };
+          this.emit();
           return;
         }
         if (o.sign) {
@@ -1661,12 +1889,6 @@ export class GameRuntime {
         }
       }
     }
-    // Forest hot spring pool bounds check
-    if (this.zoneId === "forest" && tx >= 27 && tx <= 34 && ty >= 17 && ty <= 22) {
-      void this.useHotSpring();
-      return;
-    }
-
     // 6. Mine Floor interaction
     if (this.zoneId === "mine") {
       if (this.isTargetingMineElevator(tx, ty)) {
@@ -1686,6 +1908,7 @@ export class GameRuntime {
         this.startToolUse(0.24);
         this.audio.hammer();
         if (rock.hp <= 0) {
+          this.audio.stoneBreak();
           this.mineRocks.splice(fallbackIdx, 1);
           void this.resolveMineRockBreak(rock);
         } else {
@@ -1694,6 +1917,14 @@ export class GameRuntime {
         this.emit();
         return;
       }
+    }
+
+    // Prevent swinging farm/gathering tools while soaking inside the hot spring
+    if (isPointInHotSpring(this.zoneId, this.player.x, this.player.y)) {
+      if (!smartInteract) {
+        this.toast("Relaxing in the Hot Spring — step onto the cedar deck to use tools.", "info");
+      }
+      return;
     }
 
     // 7. Outdoor choppable / breakable props
@@ -1712,6 +1943,8 @@ export class GameRuntime {
       if (isRock) this.audio.hammer();
       else this.audio.axe();
       if (o.hp <= 0) {
+        if (isRock) this.audio.stoneBreak();
+        else this.audio.woodBreak();
         objects.splice(i, 1);
         const qty = o.dropQty || 1;
         if (o.drop === "stone") {
@@ -1759,7 +1992,7 @@ export class GameRuntime {
           }
           delete this.sprinklers[key];
           this.startToolUse(0.22);
-          this.audio.hammer();
+          this.audio.pickup();
           this.toast(`Picked up ${ITEMS[sprId]?.label || sprId}.`, "info");
           void this.runOnlineAction({ action: "remove_sprinkler", gridX: tx, gridY: ty });
           this.saveLocal();
@@ -1769,7 +2002,7 @@ export class GameRuntime {
         if (plot?.tilled && !plot.crop && this.spendStamina(1)) {
           delete this.plots[key];
           this.startToolUse(0.22);
-          this.audio.hammer();
+          this.audio.hoe(true);
           this.spawnParticles(wx, wy, "#bf8a52", 5);
           void this.runOnlineAction({ action: "untill", gridX: tx, gridY: ty });
           this.saveLocal();
@@ -1782,9 +2015,9 @@ export class GameRuntime {
         if (this.sprinklers[key] || plot?.tilled) return;
         if (!this.spendStamina(1)) return;
         this.startToolUse(0.24);
-        this.audio.hoe();
         const power = TOOL_POWER[this.tools.hoe || 0] || 1;
         const nextWork = (plot?.tillWork || 0) + power;
+        this.audio.hoe(nextWork >= TILL_WORK);
         if (nextWork >= TILL_WORK) {
           this.plots[key] = { tilled: true, wateredUntilMs: 0, crop: null };
           this.spawnParticles(wx, wy, "#bf8a52", 6);
@@ -1872,6 +2105,57 @@ export class GameRuntime {
           this.emit();
         }
         return;
+      }
+    }
+
+    // 8a. Cut spawned wild grass tuft OR pasture grass with Sickle into Fodder material
+    if (this.activeTool === "sickle" && (this.zoneId === "farm" || this.zoneId === "forest")) {
+      const wz = this.currentZone() as WorldZone;
+      const inBounds = tx >= 0 && ty >= 0 && tx < wz.width && ty < wz.height;
+      const plot = this.zoneId === "farm" ? this.plots[key] : undefined;
+      const todayDay = weeklyState(nowMs).utcDay;
+      const grassKey = `${this.zoneId}:${tx},${ty}`;
+      if (this.zoneId === "farm" && this.farmGrass[key]) {
+        if (this.spendStamina(1)) {
+          this.startToolUse(0.22);
+          this.farmGrass[key] = false;
+          this.cutGrassTiles[grassKey] = todayDay;
+          this.fodder += 1;
+          this.audio.sickle();
+          this.spawnParticles(wx, wy, "#8ee04e", 7, "+1 Fodder");
+          this.toast(`Cut wild farm grass (+1 Fodder · Total: ${this.fodder})`, "good");
+          this.saveLocal();
+          this.emit();
+        }
+        return;
+      }
+      if (inBounds && !plot?.tilled && !plot?.crop && this.cutGrassTiles[grassKey] !== todayDay) {
+        const tl = wz.vx?.[ty]?.[tx] ?? 1;
+        const tr = wz.vx?.[ty]?.[tx + 1] ?? 1;
+        const br = wz.vx?.[ty + 1]?.[tx + 1] ?? 1;
+        const bl = wz.vx?.[ty + 1]?.[tx] ?? 1;
+        const isPureGrass = tl === 1 && tr === 1 && br === 1 && bl === 1;
+        const hasPave = Boolean(wz.pavement?.[ty]?.[tx]);
+        const hasStone = Boolean(wz.stone?.[ty]?.[tx]);
+        const hasBridge = this.isBridgeAt(wz, tx, ty);
+        const cx = tx * TILE + TILE / 2;
+        const cy = ty * TILE + TILE / 2;
+        const blockedByObj = (wz.objects || []).some(
+          (o) => o.col && cx >= o.col.x && cx <= o.col.x + o.col.w && cy >= o.col.y && cy <= o.col.y + o.col.h
+        );
+        if (isPureGrass && !hasPave && !hasStone && !hasBridge && !blockedByObj) {
+          if (this.spendStamina(1)) {
+            this.startToolUse(0.22);
+            this.cutGrassTiles[grassKey] = todayDay;
+            this.fodder += 1;
+            this.audio.sickle();
+            this.spawnParticles(wx, wy, "#c8e058", 6, "+1 Fodder");
+            this.toast(`Cut fresh grass (+1 Fodder · Total: ${this.fodder})`, "good");
+            this.saveLocal();
+            this.emit();
+          }
+          return;
+        }
       }
     }
 
@@ -2001,7 +2285,7 @@ export class GameRuntime {
       }
     }
     this.startToolUse(0.2);
-    this.audio.pickup();
+    this.audio.harvest();
     this.spawnParticles(tx * TILE + 8, ty * TILE + 4, "#a8e36b", 7, cropSpec?.name || "Crop");
     this.toast(`Harvested ${cropSpec?.name || "Crop"}!`, "good");
     this.saveLocal();
@@ -2155,26 +2439,6 @@ export class GameRuntime {
     this.emit();
   }
 
-  private async useHotSpring(): Promise<void> {
-    const utcDay = weeklyState(this.nowWorldMs()).utcDay;
-    if (this.hotSpringUtcDay === utcDay) {
-      this.toast("You already soaked in the Pinewood Hot Spring today (UTC).", "info");
-      return;
-    }
-    if (this.session?.farmId) {
-      const res = await this.runOnlineAction({ action: "hot_spring" });
-      if (!res) return;
-    } else {
-      this.stamina = Math.min(this.maxStamina, this.stamina + 50);
-    }
-    this.hotSpringUtcDay = utcDay;
-    this.audio.morning();
-    this.spawnParticles(this.player.x, this.player.y - 20, "#c4eeff", 10, "STA +50");
-    this.toast("Soaked in the Mountain Hot Spring (+50 Stamina)!", "good");
-    this.saveLocal();
-    this.emit();
-  }
-
   private fishingPress(pressedAt: number): void {
     const f = this.pfishing;
     if (!f || f.reeling || f.biteAt === Infinity || f.phase === "hooking") return;
@@ -2271,41 +2535,7 @@ export class GameRuntime {
   }
 
   private async shipAllSellablesFromBag(): Promise<void> {
-    const toShip = this.bag.slots.filter((slot) => {
-      if (slot.id.startsWith("seed:")) return false;
-      const item = ITEMS[slot.id];
-      return Boolean(item?.price) && !["bar-bronze", "bar-silver", "bar-gold", "bar-platinum", "diamond", "sprinkler-bronze", "sprinkler-silver", "sprinkler-gold", "compost", "jewel-silver", "jewel-diamond"].includes(slot.id);
-    });
-    if (toShip.length === 0) {
-      this.toast("Shipping Bin: Put produce, fish, or forage in your bag, then press E here to ship!", "info");
-      return;
-    }
-    let total = 0;
-    let count = 0;
-    if (this.session?.farmId) {
-      for (const s of toShip) {
-        const res = await this.runOnlineAction({ action: "ship", itemId: s.id, qty: s.qty });
-        if (res) {
-          total += Number(res.coinsEarned || 0);
-          count += s.qty;
-        }
-      }
-      await this.syncFromServer();
-    } else {
-      for (const s of toShip) {
-        const item = ITEMS[s.id];
-        if (!item?.price) continue;
-        bagRemove(this.bag, s.id, s.qty);
-        total += item.price * s.qty;
-        count += s.qty;
-      }
-      this.gold += total;
-    }
-    this.audio.coin();
-    this.spawnParticles(this.player.x, this.player.y - 22, "#fae05a", 8, `+${total} G`);
-    this.toast(`Shipped ${count} item(s) for +${total.toLocaleString()} G!`, "good");
-    this.saveLocal();
-    this.emit();
+    this.toast("The Shipping Bin is currently closed. Use the Market or gift items to villagers!", "info");
   }
 
   private spendStamina(cost: number): boolean {
@@ -2734,17 +2964,46 @@ export class GameRuntime {
     this.emit();
   }
 
-  private findNearestNpc(radius: number): PlacedNpc | null {
-    let best: PlacedNpc | null = null;
-    let bestD = radius;
-    for (const p of this.activeNpcs) {
-      const d = Math.hypot(p.x - this.player.x, p.y - this.player.y);
-      if (d < bestD) {
-        bestD = d;
-        best = p;
+  private isRanchGateOpen(o: WorldObject): boolean {
+    return this.openRanchGates.has(ranchGateKey(this.zoneId, o));
+  }
+
+  private toggleRanchGate(o: WorldObject): void {
+    const key = ranchGateKey(this.zoneId, o);
+    const label = o.gateLabel || "Gate";
+    let opening = false;
+    if (this.openRanchGates.has(key)) {
+      if (isTileInRanchGate(o, this.player.tx, this.player.ty)) {
+        this.toast(`Step clear of the ${label} to close it.`, "info");
+        return;
+      }
+      this.openRanchGates.delete(key);
+    } else {
+      this.openRanchGates.add(key);
+      opening = true;
+    }
+    this.audio.gate(opening);
+    this.saveLocal();
+    this.emit();
+  }
+
+  private isFacingInteriorCounter(): boolean {
+    if (!this.zoneId.startsWith("int_")) return false;
+    const iz = this.interiors[this.zoneId];
+    if (!iz) return false;
+    const { tx, ty } = getTargetTile(this.player);
+    for (const f of iz.furniture || []) {
+      const kind = String(f.kind || "");
+      const isCounter = Boolean(f.shop) || kind === "counter" || kind === "desk" || kind === "table";
+      if (isCounter && tx >= f.tx && tx < f.tx + (f.w || 1) && ty >= f.ty && ty < f.ty + (f.h || 1)) {
+        return true;
       }
     }
-    return best;
+    return false;
+  }
+
+  private findNearbyInteractableNpc(): PlacedNpc | null {
+    return findInteractableNpc(this.player, this.activeNpcs, this.isFacingInteriorCounter());
   }
 
   private currentZone(): WorldZone | LegacyInteriorZone {
@@ -2800,7 +3059,11 @@ export class GameRuntime {
     this.zoneId = nextId;
     this.pfishing = null;
     this.pendingUse = null;
+    this.hotSpringSoak = { inWater: false, timerSec: 0, notifiedFull: false };
     this.particles.length = 0;
+    this.animalTouchCooldowns.clear();
+    this.touchingAnimals.clear();
+    this.wildSoundCooldowns.clear();
     if (nextId === "mine") {
       this.mineFloor = 1;
       this.buildMineFloor();
@@ -2924,24 +3187,41 @@ export class GameRuntime {
       this.saveLocal();
     }
 
-    // 3. Daily 00:00 UTC animal regeneration + fodder consumption & forage respawn
-    if (this.animalLastUtcDay !== ws.utcDay) {
+    // 3. Daily 00:00 UTC animal rollover (feeding, produce, hunger & starvation) + forage respawn
+    if (this.animalLastUtcDay < 0) {
       this.animalLastUtcDay = ws.utcDay;
-      for (const a of this.farmAnimals) {
-        a.petted = false;
-        a.brushed = false;
-        if (a.kind !== "horse") {
-          if (this.fodder > 0) {
-            this.fodder -= 1;
-            a.produceReady = true;
-            a.affection = Math.min(10, a.affection + 1);
-          } else {
-            a.produceReady = a.affection >= 2;
-          }
+      this.saveLocal();
+    } else if (ws.utcDay > this.animalLastUtcDay) {
+      const rawDaysElapsed = ws.utcDay - this.animalLastUtcDay;
+      this.animalLastUtcDay = ws.utcDay;
+      this.cutGrassTiles = {};
+      const outcome = advanceAnimalDayRollover(this.farmAnimals, this.feeders, rawDaysElapsed);
+      this.farmAnimals = outcome.survivors;
+      this.feeders = outcome.feeders;
+      if (outcome.diedAnimals.length > 0) {
+        const names = outcome.diedAnimals.map((d) => d.name).join(", ");
+        this.toast(
+          `💔 ${names} passed away after 5 days without food. Keep your feeders stocked with Fodder!`,
+          "warn"
+        );
+      } else if (showToasts && this.farmAnimals.length > 0) {
+        const summary = summarizeLivestockHunger(this.farmAnimals);
+        if (summary.starvingCount > 0 || summary.sickCount > 0) {
+          this.toast(
+            `⚠️ ${summary.starvingCount + summary.sickCount} farm animal(s) are starving! Add Fodder to their feeders urgently.`,
+            "warn"
+          );
+        } else if (summary.hungryCount > 0 && this.fodder === 0) {
+          this.toast(
+            `${summary.hungryCount} animals are hungry & Fodder is 0! Cut grass with Sickle (3) or visit Meadowbrook Poultry.`,
+            "warn"
+          );
+        } else if (summary.hungryCount > 0) {
+          this.toast(
+            `Morning! ${summary.hungryCount} animal(s) are waiting for Fodder in their pen feeders.`,
+            "info"
+          );
         }
-      }
-      if (showToasts && this.fodder === 0 && this.farmAnimals.length > 0) {
-        this.toast("Out of Fodder! Buy more at Meadowbrook Poultry to keep animals thriving.", "warn");
       }
       this.saveLocal();
     }
@@ -2954,6 +3234,12 @@ export class GameRuntime {
           if (o.pickupItemId) o.collected = false;
         }
       }
+      this.saveLocal();
+    }
+
+    if (this.farmGrassUtcDay !== ws.utcDay && this.zones.farm) {
+      this.farmGrassUtcDay = ws.utcDay;
+      this.farmGrass = generateDailyFarmGrass(this.zones.farm, ws.utcDay, new Set(Object.keys(this.plots)));
       this.saveLocal();
     }
   }
@@ -2998,12 +3284,14 @@ export class GameRuntime {
   }
 
   private async loadWorldAndAssets(): Promise<void> {
+    this.setLoadProgress(12, "Unpacking Wickstead Hollow maps…");
     const [mapsRes, catRes, retroRes, expRes] = await Promise.all([
       fetch("/assets/world_maps.json").then((r) => r.json()),
       fetch("/assets/catalog.json").then((r) => r.json()),
       fetch("/assets_retro/retro_catalog.json").then((r) => r.json()),
       fetch("/assets/expansion/expansion_catalog.json").then((r) => r.json()),
     ]);
+    this.setLoadProgress(24, "Loading farmsteads, crops & sprites…");
 
     this.zones = mapsRes.zones || mapsRes;
     this.catalogSheets = { ...(catRes.sheets || {}), ...(expRes.sheets || {}) };
@@ -3019,6 +3307,8 @@ export class GameRuntime {
       farmer_m_0: "/assets/farmer-spritesheet-hearthroot.png",
       farmer_m_1: "/assets/farmer-spritesheet-autumn.png",
       farmer_m_2: "/assets/farmer-spritesheet-mineral_town.png",
+      screen_title_bg: "/assets/screens/title_bg.jpg",
+      screen_loading_bg: "/assets/screens/loading_bg.jpg",
     };
     if (this.retroFenceSheet) {
       imgFiles.fences_retro = this.retroFenceSheet.imagePath;
@@ -3030,16 +3320,31 @@ export class GameRuntime {
       imgFiles[k] = `${prefix}${s.file}`;
     }
 
+    const entries = Object.entries(imgFiles);
+    let loaded = 0;
+    const total = Math.max(1, entries.length);
     await Promise.all(
-      Object.entries(imgFiles).map(
+      entries.map(
         ([k, src]) =>
           new Promise<void>((resolve) => {
             const img = new Image();
-            img.onload = () => {
-              this.images.set(k, img);
+            const done = () => {
+              loaded += 1;
+              const pct = 24 + (loaded / total) * 60;
+              const label =
+                loaded < total * 0.45
+                  ? "Painting fields & countryside tiles…"
+                  : loaded < total * 0.8
+                    ? "Gathering tools, animals & villagers…"
+                    : "Polishing lanterns & weather effects…";
+              this.setLoadProgress(pct, label);
               resolve();
             };
-            img.onerror = () => resolve();
+            img.onload = () => {
+              this.images.set(k, img);
+              done();
+            };
+            img.onerror = done;
             img.src = src;
           })
       )
@@ -3054,8 +3359,10 @@ export class GameRuntime {
     try {
       const wc: WorldClockDTO = await api.getWorldClock();
       this.serverClockOffsetMs = wc.serverNowUtcMs - Date.now();
+      this.serverOnline = true;
     } catch {
       this.serverClockOffsetMs = 0;
+      this.serverOnline = false;
     }
   }
 
@@ -3100,7 +3407,7 @@ export class GameRuntime {
   };
 
   private onWheel = (e: WheelEvent): void => {
-    if (this.activeModal || this.dialogue) return;
+    if (!this.worldEntered || this.activeModal || this.dialogue) return;
     const order: ToolKey[] = ["hoe", "water", "sickle", "axe", "pick", "rod", "seed"];
     const idx = order.indexOf(this.activeTool);
     const next = (idx + (e.deltaY > 0 ? 1 : -1) + order.length) % order.length;
@@ -3108,6 +3415,7 @@ export class GameRuntime {
   };
 
   private onKeyDown = (e: KeyboardEvent): void => {
+    if (!this.worldEntered) return;
     this.audio.unlockFromGesture();
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -3132,11 +3440,12 @@ export class GameRuntime {
     if (this.activeModal || this.dialogue) return;
 
     if (k === " " || k === "e" || k === "enter") {
-      if (e.repeat && this.pfishing) return;
       e.preventDefault();
+      if (e.repeat) return;
       this.triggerPrimaryAction(e.timeStamp, k === "e");
       return;
     }
+    if (e.repeat) return;
 
     const toolMap: Record<string, ToolKey> = {
       "1": "hoe",
@@ -3219,7 +3528,10 @@ export class GameRuntime {
     }
 
     updateWildAnimals(this.wildAnimals, this.zoneId, this.player.x, this.player.y, dt);
-    this.updateFarmAnimals(dt);
+    if (!this.activeModal && !this.dialogue && !this.zoneTransition) {
+      this.checkWildAnimalSounds(nowPerf);
+    }
+    this.updateFarmAnimals(dt, nowPerf);
     this.updateNpcs(dt);
 
     for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -3248,6 +3560,33 @@ export class GameRuntime {
 
     if (this.activeModal || this.dialogue) return;
 
+    // Automatic periodic stamina recovery while soaking inside the Pinewood Hot Spring
+    const inHotSpring = isPointInHotSpring(this.zoneId, this.player.x, this.player.y);
+    const soakRes = advanceHotSpringSoak(this.hotSpringSoak, inHotSpring, dt, this.stamina, this.maxStamina);
+    this.hotSpringSoak = soakRes.nextState;
+    if (soakRes.justEntered) {
+      this.audio.splash();
+      this.spawnParticles(this.player.x, this.player.y - 6, "#c4f7f5", 6);
+      if (this.stamina < this.maxStamina && nowPerf - this.lastHotSpringEnterToastMs > 8000) {
+        this.lastHotSpringEnterToastMs = nowPerf;
+        this.toast("Soaking in the Mountain Hot Spring — restoring +5 Stamina every 2s.", "info");
+      }
+    }
+    if (soakRes.staminaGain > 0) {
+      this.stamina = Math.min(this.maxStamina, this.stamina + soakRes.staminaGain);
+      this.audio.water();
+      this.spawnParticles(this.player.x, this.player.y - 22, "#9be8e3", 5, `+${soakRes.staminaGain} STA`);
+      if (this.session?.farmId) {
+        void this.runOnlineAction({ action: "hot_spring", qty: soakRes.staminaGain });
+      }
+      if (soakRes.becameFull) {
+        this.audio.heart();
+        this.toast("Fully refreshed from the Mountain Hot Spring!", "good");
+      }
+      this.saveLocal();
+      this.emit();
+    }
+
     if (this.pswingTimer > 0) this.pswingTimer = Math.max(0, this.pswingTimer - dt);
 
     // Exact localhost:8765 movement-per-square loop!
@@ -3272,6 +3611,7 @@ export class GameRuntime {
       },
       () => {
         if (this.pfishing) this.pfishing = null;
+        this.audio.step(this.currentStepSurface());
       }
     );
 
@@ -3317,14 +3657,78 @@ export class GameRuntime {
     }
   }
 
-  private updateFarmAnimals(dt: number): void {
+  private checkWildAnimalSounds(nowPerf: number): void {
+    for (const wa of this.wildAnimals) {
+      if (wa.zone !== this.zoneId) continue;
+      const dist = Math.hypot(wa.x - this.player.x, wa.y - this.player.y);
+      if (dist < 40) {
+        const nextAllowed = this.wildSoundCooldowns.get(wa.id) ?? 0;
+        if (nowPerf >= nextAllowed) {
+          this.wildSoundCooldowns.set(wa.id, nowPerf + 5200);
+          this.audio.wildAnimal(wa.species);
+        }
+      }
+    }
+  }
+
+  private currentStepSurface(): FootstepSurface {
+    if (this.zoneId.startsWith("int_")) return "wood";
+    if (this.zoneId === "mine") return "stone";
+    const tx = this.player.step?.toTx ?? this.player.tx;
+    const ty = this.player.step?.toTy ?? this.player.ty;
+    if (this.zoneId === "farm" && this.plots[`${tx},${ty}`]?.tilled) return "dirt";
+    const wz = this.zones[this.zoneId];
+    if (wz) {
+      if (this.isBridgeAt(wz, tx, ty)) return "wood";
+      if ((wz.pavement?.[ty]?.[tx] || 0) > 0) return "stone";
+      if ((wz.vx?.[ty]?.[tx] ?? 1) === 2) return "dirt";
+    }
+    return "grass";
+  }
+
+  private depositIntoFeeder(penId: FeederPenId, fx: number, fy: number): void {
+    const res = depositFodderIntoFeeder(penId, this.feeders, this.farmAnimals, this.fodder);
+    const meta = FEEDER_META[penId];
+    if (!res.ok) {
+      if (res.reason === "no_fodder") {
+        this.toast(`No Fodder! Cut grass with Sickle (3) or buy Fodder at Meadowbrook Poultry.`, "warn");
+      } else {
+        this.toast(`${meta.label} is full (${FEEDER_MAX_STOCK}/${FEEDER_MAX_STOCK} Fodder).`, "info");
+      }
+      return;
+    }
+
+    this.fodder -= res.fodderSpent;
+    if (res.fedAnimal) {
+      const a = res.fedAnimal;
+      this.audio.animal(a.kind);
+      if (typeof window !== "undefined") window.setTimeout(() => this.audio.heart(), 140);
+      this.spawnParticles(fx, fy - 12, "#f2c14e", 5, "-1 Fodder");
+      this.spawnParticles(a.x, a.y - 22, "#9ae06c", 7, "♥ Fed!");
+      const suffix =
+        res.remainingHungryInPen > 0
+          ? ` (${res.remainingHungryInPen} left hungry in pen)`
+          : " (All fed today!)";
+      this.toast(`${a.name} ate from the ${meta.label}!${suffix}`, "good");
+    } else {
+      this.audio.pickup();
+      this.spawnParticles(fx, fy - 12, "#f2c14e", 6, `+1 Feed (${res.feederStock}/${FEEDER_MAX_STOCK})`);
+      this.toast(`Stocked ${meta.label} (${res.feederStock}/${FEEDER_MAX_STOCK} Fodder for tomorrow).`, "good");
+    }
+    this.saveLocal();
+    this.emit();
+  }
+
+  private updateFarmAnimals(dt: number, nowPerf: number): void {
     for (const a of this.farmAnimals) {
       if (a.zone !== this.zoneId) continue;
+      const stage = getAnimalHungerStage(a);
+      const speedMult = stage === "starving" ? 0.35 : stage === "sick" ? 0.55 : 1;
       a.timer -= dt;
       if (a.timer <= 0) {
         if (a.vx === 0 && a.vy === 0) {
           const ang = Math.random() * Math.PI * 2;
-          const sp = a.kind === "horse" ? 18 : a.kind === "cow" ? 11 : 14;
+          const sp = (a.kind === "horse" ? 18 : a.kind === "cow" ? 11 : 14) * speedMult;
           a.vx = Math.cos(ang) * sp;
           a.vy = Math.sin(ang) * sp * 0.65;
           a.dir = a.vx >= 0 ? "right" : "left";
@@ -3344,6 +3748,21 @@ export class GameRuntime {
       }
       if (ny >= a.minY && ny <= a.maxY) a.y = ny;
       else a.vy *= -1;
+    }
+
+    if (!this.activeModal && !this.dialogue && !this.zoneTransition) {
+      const touched = collectNewlyTouchedAnimals(
+        this.player,
+        this.zoneId,
+        this.farmAnimals,
+        nowPerf,
+        this.animalTouchCooldowns,
+        this.touchingAnimals
+      );
+      for (const a of touched) {
+        this.audio.animal(a.kind);
+        this.spawnParticles(a.x, a.y - 18, "#fff2a6", 2, "♪");
+      }
     }
   }
 
@@ -3400,6 +3819,7 @@ export class GameRuntime {
     const wz = z as WorldZone;
     if (wz.stone?.[ty]?.[tx]) return false;
     if (this.isWaterTile(tx, ty)) return false;
+    if (isHotSpringRimBlocked(this.zoneId, tx, ty)) return false;
 
     // Placed sprinklers block walking directly onto them
     if (this.zoneId === "farm" && this.sprinklers[`${tx},${ty}`]) return false;
@@ -3407,6 +3827,9 @@ export class GameRuntime {
     const cx = tx * TILE + TILE / 2;
     const cy = ty * TILE + TILE / 2;
     for (const o of wz.objects || []) {
+      if (o.kind === "ranch-gate" && !this.isRanchGateOpen(o) && isTileInRanchGate(o, tx, ty)) {
+        return false;
+      }
       const c = o.col;
       if (!c) continue;
       if (cx >= c.x && cx <= c.x + c.w && cy >= c.y && cy <= c.y + c.h) {
@@ -3464,16 +3887,43 @@ export class GameRuntime {
         ctx.fillStyle = "#c99866";
         ctx.fillRect(0, 0, worldW, worldH);
       }
+      const intPenId = penForInteriorZone(this.zoneId);
       const intDrawables: Array<{ sortY: number; draw: () => void }> = [];
       for (const f of iz.furniture || []) {
         const isFloor =
           !f.solid &&
-          (String(f.kind || "").startsWith("rug") || f.kind === "stairs-up" || f.kind === "stairs-down");
+          (String(f.kind || "").startsWith("rug") ||
+            f.kind === "mud-bath" ||
+            f.kind === "hay-pile" ||
+            f.kind === "stairs-up" ||
+            f.kind === "stairs-down");
         intDrawables.push({
           sortY: isFloor ? 0 : (f.ty + (f.h || 1)) * TILE_REN - 1,
           draw: () => {
             if (legacy.drawInteriorFurniture) {
               legacy.drawInteriorFurniture(ctx, f, nowMs, isNight, TILE_REN);
+            }
+            if (f.kind === "feed-trough" && intPenId) {
+              const fx = f.tx * TILE_REN;
+              const fy = f.ty * TILE_REN;
+              const fw = (f.w || 1) * TILE_REN;
+              const fh = (f.h || 1) * TILE_REN;
+              const stock = this.feeders[intPenId] || 0;
+              if (stock === 0) {
+                ctx.fillStyle = "#3f2411";
+                ctx.fillRect(fx + 5, fy + 9, fw - 10, Math.max(8, fh - 17));
+              } else {
+                const fillRatio = Math.max(0.35, Math.min(1, stock / 4));
+                const hayW = Math.round((fw - 12) * fillRatio);
+                ctx.fillStyle = "#e6b84c";
+                ctx.fillRect(fx + 6, fy + 9, hayW, Math.max(7, fh - 17));
+                ctx.fillStyle = "#fff19c";
+                ctx.fillRect(fx + 7, fy + 10, Math.max(3, hayW - 4), 3);
+              }
+              const hungryInPen = this.farmAnimals.filter(
+                (a) => penForAnimalKind(a.kind) === intPenId && !a.fedToday
+              ).length;
+              this.drawFeederStatusBadge(ctx, fx + fw / 2, fy - 2, stock, hungryInPen, nowMs);
             }
           },
         });
@@ -3484,6 +3934,9 @@ export class GameRuntime {
       const wz = curZ as WorldZone;
       this.renderOutdoorGroundCached(ctx, wz, nowMs, ws.season);
       drawZoneTerrainExtras(ctx, this.zoneId, wz, nowMs);
+      if (this.zoneId === "farm" || this.zoneId === "forest") {
+        this.renderCutGrassPatches(ctx, ws.utcDay);
+      }
       if (this.zoneId === "farm") this.renderFarmPlots(ctx, nowMs, nowReal, rainy && ws.season !== 3);
 
       // Target square reticle on farm / outdoor field
@@ -3502,6 +3955,38 @@ export class GameRuntime {
             });
           }
         }
+        const natureImg = this.images.get("nature");
+        const weedFrame = this.catalogSheets.nature?.frames?.["weed"];
+        if (natureImg && weedFrame) {
+          for (const [gKey, active] of Object.entries(this.farmGrass)) {
+            if (!active) continue;
+            const [gtx, gty] = gKey.split(",").map(Number);
+            if (!Number.isFinite(gtx) || !Number.isFinite(gty)) continue;
+            drawables.push({
+              sortY: (gty + 0.72) * TILE_REN,
+              draw: () => {
+                const sway = Math.round(Math.sin(nowMs * 0.003 + gtx * 1.3 + gty * 0.9) * 1.2);
+                const gx = gtx * TILE_REN;
+                const gy = gty * TILE_REN;
+                ctx.fillStyle = "rgba(25, 20, 15, 0.2)";
+                ctx.beginPath();
+                ctx.ellipse(gx + 16, gy + 26, 10, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.drawImage(
+                  natureImg,
+                  weedFrame.x,
+                  weedFrame.y,
+                  weedFrame.w,
+                  weedFrame.h,
+                  gx + sway,
+                  gy - 2,
+                  weedFrame.w * SCALE,
+                  weedFrame.h * SCALE
+                );
+              },
+            });
+          }
+        }
       }
       for (const o of wz.objects || []) {
         if (o.pickupItemId) {
@@ -3516,6 +4001,7 @@ export class GameRuntime {
         });
       }
       this.drawEntitiesSorted(ctx, nowMs, isNight, drawables);
+      drawHotSpringSteam(ctx, this.zoneId, nowMs);
 
       // Subtle seasonal atmosphere tint (Autumn warm gold / Winter cool frost)
       if (ws.season === 2) {
@@ -3531,6 +4017,14 @@ export class GameRuntime {
         ctx.fillRect(0, 0, worldW, worldH);
       }
       drawSmartLampHalos(ctx, wz.objects || [], nowMs, isNight, isDusk);
+    }
+
+    // Floating in-world [E] / [Space] keycap indicator above targeted interactable/transactable unit
+    if (!this.activeModal && !this.dialogue) {
+      const target = this.resolveInteractTarget(curZ);
+      if (target && target.worldX !== null && target.worldY !== null) {
+        this.drawWorldInteractBadge(ctx, target.worldX * SCALE, target.worldY * SCALE, nowMs);
+      }
     }
 
     // Floating world particles & text popups
@@ -4009,9 +4503,37 @@ export class GameRuntime {
   }
 
   private drawWorldObject(ctx: CanvasRenderingContext2D, o: WorldObject, nowMs: number, isNight: boolean): void {
-    if (!o.sheet || !o.frame) return;
     const sx = Math.round(o.x * SCALE);
     const sy = Math.round(o.y * SCALE);
+    if (o.kind === "ranch-gate") {
+      this.drawRanchGate(ctx, o, sx, sy);
+      return;
+    }
+    if (o.kind === "fence-corner-tl" || o.kind === "fence-corner-tr") {
+      this.drawFenceCornerTop(ctx, o.kind, sx, sy);
+      return;
+    }
+    if (o.kind === "fence-end-l" || o.kind === "fence-end-r") {
+      this.drawFenceEndPost(ctx, o.kind, sx, sy);
+      return;
+    }
+    if (o.kind === "workbench") {
+      this.drawWorkbenchObject(ctx, sx, sy);
+      return;
+    }
+    if (o.frame === "coop") {
+      drawChickenCoopExterior(ctx, sx, sy, nowMs, isNight);
+      return;
+    }
+    if (o.frame === "pig-shelter") {
+      drawPigBarnExterior(ctx, sx, sy, nowMs, isNight);
+      return;
+    }
+    if (o.frame === "well") {
+      this.drawStoneWell(ctx, sx, sy, nowMs);
+      return;
+    }
+    if (!o.sheet || !o.frame) return;
     if (o.sheet === "fences") {
       const fenceImg = this.images.get("fences_retro");
       const rect = getRetroFenceRect(this.retroFenceSheet, o.frame);
@@ -4057,7 +4579,445 @@ export class GameRuntime {
       }
     } else if (o.frame === "farmhouse") {
       drawHouseTierExterior(ctx, sx, sy, this.houseTier, nowMs, isNight);
+    } else if (o.frame === "winery") {
+      // Side wooden door & stone step on the right wall opening straight into the adjacent vineyard
+      const dx = sx + 210;
+      const dy = sy + 148;
+      ctx.fillStyle = "#26160c";
+      ctx.fillRect(dx, dy, 12, 34);
+      ctx.fillStyle = "#8c5328";
+      ctx.fillRect(dx + 2, dy + 2, 8, 30);
+      ctx.fillStyle = "#b87a42";
+      ctx.fillRect(dx + 3, dy + 4, 6, 12);
+      ctx.fillRect(dx + 3, dy + 18, 6, 12);
+      ctx.fillStyle = "#f2c95e";
+      ctx.fillRect(dx + 7, dy + 18, 2, 3);
+      // Warm stone side threshold step
+      ctx.fillStyle = "#5c5347";
+      ctx.fillRect(dx + 10, dy + 26, 8, 10);
+      ctx.fillStyle = "#b8aa96";
+      ctx.fillRect(dx + 11, dy + 27, 6, 7);
     }
+  }
+
+  private drawRanchGate(ctx: CanvasRenderingContext2D, o: WorldObject, sx: number, sy: number): void {
+    const gw = Math.round((o.w || 32) * SCALE);
+    const isOpen = this.isRanchGateOpen(o);
+
+    if (isOpen) {
+      // Double wooden ranch gate doors swung neatly open against the hinge posts
+      for (const side of [0, 1]) {
+        const lx = side === 0 ? sx + 1 : sx + gw - 11;
+        ctx.fillStyle = "rgba(25, 20, 15, 0.22)";
+        ctx.fillRect(lx, sy + 24, 10, 6);
+        ctx.fillStyle = "#1c1410";
+        ctx.fillRect(lx, sy + 2, 10, 26);
+        ctx.fillStyle = "#8a5628";
+        ctx.fillRect(lx + 2, sy + 4, 6, 22);
+        ctx.fillStyle = "#c78b4b";
+        ctx.fillRect(lx + 2, sy + 4, 3, 20);
+        ctx.fillStyle = "#e0aa68";
+        ctx.fillRect(lx + 2, sy + 4, 6, 2);
+        ctx.fillStyle = "#9fb0c2";
+        ctx.fillRect(side === 0 ? lx : lx + 7, sy + 9, 3, 3);
+        ctx.fillRect(side === 0 ? lx : lx + 7, sy + 19, 3, 3);
+      }
+      return;
+    }
+
+    // Closed double-leaf wooden ranch gate matching fences_retro.png rails & iron hardware
+    ctx.fillStyle = "rgba(25, 20, 15, 0.24)";
+    ctx.fillRect(sx + 1, sy + 27, gw - 2, 4);
+
+    const half = Math.floor(gw / 2);
+    for (const side of [0, 1]) {
+      const lx = side === 0 ? sx : sx + half + 1;
+      const lw = half - 1;
+      // Outer wooden frame & top/bottom horizontal rails aligned with fences_retro.png
+      ctx.fillStyle = "#1c1410";
+      ctx.fillRect(lx, sy + 7, lw, 9);
+      ctx.fillRect(lx, sy + 18, lw, 9);
+      // Vertical gate stiles (outer hinge stile + inner latch stile)
+      ctx.fillRect(lx + 1, sy + 5, 7, 24);
+      ctx.fillRect(lx + lw - 8, sy + 5, 7, 24);
+
+      // Warm wood rail fills + highlights
+      ctx.fillStyle = "#b3753d";
+      ctx.fillRect(lx + 1, sy + 9, lw - 2, 5);
+      ctx.fillRect(lx + 1, sy + 20, lw - 2, 5);
+      ctx.fillStyle = "#d89b5a";
+      ctx.fillRect(lx + 1, sy + 9, lw - 2, 2);
+      ctx.fillRect(lx + 1, sy + 20, lw - 2, 2);
+      ctx.fillStyle = "#7d4d25";
+      ctx.fillRect(lx + 1, sy + 13, lw - 2, 2);
+      ctx.fillRect(lx + 1, sy + 24, lw - 2, 2);
+
+      // Vertical stiles with top cap highlight
+      for (const stX of [lx + 2, lx + lw - 7]) {
+        ctx.fillStyle = "#b3753d";
+        ctx.fillRect(stX, sy + 7, 5, 20);
+        ctx.fillStyle = "#d89b5a";
+        ctx.fillRect(stX, sy + 7, 2, 19);
+        ctx.fillStyle = "#e8b97b";
+        ctx.fillRect(stX, sy + 6, 5, 2);
+        ctx.fillStyle = "#7d4d25";
+        ctx.fillRect(stX + 4, sy + 8, 1, 19);
+      }
+
+      // Diagonal wooden cross-brace plank on each gate leaf
+      ctx.fillStyle = "#9b6230";
+      for (let step = 0; step < 9; step++) {
+        const bx = side === 0 ? lx + 7 + step * 2 : lx + lw - 9 - step * 2;
+        const by = sy + 11 + step;
+        ctx.fillRect(bx, by, 3, 2);
+      }
+
+      // Iron hinge straps on outer edge
+      const hx = side === 0 ? lx : lx + lw - 5;
+      ctx.fillStyle = "#47525e";
+      ctx.fillRect(hx, sy + 9, 5, 4);
+      ctx.fillRect(hx, sy + 20, 5, 4);
+      ctx.fillStyle = "#c8d6e3";
+      ctx.fillRect(hx + 1, sy + 10, 3, 2);
+      ctx.fillRect(hx + 1, sy + 21, 3, 2);
+    }
+
+    // Center iron latch bridging the two gate doors
+    ctx.fillStyle = "#47525e";
+    ctx.fillRect(sx + half - 4, sy + 14, 8, 5);
+    ctx.fillStyle = "#e2ebf2";
+    ctx.fillRect(sx + half - 3, sy + 15, 6, 2);
+  }
+
+  private renderCutGrassPatches(ctx: CanvasRenderingContext2D, todayDay: number): void {
+    const prefix = `${this.zoneId}:`;
+    for (const [k, d] of Object.entries(this.cutGrassTiles)) {
+      if (d !== todayDay || !k.startsWith(prefix)) continue;
+      const [txStr, tyStr] = k.slice(prefix.length).split(",");
+      const tx = Number(txStr);
+      const ty = Number(tyStr);
+      if (!Number.isFinite(tx) || !Number.isFinite(ty)) continue;
+      const px = tx * TILE_REN;
+      const py = ty * TILE_REN;
+      ctx.fillStyle = "rgba(86, 134, 54, 0.45)";
+      ctx.fillRect(px + 6, py + 9, 4, 2);
+      ctx.fillRect(px + 18, py + 7, 5, 2);
+      ctx.fillRect(px + 11, py + 20, 6, 2);
+      ctx.fillRect(px + 22, py + 23, 4, 2);
+    }
+  }
+
+  private drawFeederStatusBadge(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    stock: number,
+    hungryInPen: number,
+    nowMs: number
+  ): void {
+    if (stock === 0 && hungryInPen === 0) return;
+    const isEmptyAlert = stock === 0 && hungryInPen > 0;
+    const bob = isEmptyAlert ? Math.round(Math.sin(nowMs * 0.008) * 1.5) : 0;
+    const text = isEmptyAlert ? "EMPTY!" : `x${stock}`;
+    ctx.save();
+    ctx.font = "bold 9px sans-serif";
+    const tw = Math.ceil(ctx.measureText(text).width) + 10;
+    const bx = Math.round(cx - tw / 2);
+    const by = Math.round(cy - 10 + bob);
+    ctx.fillStyle = isEmptyAlert ? "#b83024" : "#3a2514";
+    ctx.fillRect(bx - 1, by - 1, tw + 2, 13);
+    ctx.fillStyle = isEmptyAlert ? "#ffece6" : "#fff4d1";
+    ctx.fillRect(bx, by, tw, 11);
+    ctx.fillStyle = isEmptyAlert ? "#b83024" : "#6c4814";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, Math.round(cx), by + 6);
+    ctx.restore();
+  }
+
+  private drawFenceCornerTop(ctx: CanvasRenderingContext2D, kind: "fence-corner-tl" | "fence-corner-tr", sx: number, sy: number): void {
+    // Horizontal rails extending right (tl) or left (tr) matching fences_retro.png
+    const rx = kind === "fence-corner-tl" ? sx + 16 : sx;
+    const rw = 16;
+    for (const ry of [sy + 8, sy + 19]) {
+      ctx.fillStyle = "#1c1410";
+      ctx.fillRect(rx, ry, rw, 8);
+      ctx.fillStyle = "#b3753d";
+      ctx.fillRect(rx, ry + 2, rw, 4);
+      ctx.fillStyle = "#d89b5a";
+      ctx.fillRect(rx, ry + 2, rw, 2);
+      ctx.fillStyle = "#7d4d25";
+      ctx.fillRect(rx, ry + 5, rw, 1);
+    }
+    // Vertical corner post going straight down to meet fence-v seamlessly
+    ctx.fillStyle = "#1c1410";
+    ctx.fillRect(sx + 10, sy + 4, 12, 28);
+    ctx.fillStyle = "#b3753d";
+    ctx.fillRect(sx + 12, sy + 6, 8, 26);
+    ctx.fillStyle = "#d89b5a";
+    ctx.fillRect(sx + 12, sy + 6, 3, 26);
+    ctx.fillStyle = "#e8b97b";
+    ctx.fillRect(sx + 12, sy + 6, 8, 3);
+    ctx.fillStyle = "#7d4d25";
+    ctx.fillRect(sx + 18, sy + 9, 2, 23);
+  }
+
+  private drawFenceEndPost(ctx: CanvasRenderingContext2D, kind: "fence-end-l" | "fence-end-r", sx: number, sy: number): void {
+    // Horizontal rails extending inward only (right for fence-end-l, left for fence-end-r)
+    const rx = kind === "fence-end-l" ? sx + 16 : sx;
+    const rw = 16;
+    for (const ry of [sy + 8, sy + 19]) {
+      ctx.fillStyle = "#1c1410";
+      ctx.fillRect(rx, ry, rw, 8);
+      ctx.fillStyle = "#b3753d";
+      ctx.fillRect(rx, ry + 2, rw, 4);
+      ctx.fillStyle = "#d89b5a";
+      ctx.fillRect(rx, ry + 2, rw, 2);
+      ctx.fillStyle = "#7d4d25";
+      ctx.fillRect(rx, ry + 5, rw, 1);
+    }
+    // Clean finished end post matching fences_retro.png post geometry
+    ctx.fillStyle = "#1c1410";
+    ctx.fillRect(sx + 10, sy + 3, 12, 29);
+    ctx.fillStyle = "#b3753d";
+    ctx.fillRect(sx + 12, sy + 5, 8, 25);
+    ctx.fillStyle = "#d89b5a";
+    ctx.fillRect(sx + 12, sy + 5, 3, 25);
+    ctx.fillStyle = "#e8b97b";
+    ctx.fillRect(sx + 12, sy + 5, 8, 3);
+    ctx.fillStyle = "#7d4d25";
+    ctx.fillRect(sx + 18, sy + 8, 2, 22);
+    // Tiny grass tufts at base matching fences_retro.png
+    ctx.fillStyle = "#4d9132";
+    ctx.fillRect(sx + 8, sy + 28, 2, 3);
+    ctx.fillRect(sx + 22, sy + 28, 2, 3);
+  }
+
+  private drawWorkbenchObject(ctx: CanvasRenderingContext2D, sx: number, sy: number): void {
+    ctx.fillStyle = "rgba(25, 20, 15, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(sx + 24, sy + 44, 22, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1c1420";
+    ctx.fillRect(sx + 2, sy + 18, 44, 10);
+    ctx.fillRect(sx + 5, sy + 26, 6, 18);
+    ctx.fillRect(sx + 37, sy + 26, 6, 18);
+    ctx.fillStyle = "#6b4324";
+    ctx.fillRect(sx + 7, sy + 27, 2, 16);
+    ctx.fillRect(sx + 39, sy + 27, 2, 16);
+    ctx.fillStyle = "#c78e54";
+    ctx.fillRect(sx + 4, sy + 20, 40, 5);
+    ctx.fillStyle = "#9c6638";
+    ctx.fillRect(sx + 4, sy + 24, 40, 2);
+    ctx.fillStyle = "#a4b0c7";
+    ctx.fillRect(sx + 10, sy + 14, 12, 4);
+    ctx.fillStyle = "#6b4324";
+    ctx.fillRect(sx + 20, sy + 15, 8, 2);
+    ctx.fillStyle = "#8a5a2b";
+    ctx.fillRect(sx + 30, sy + 12, 3, 8);
+    ctx.fillStyle = "#c8d0dc";
+    ctx.fillRect(sx + 28, sy + 10, 8, 3);
+  }
+
+  private drawStoneWell(ctx: CanvasRenderingContext2D, sx: number, sy: number, nowMs: number): void {
+    // Rescaled (~60x74 rendered px) FoMT-style mossy cobblestone well with terracotta shingled roof & windlass
+    const ox = sx - 4;
+    const oy = sy - 4;
+
+    // Soft cast drop shadow
+    ctx.fillStyle = "rgba(25, 20, 15, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(ox + 34, oy + 71, 28, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // --- Cobblestone base cylinder (y: 44..72) ---
+    ctx.fillStyle = "#262d31";
+    ctx.fillRect(ox + 10, oy + 46, 48, 25);
+    ctx.fillRect(ox + 12, oy + 43, 44, 30);
+    ctx.fillRect(ox + 16, oy + 71, 36, 3);
+
+    // Base stone wall fill + layered cobblestone blocks
+    ctx.fillStyle = "#7e8d8f";
+    ctx.fillRect(ox + 12, oy + 47, 44, 22);
+    ctx.fillStyle = "#627073";
+    ctx.fillRect(ox + 12, oy + 61, 44, 8);
+
+    // Individual staggered masonry stones
+    const stones: Array<[number, number, number, number, string]> = [
+      [14, 52, 10, 5, "#98a7a6"],
+      [26, 52, 12, 5, "#a6b5b2"],
+      [40, 52, 10, 5, "#8b9b9b"],
+      [51, 52, 4, 5, "#748385"],
+      [13, 59, 8, 5, "#879697"],
+      [23, 59, 11, 5, "#9ba9a8"],
+      [36, 59, 11, 5, "#92a1a1"],
+      [49, 59, 6, 5, "#6f7d80"],
+      [15, 65, 11, 4, "#748385"],
+      [28, 65, 12, 4, "#859496"],
+      [42, 65, 11, 4, "#6c7b7e"],
+    ];
+    for (const [bx, by, bw, bh, col] of stones) {
+      ctx.fillStyle = "#3c464a";
+      ctx.fillRect(ox + bx - 1, oy + by - 1, bw + 2, bh + 2);
+      ctx.fillStyle = col;
+      ctx.fillRect(ox + bx, oy + by, bw, bh);
+      ctx.fillStyle = "#b8c7c2";
+      ctx.fillRect(ox + bx, oy + by, bw, 1);
+    }
+
+    // Moss patches clinging to lower & side cobblestones
+    ctx.fillStyle = "#487f35";
+    ctx.fillRect(ox + 13, oy + 64, 7, 5);
+    ctx.fillRect(ox + 45, oy + 62, 8, 6);
+    ctx.fillRect(ox + 21, oy + 50, 5, 3);
+    ctx.fillStyle = "#73b54e";
+    ctx.fillRect(ox + 14, oy + 64, 4, 2);
+    ctx.fillRect(ox + 46, oy + 62, 5, 2);
+
+    // Top stone rim + shimmering turquoise well water inside
+    ctx.fillStyle = "#262d31";
+    ctx.fillRect(ox + 10, oy + 41, 48, 10);
+    ctx.fillStyle = "#a8b7b4";
+    ctx.fillRect(ox + 12, oy + 43, 44, 6);
+    ctx.fillStyle = "#c7d4cf";
+    ctx.fillRect(ox + 13, oy + 43, 42, 2);
+    // Water basin opening
+    ctx.fillStyle = "#1c4a6b";
+    ctx.fillRect(ox + 17, oy + 44, 34, 5);
+    ctx.fillStyle = "#3594c7";
+    ctx.fillRect(ox + 19, oy + 45, 30, 4);
+    ctx.fillStyle = "#6ed2f5";
+    const glintX = ox + 22 + Math.floor(((Math.sin(nowMs * 0.004) + 1) * 0.5) * 18);
+    ctx.fillRect(glintX, oy + 46, 6, 2);
+
+    // --- Sturdy oak timber posts ---
+    for (const px of [ox + 14, ox + 48]) {
+      ctx.fillStyle = "#26160c";
+      ctx.fillRect(px, oy + 20, 6, 26);
+      ctx.fillStyle = "#9c6333";
+      ctx.fillRect(px + 1, oy + 21, 4, 24);
+      ctx.fillStyle = "#d19252";
+      ctx.fillRect(px + 1, oy + 21, 2, 24);
+    }
+
+    // --- Windlass axle, iron crank, rope & wooden bucket ---
+    ctx.fillStyle = "#26160c";
+    ctx.fillRect(ox + 18, oy + 29, 32, 6);
+    ctx.fillStyle = "#b87a42";
+    ctx.fillRect(ox + 19, oy + 30, 30, 4);
+    ctx.fillStyle = "#deb171";
+    ctx.fillRect(ox + 19, oy + 30, 30, 1);
+    // Coiled rope on axle + hanging line
+    ctx.fillStyle = "#d9c28c";
+    ctx.fillRect(ox + 30, oy + 29, 8, 6);
+    ctx.fillStyle = "#9e8554";
+    ctx.fillRect(ox + 32, oy + 29, 1, 6);
+    ctx.fillRect(ox + 35, oy + 29, 1, 6);
+    ctx.fillStyle = "#cbb27a";
+    ctx.fillRect(ox + 33, oy + 35, 2, 9);
+    // Hanging wooden bucket above water
+    ctx.fillStyle = "#26160c";
+    ctx.fillRect(ox + 29, oy + 40, 10, 7);
+    ctx.fillStyle = "#a86c39";
+    ctx.fillRect(ox + 30, oy + 41, 8, 5);
+    ctx.fillStyle = "#6c7b87";
+    ctx.fillRect(ox + 30, oy + 43, 8, 1);
+    // Iron windlass crank handle on right post
+    ctx.fillStyle = "#262d31";
+    ctx.fillRect(ox + 54, oy + 30, 6, 3);
+    ctx.fillRect(ox + 58, oy + 30, 3, 9);
+    ctx.fillStyle = "#9db0bf";
+    ctx.fillRect(ox + 54, oy + 31, 5, 1);
+    ctx.fillRect(ox + 59, oy + 31, 1, 7);
+
+    // --- Warm terracotta shingled pitched roof (y: 2..26) ---
+    // Roof dark outline silhouette
+    ctx.fillStyle = "#2d160e";
+    for (let row = 0; row < 11; row++) {
+      const rx = ox + 26 - row * 2;
+      const rw = 16 + row * 4;
+      ctx.fillRect(rx, oy + 3 + row * 2, rw, 3);
+    }
+    // Roof inner terracotta fill + horizontal shingle bands
+    for (let row = 1; row < 10; row++) {
+      const rx = ox + 26 - row * 2 + 2;
+      const rw = 16 + row * 4 - 4;
+      ctx.fillStyle = row % 2 === 0 ? "#c75d34" : "#b24c28";
+      ctx.fillRect(rx, oy + 3 + row * 2, rw, 2);
+      // Sunlit highlight on left roof slope
+      ctx.fillStyle = row % 2 === 0 ? "#df7a49" : "#cc6539";
+      ctx.fillRect(rx, oy + 3 + row * 2, Math.floor(rw * 0.45), 2);
+      // Shingle notch lines
+      ctx.fillStyle = "#7a3018";
+      for (let sxOff = 4; sxOff < rw - 3; sxOff += 6) {
+        ctx.fillRect(rx + sxOff, oy + 4 + row * 2, 1, 1);
+      }
+    }
+    // Warm timber ridge cap & eave trim
+    ctx.fillStyle = "#e6a862";
+    ctx.fillRect(ox + 26, oy + 4, 16, 2);
+    ctx.fillStyle = "#5c331a";
+    ctx.fillRect(ox + 6, oy + 23, 56, 3);
+    ctx.fillStyle = "#9c6333";
+    ctx.fillRect(ox + 8, oy + 23, 52, 1);
+  }
+
+  private drawWorldInteractBadge(ctx: CanvasRenderingContext2D, wx: number, wy: number, nowMs: number): void {
+    const bob = Math.round(Math.sin(nowMs * 0.0065) * 2.5);
+    const bw = 54;
+    const bh = 22;
+    const bx = Math.round(wx - bw / 2);
+    const by = Math.round(wy - bh - 8 + bob);
+
+    ctx.save();
+    // Drop shadow
+    ctx.fillStyle = "rgba(18, 11, 7, 0.42)";
+    ctx.fillRect(bx + 2, by + 3, bw, bh);
+
+    // Outer wooden gold pill frame
+    ctx.fillStyle = "#d69d52";
+    ctx.fillRect(bx - 1, by, bw + 2, bh);
+    ctx.fillRect(bx, by - 1, bw, bh + 2);
+    // Dark espresso interior
+    ctx.fillStyle = "rgba(36, 22, 13, 0.94)";
+    ctx.fillRect(bx + 1, by + 1, bw - 2, bh - 2);
+
+    // Downward pointer caret
+    ctx.fillStyle = "#d69d52";
+    ctx.fillRect(Math.round(wx - 4), by + bh, 8, 2);
+    ctx.fillRect(Math.round(wx - 2), by + bh + 2, 4, 2);
+    ctx.fillStyle = "rgba(36, 22, 13, 0.94)";
+    ctx.fillRect(Math.round(wx - 3), by + bh - 1, 6, 2);
+
+    // Left keycap: [E]
+    const ex = bx + 4;
+    const ey = by + 3;
+    ctx.fillStyle = "#6b4122";
+    ctx.fillRect(ex, ey, 16, 16);
+    ctx.fillStyle = "#f7e7c2";
+    ctx.fillRect(ex + 1, ey + 1, 14, 12);
+    ctx.fillStyle = "#d8b882";
+    ctx.fillRect(ex + 1, ey + 13, 14, 2);
+    ctx.fillStyle = "#3a2312";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("E", ex + 8, ey + 8);
+
+    // Right keycap: [ ⎵ ] horizontal spacebar bracket icon
+    const sx = bx + 23;
+    ctx.fillStyle = "#6b4122";
+    ctx.fillRect(sx, ey, 27, 16);
+    ctx.fillStyle = "#f7e7c2";
+    ctx.fillRect(sx + 1, ey + 1, 25, 12);
+    ctx.fillStyle = "#d8b882";
+    ctx.fillRect(sx + 1, ey + 13, 25, 2);
+    // Crisp horizontal spacebar bracket (└────┘)
+    ctx.fillStyle = "#3a2312";
+    ctx.fillRect(sx + 5, ey + 5, 2, 5);
+    ctx.fillRect(sx + 20, ey + 5, 2, 5);
+    ctx.fillRect(sx + 5, ey + 8, 17, 2);
+    ctx.restore();
   }
 
   public getItemIconData(
@@ -4119,7 +5079,7 @@ export class GameRuntime {
   ): { sheet: HTMLCanvasElement | HTMLImageElement; frame: SheetFrame } | null {
     const sheetMeta = this.catalogSheets[c.sheet];
     const baseImg = this.images.get(c.sheet);
-    if (!sheetMeta || !baseImg) return null;
+    if (!sheetMeta || !baseImg || !baseImg.complete || baseImg.naturalWidth === 0) return null;
     const sheet = getVillagerGbaSheet(c, baseImg, sheetMeta.frames);
     const frame =
       sheetMeta.frames[`${c.prefix}-down-idle-a`] ||
@@ -4158,11 +5118,14 @@ export class GameRuntime {
   private drawPlayer(ctx: CanvasRenderingContext2D, nowMs: number): void {
     const x = Math.round(this.player.x * SCALE);
     const y = Math.round(this.player.y * SCALE);
+    const inHotSpring = isPointInHotSpring(this.zoneId, this.player.x, this.player.y);
 
-    ctx.fillStyle = "rgba(25, 20, 15, 0.28)";
-    ctx.beginPath();
-    ctx.ellipse(x, y + 1, 13, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!inHotSpring) {
+      ctx.fillStyle = "rgba(25, 20, 15, 0.28)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 1, 13, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     const key = `farmer_${this.gender === "male" ? "m" : "f"}_${((this.outfitIdx % 3) + 3) % 3}`;
     const img = this.images.get(key) || this.images.get("farmer_f_0");
@@ -4190,6 +5153,28 @@ export class GameRuntime {
       ? farmerFishingPose(this.player.dir, fishing.phase !== "wait")
       : farmerToolPose(toolFrame, this.player.dir, actionProg, moving, nowMs, this.player.running);
     const bodyStateRow = carrying ? (moving ? 4 : 3) : pose.stateRow;
+
+    if (inHotSpring) {
+      const bob = Math.round(Math.sin(nowMs * 0.0032) * 1.2);
+      if (img) {
+        // Clipped waist-deep upper body + head soaking in the mineral bath
+        ctx.drawImage(img, pose.col * 24, (bodyStateRow * 4 + dirRow) * 32, 24, 19, x - 24, y - 50 + bob, 48, 38);
+      }
+      // Animated turquoise/white waterline ripple ring around the soaking player
+      const rippleRx = 16 + Math.sin(nowMs * 0.005) * 2;
+      ctx.save();
+      ctx.fillStyle = "rgba(138, 230, 227, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(x, y - 12 + bob, rippleRx - 2, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(232, 255, 252, 0.78)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y - 12 + bob, rippleRx, 5.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
 
     const drawTool = () => {
       if (carrying || !toolImg || !tf) return;
@@ -4231,7 +5216,8 @@ export class GameRuntime {
       const def = ITEMS[this.heldItemId];
       if (def) {
         const hiImg = this.images.get(def.sheet);
-        const hiFrame = this.catalogSheets[def.sheet]?.frames?.[def.frame];
+        const hiFrames = this.catalogSheets[def.sheet]?.frames;
+        const hiFrame = hiFrames?.[this.heldItemId] || hiFrames?.[def.frame];
         if (hiImg && hiFrame) {
           const bob = (bodyStateRow === 3 && pose.col === 1) || (bodyStateRow === 4 && pose.col % 2 === 0) ? 2 : 0;
           ctx.drawImage(hiImg, hiFrame.x, hiFrame.y, hiFrame.w, hiFrame.h, x - 16, y - 82 + bob, hiFrame.w * SCALE, hiFrame.h * SCALE);
@@ -4297,27 +5283,108 @@ export class GameRuntime {
     const sheet = this.catalogSheets[sheetName];
     const img = this.images.get(sheetName);
     const moving = Math.hypot(a.vx, a.vy) > 0.5;
-    const animBit = Math.floor(nowMs / (moving ? 220 : 480)) % 2 ? "b" : "a";
     const pref = a.kind === "cow" ? "cow" : a.kind === "chicken" ? "hen" : a.kind;
-    const frameName = `${pref}-${a.dir}-${moving ? "walk" : "idle"}-${animBit}`;
+    let frameName: string;
+    if (moving) {
+      const walkCycle = ["walk-a", "idle-a", "walk-b", "idle-a"] as const;
+      const stepMs = a.kind === "horse" ? 165 : a.kind === "cow" ? 210 : a.kind === "pig" ? 155 : 140;
+      const phase = walkCycle[Math.floor(nowMs / stepMs) % 4];
+      frameName = `${pref}-${a.dir}-${phase}`;
+    } else {
+      const animBit = Math.floor(nowMs / 480) % 2 ? "b" : "a";
+      frameName = `${pref}-${a.dir}-idle-${animBit}`;
+    }
     const frame =
       sheet?.frames?.[frameName] ||
       sheet?.frames?.[`${pref}-${a.dir}-idle-a`] ||
       (Object.values(sheet?.frames || {})[0] as CatalogFrame | undefined);
-    const x = Math.round(a.x * SCALE);
+    const stage = getAnimalHungerStage(a);
+    const shiver = stage === "starving" ? Math.round(Math.sin(nowMs * 0.03 + a.x)) : 0;
+    const x = Math.round(a.x * SCALE) + shiver;
     const y = Math.round(a.y * SCALE);
-    ctx.fillStyle = "rgba(25, 20, 15, 0.25)";
+    const shadowSpec =
+      a.kind === "horse"
+        ? { rx: 20, ry: 5, irx: 14, iry: 3, footOffsetY: 11 }
+        : a.kind === "cow"
+          ? { rx: 19, ry: 5, irx: 13, iry: 3, footOffsetY: 7 }
+          : a.kind === "pig"
+            ? { rx: 15, ry: 4.5, irx: 10, iry: 2.5, footOffsetY: 7 }
+            : { rx: 10, ry: 3.5, irx: 6.5, iry: 2, footOffsetY: 3 };
+    ctx.fillStyle = "rgba(22, 16, 10, 0.28)";
     ctx.beginPath();
-    ctx.ellipse(x, y + 2, a.kind === "chicken" ? 10 : 18, a.kind === "chicken" ? 4 : 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - shiver, y, shadowSpec.rx, shadowSpec.ry, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = "rgba(18, 12, 8, 0.16)";
+    ctx.beginPath();
+    ctx.ellipse(x - shiver, y + 1, shadowSpec.irx, shadowSpec.iry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const footOffsetY = shadowSpec.footOffsetY;
+    let spriteH = 36;
     if (img && frame) {
       const w = frame.w * SCALE;
       const h = frame.h * SCALE;
-      ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, Math.round(x - w / 2), Math.round(y - h + 6), w, h);
+      spriteH = h;
+      ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, Math.round(x - w / 2), Math.round(y - h + footOffsetY), w, h);
     }
+    const topAnchorY = y - spriteH + footOffsetY - 12;
     if (a.produceReady && a.kind !== "horse") {
+      const spX = stage === "fed" ? x - 2 : x + 12;
       ctx.fillStyle = "#ffe97f";
-      ctx.fillRect(x - 2, y - 48 + Math.round(Math.sin(nowMs * 0.006 + a.x) * 2), 4, 4);
+      ctx.fillRect(spX, topAnchorY + Math.round(Math.sin(nowMs * 0.006 + a.x) * 2), 4, 4);
+    }
+    if (stage !== "fed" && stage !== "dead") {
+      this.drawAnimalHungerBubble(ctx, x - shiver, topAnchorY, stage, nowMs, a.x);
+    }
+  }
+
+  private drawAnimalHungerBubble(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    topY: number,
+    stage: "hungry" | "sick" | "starving",
+    nowMs: number,
+    seed: number
+  ): void {
+    const bob = Math.round(Math.sin(nowMs * 0.006 + seed) * 2);
+    const bx = Math.round(x - 9);
+    const by = Math.round(topY - 18 + bob);
+    const bw = 18;
+    const bh = 16;
+
+    const border = stage === "starving" ? "#9e1c1c" : stage === "sick" ? "#b84a18" : "#4a2e1b";
+    const fill = stage === "starving" ? "#ffd6d6" : stage === "sick" ? "#ffebd6" : "#fff7dc";
+
+    // Crisp pixel speech bubble + pointer tail
+    ctx.fillStyle = border;
+    ctx.fillRect(bx + 1, by, bw - 2, bh);
+    ctx.fillRect(bx, by + 1, bw, bh - 2);
+    ctx.fillRect(x - 2, by + bh, 4, 2);
+    ctx.fillRect(x - 1, by + bh + 2, 2, 1);
+
+    ctx.fillStyle = fill;
+    ctx.fillRect(bx + 2, by + 2, bw - 4, bh - 4);
+    ctx.fillRect(x - 1, by + bh - 2, 2, 3);
+
+    if (stage === "hungry") {
+      // Tiny golden wheat / fodder stalk icon inside bubble
+      ctx.fillStyle = "#8a5a18";
+      ctx.fillRect(x - 1, by + 10, 2, 3);
+      ctx.fillStyle = "#e3a72b";
+      ctx.fillRect(x - 3, by + 5, 6, 5);
+      ctx.fillStyle = "#fff199";
+      ctx.fillRect(x - 2, by + 4, 4, 3);
+    } else if (stage === "sick") {
+      // Bold orange-red "!" warning
+      ctx.fillStyle = "#b83814";
+      ctx.fillRect(x - 1, by + 4, 2, 5);
+      ctx.fillRect(x - 1, by + 10, 2, 2);
+    } else {
+      // Bold crimson "!!" urgent starving alert
+      ctx.fillStyle = "#a61212";
+      ctx.fillRect(x - 3, by + 4, 2, 5);
+      ctx.fillRect(x - 3, by + 10, 2, 2);
+      ctx.fillRect(x + 1, by + 4, 2, 5);
+      ctx.fillRect(x + 1, by + 10, 2, 2);
     }
   }
 
@@ -4368,15 +5435,22 @@ export class GameRuntime {
           hotSpringUtcDay: this.hotSpringUtcDay,
           animalLastUtcDay: this.animalLastUtcDay,
           farmAnimals: this.farmAnimals,
+          feeders: this.feeders,
+          cutGrassTiles: this.cutGrassTiles,
+          farmGrass: this.farmGrass,
+          farmGrassUtcDay: this.farmGrassUtcDay,
           pickupsUtcDay: this.pickupsUtcDay,
           collectedPickups: this.collectedPickups,
+          openRanchGates: [...this.openRanchGates],
           muted: this.muted,
+          sfxVolume: this.sfxVolume,
           musicEnabled: this.musicEnabled,
           musicVolume: this.musicVolume,
           musicPrefVersion: 2,
           showTouchControls: this.showTouchControls,
         })
       );
+      this.hasLocalSave = true;
     } catch {}
   }
 
@@ -4384,6 +5458,7 @@ export class GameRuntime {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return;
+      this.hasLocalSave = true;
       const d = JSON.parse(raw) as Record<string, unknown>;
       if (typeof d.playerName === "string") this.playerName = d.playerName;
       if (d.gender === "male" || d.gender === "female") this.gender = d.gender;
@@ -4429,10 +5504,35 @@ export class GameRuntime {
       if (d.rewardedNpcs && typeof d.rewardedNpcs === "object") this.rewardedNpcs = d.rewardedNpcs as Record<string, boolean>;
       if (typeof d.hotSpringUtcDay === "number") this.hotSpringUtcDay = d.hotSpringUtcDay;
       if (typeof d.animalLastUtcDay === "number") this.animalLastUtcDay = d.animalLastUtcDay;
-      if (Array.isArray(d.farmAnimals) && d.farmAnimals.length > 0) this.farmAnimals = d.farmAnimals as FarmAnimal[];
+      if (d.feeders && typeof d.feeders === "object") this.feeders = normalizeFeederStocks(d.feeders);
+      if (d.cutGrassTiles && typeof d.cutGrassTiles === "object") {
+        this.cutGrassTiles = d.cutGrassTiles as Record<string, number>;
+      }
+      if (d.farmGrass && typeof d.farmGrass === "object") {
+        this.farmGrass = d.farmGrass as Record<string, boolean>;
+      }
+      if (typeof d.farmGrassUtcDay === "number") this.farmGrassUtcDay = d.farmGrassUtcDay;
+      if (Array.isArray(d.farmAnimals)) {
+        const speciesIdx: Record<string, number> = {};
+        this.farmAnimals = (d.farmAnimals as FarmAnimal[]).map((rawAnimal) => {
+          const norm = normalizeFarmAnimal(rawAnimal);
+          const idx = speciesIdx[norm.kind] || 0;
+          speciesIdx[norm.kind] = idx + 1;
+          if (!norm.zone || norm.zone === "farm") {
+            return { ...norm, ...indoorHabitatForAnimal(norm.kind, idx) };
+          }
+          return norm;
+        });
+      }
       if (typeof d.pickupsUtcDay === "number") this.pickupsUtcDay = d.pickupsUtcDay;
       if (d.collectedPickups && typeof d.collectedPickups === "object") this.collectedPickups = d.collectedPickups as Record<string, boolean>;
+      if (Array.isArray(d.openRanchGates)) {
+        this.openRanchGates = new Set(d.openRanchGates.filter((k): k is string => typeof k === "string"));
+      }
       if (typeof d.muted === "boolean") this.muted = d.muted;
+      if (typeof d.sfxVolume === "number" && Number.isFinite(d.sfxVolume)) {
+        this.sfxVolume = Math.max(0, Math.min(1, d.sfxVolume));
+      }
       if (d.musicPrefVersion === 2 && typeof d.musicEnabled === "boolean") {
         this.musicEnabled = d.musicEnabled;
       }
@@ -4449,6 +5549,12 @@ export class GameRuntime {
   }
 
   private computeInteractHint(curZ: WorldZone | LegacyInteriorZone): string | null {
+    return this.resolveInteractTarget(curZ)?.hint ?? null;
+  }
+
+  private resolveInteractTarget(
+    curZ: WorldZone | LegacyInteriorZone
+  ): { hint: string; worldX: number | null; worldY: number | null } | null {
     const { tx, ty, key, cx: wx, cy: wy } = getTargetTile(this.player);
     const heldDef = this.heldItemId && bagCount(this.bag, this.heldItemId) > 0 ? ITEMS[this.heldItemId] : null;
     const objects = (curZ?.objects || []) as WorldObject[];
@@ -4456,25 +5562,44 @@ export class GameRuntime {
     // Context-aware held item actions take priority
     if (this.heldItemId && heldDef) {
       if (this.zoneId === "farm" && heldDef.place && this.isFarmTile(tx, ty)) {
-        return heldDef.place === "compost"
-          ? `E: Apply ${heldDef.label} to soil`
-          : `E: Place ${heldDef.label} on soil`;
-      }
-      const shipBin = objects.find((o) => o.frame === "shipping-bin" && Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 30);
-      if (shipBin && heldDef.price) {
-        return `E: Ship 1x ${heldDef.label} (+${heldDef.price} G)`;
+        return {
+          hint:
+            heldDef.place === "compost"
+              ? `E: Apply ${heldDef.label} to soil`
+              : `E: Place ${heldDef.label} on soil`,
+          worldX: wx,
+          worldY: ty * TILE,
+        };
       }
       if (this.zoneId === "harbor" && this.heldItemId.startsWith("fish-")) {
-        const finn = this.activeNpcs.find((n) => n.char.id === "finn" && Math.hypot(n.x - this.player.x, n.y - this.player.y) < 42);
-        if (finn) {
-          return `E: Sell ${heldDef.label} to ${finn.char.name} (+${heldDef.price + 20} G)`;
+        const finn = this.findNearbyInteractableNpc();
+        if (finn && finn.char.id === "finn") {
+          return {
+            hint: `E: Sell ${heldDef.label} to ${finn.char.name} (+${heldDef.price + 20} G)`,
+            worldX: finn.x,
+            worldY: finn.y - 28,
+          };
         }
       }
     }
 
-    const nearNpc = this.findNearestNpc(38);
+    const targetedGate = findTargetedRanchGate(objects, tx, ty);
+    if (targetedGate) {
+      const label = targetedGate.gateLabel || "Gate";
+      return {
+        hint: this.isRanchGateOpen(targetedGate) ? `E: Close ${label}` : `E: Open ${label}`,
+        worldX: targetedGate.x + (targetedGate.w || 32) / 2,
+        worldY: targetedGate.y,
+      };
+    }
+
+    const nearNpc = this.findNearbyInteractableNpc();
     if (nearNpc) {
-      return heldDef ? `E: Gift ${heldDef.label} to ${nearNpc.char.name}` : `E: Talk to ${nearNpc.char.name}`;
+      return {
+        hint: heldDef ? `E: Gift ${heldDef.label} to ${nearNpc.char.name}` : `E: Talk to ${nearNpc.char.name}`,
+        worldX: nearNpc.x,
+        worldY: nearNpc.y - 28,
+      };
     }
 
     const nearPickup = objects.find(
@@ -4483,63 +5608,162 @@ export class GameRuntime {
         !o.collected &&
         Math.hypot(o.x + 8 - this.player.x, o.y + 8 - this.player.y) < 28
     );
-    if (nearPickup) return `E: Pick up ${nearPickup.pickupLabel || "Item"}`;
+    if (nearPickup) {
+      return {
+        hint: `E: Pick up ${nearPickup.pickupLabel || "Item"}`,
+        worldX: nearPickup.x + 8,
+        worldY: nearPickup.y - 4,
+      };
+    }
 
     const nearAnimal = this.farmAnimals.find(
       (a) => a.zone === this.zoneId && Math.hypot(a.x - this.player.x, a.y - this.player.y) < 30
     );
     if (nearAnimal) {
-      return nearAnimal.produceReady && nearAnimal.kind !== "horse"
-        ? `E: Pet & Collect from ${nearAnimal.name}`
-        : `E: Pet ${nearAnimal.name}`;
+      const stage = getAnimalHungerStage(nearAnimal);
+      const daysLeft = daysUntilDeath(nearAnimal);
+      const hungerTag =
+        stage === "starving"
+          ? ` (STARVING · ${daysLeft}d!)`
+          : stage === "sick"
+          ? ` (Weak · ${daysLeft}d)`
+          : stage === "hungry"
+          ? ` (Hungry · ${daysLeft}d)`
+          : "";
+      return {
+        hint:
+          nearAnimal.produceReady && nearAnimal.kind !== "horse"
+            ? `E: Pet & Collect from ${nearAnimal.name}${hungerTag}`
+            : `E: Pet ${nearAnimal.name}${hungerTag}`,
+        worldX: nearAnimal.x,
+        worldY: nearAnimal.y - 22,
+      };
     }
 
     if (this.zoneId === "farm") {
       const plot = this.plots[key];
       if (plot?.crop && plot.crop.stage >= 3) {
-        return `E: Harvest ${CROPS[plot.crop.type]?.name || "Crop"}`;
+        return {
+          hint: `E: Harvest ${CROPS[plot.crop.type]?.name || "Crop"}`,
+          worldX: wx,
+          worldY: ty * TILE - 4,
+        };
+      }
+      if (this.activeTool === "sickle" && this.farmGrass[key]) {
+        return {
+          hint: "E: Cut Grass (+1 Fodder)",
+          worldX: wx,
+          worldY: ty * TILE - 2,
+        };
       }
     }
 
     for (const o of objects) {
-      if (Math.hypot(o.x + 12 - wx, o.y + 12 - wy) < 28) {
-        if (o.frame === "shipping-bin") return "E: Ship Produce";
-        if (o.frame === "well") return "E: Refill Watering Can";
-        if (o.frame === "workbench" || o.kind === "workbench") return "E: Open Workbench";
-        if (o.hotspring) return "E: Soak in Hot Spring (+50 STA)";
-        if (o.sign) return "E: Read Signpost";
+      if (o.feederId) {
+        const cx = o.x + (o.w || 24) / 2;
+        const cy = o.y + 8;
+        if (Math.hypot(cx - wx, cy - wy) < 34 || Math.hypot(cx - this.player.x, cy - this.player.y) < 34) {
+          const meta = FEEDER_META[o.feederId];
+          const stock = this.feeders[o.feederId] || 0;
+          const hungryInPen = this.farmAnimals.filter((a) => penForAnimalKind(a.kind) === o.feederId && !a.fedToday).length;
+          const status = hungryInPen > 0 ? `${stock}/${FEEDER_MAX_STOCK} · ${hungryInPen} hungry` : `${stock}/${FEEDER_MAX_STOCK}`;
+          const hint =
+            this.fodder > 0
+              ? `E: Add Fodder to ${meta.label} (${status})`
+              : `E: ${meta.label} (${status}) — Cut grass w/ Sickle (3)`;
+          return { hint, worldX: cx, worldY: o.y - 6 };
+        }
+      }
+      const cx = o.frame === "well" ? o.x + 15 : o.x + 12;
+      const cy = o.frame === "well" ? o.y + 22 : o.y + 12;
+      const rad = o.frame === "well" ? 30 : 28;
+      if (Math.hypot(cx - wx, cy - wy) < rad) {
+        if (o.frame === "shipping-bin") return { hint: "E: Shipping Bin (Closed)", worldX: o.x + 12, worldY: o.y };
+        if (o.frame === "well") return { hint: "E: Refill Watering Can", worldX: o.x + 15, worldY: o.y - 2 };
+        if (o.frame === "workbench" || o.kind === "workbench") return { hint: "E: Open Workbench", worldX: o.x + 12, worldY: o.y };
+        if (o.hotspring) return { hint: "E: Read Hot Spring Sign", worldX: o.x + 12, worldY: o.y };
+        if (o.sign) return { hint: "E: Read Signpost", worldX: o.x + 12, worldY: o.y - 4 };
       }
     }
 
     if (this.zoneId.startsWith("int_")) {
       const iz = this.interiors[this.zoneId];
       for (const f of iz?.furniture || []) {
-        if (tx >= f.tx && tx < f.tx + (f.w || 1) && ty >= f.ty && ty < f.ty + (f.h || 1)) {
-          if (f.sleep || String(f.kind || "").startsWith("bed")) return "E: Rest in Bed";
-          if (f.mirror) return "E: Change Appearance";
-          if (f.kind === "kitchen") return "E: Brew Cottage Tea (+20 STA)";
-          if (f.shop) return `E: Browse ${f.label || "Shop"}`;
-          if (f.bookIdx !== undefined || f.read) return "E: Read Book";
-          if (f.ledger) return "E: Read Town Ledger";
+        const hitTarget = tx >= f.tx && tx < f.tx + (f.w || 1) && ty >= f.ty && ty < f.ty + (f.h || 1);
+        const fx = (f.tx + (f.w || 1) / 2) * TILE;
+        const fy = (f.ty + (f.h || 1) * 0.5) * TILE;
+        if (hitTarget || (f.kind === "feed-trough" && Math.hypot(fx - wx, fy - wy) < 26)) {
+          const hintY = f.ty * TILE - 4;
+          if (f.sleep || String(f.kind || "").startsWith("bed")) return { hint: "E: Rest in Bed", worldX: fx, worldY: hintY };
+          if (f.mirror) return { hint: "E: Change Appearance", worldX: fx, worldY: hintY };
+          if (f.kind === "kitchen") return { hint: "E: Brew Cottage Tea (+20 STA)", worldX: fx, worldY: hintY };
+          if (f.shop) return { hint: `E: Browse ${f.label || "Shop"}`, worldX: fx, worldY: hintY };
+          if (f.kind === "feed-trough") {
+            const penId = penForInteriorZone(this.zoneId);
+            if (penId) {
+              const meta = FEEDER_META[penId];
+              const stock = this.feeders[penId] || 0;
+              const hungryInPen = this.farmAnimals.filter((a) => penForAnimalKind(a.kind) === penId && !a.fedToday).length;
+              return {
+                hint:
+                  this.fodder > 0
+                    ? `E: Add Fodder to ${meta.label} (${stock}/${FEEDER_MAX_STOCK}${hungryInPen > 0 ? ` · ${hungryInPen} hungry` : ""})`
+                    : `E: ${meta.label} — Need Fodder`,
+                worldX: fx,
+                worldY: hintY,
+              };
+            }
+          }
+          if (f.bookIdx !== undefined || f.read) return { hint: "E: Read Book", worldX: fx, worldY: hintY };
+          if (f.ledger) return { hint: "E: Read Town Ledger", worldX: fx, worldY: hintY };
         }
       }
     }
 
     const doorExit = (curZ.exits || []).find(
-      (ex) => ex.to.startsWith("int_") && tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1
+      (ex) =>
+        (ex.to.startsWith("int_") ||
+          (this.zoneId.startsWith("int_") && (ex.y0 === 1 || ex.x0 === curZ.width - 1))) &&
+        tx >= ex.x0 &&
+        tx <= ex.x1 &&
+        ty >= ex.y0 &&
+        ty <= ex.y1
     );
-    if (doorExit) return `E: Enter ${this.interiors[doorExit.to]?.name || "Building"}`;
+    if (doorExit) {
+      const exMeta = doorExit as { isBackDoor?: boolean; isSideDoor?: boolean; label?: string };
+      let hint: string;
+      if (this.zoneId.startsWith("int_") && !doorExit.to.startsWith("int_")) {
+        const dest = exMeta.label || (doorExit.x0 === curZ.width - 1 ? "Vineyard" : "Backyard");
+        hint = `E: Exit to ${dest}`;
+      } else {
+        const baseName = this.interiors[doorExit.to]?.name || "Building";
+        hint = exMeta.isSideDoor
+          ? `E: Enter ${baseName} (Vineyard Door)`
+          : exMeta.isBackDoor
+          ? `E: Enter ${baseName} (Back Door)`
+          : `E: Enter ${baseName}`;
+      }
+      return {
+        hint,
+        worldX: ((doorExit.x0 + doorExit.x1 + 1) / 2) * TILE,
+        worldY: doorExit.y0 * TILE - 6,
+      };
+    }
 
     if (this.isTargetingMineElevator(tx, ty)) {
-      return "E: Use Mine Elevator";
+      return { hint: "E: Use Mine Elevator", worldX: wx, worldY: ty * TILE - 8 };
     }
 
     if (this.zoneId === "mine" && this.mineLadder && Math.abs(tx - this.mineLadder.tx) <= 1 && Math.abs(ty - this.mineLadder.ty) <= 1) {
-      return `E: Descend to Mine B${this.mineFloor + 1}`;
+      return {
+        hint: `E: Descend to Mine B${this.mineFloor + 1}`,
+        worldX: this.mineLadder.tx * TILE + 8,
+        worldY: this.mineLadder.ty * TILE - 4,
+      };
     }
 
     if (heldDef?.use?.stamina) {
-      return `E: Eat ${heldDef.label} (+${heldDef.use.stamina} STA)`;
+      return { hint: `E: Eat ${heldDef.label} (+${heldDef.use.stamina} STA)`, worldX: null, worldY: null };
     }
 
     return null;
@@ -4558,6 +5782,11 @@ export class GameRuntime {
 
     return {
       ready: this.ready,
+      loadProgress: this.loadProgress,
+      loadLabel: this.loadLabel,
+      serverOnline: this.serverOnline,
+      hasLocalSave: this.hasLocalSave,
+      worldEntered: this.worldEntered,
       zoneId: this.zoneId,
       zoneName: curZ?.name || "Wickstead Hollow",
       isInterior,
@@ -4583,6 +5812,8 @@ export class GameRuntime {
       wood: this.wood,
       stone: this.stone,
       fodder: this.fodder,
+      feeders: { ...this.feeders },
+      livestockSummary: summarizeLivestockHunger(this.farmAnimals),
       activeTool: this.activeTool,
       selectedSeed: this.selectedSeed,
       heldItemId: this.heldItemId,
@@ -4598,6 +5829,7 @@ export class GameRuntime {
       gender: this.gender,
       outfitIdx: this.outfitIdx,
       muted: this.muted,
+      sfxVolume: this.sfxVolume,
       musicEnabled: this.musicEnabled,
       musicVolume: this.musicVolume,
       showTouchControls: this.showTouchControls,

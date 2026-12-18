@@ -1,6 +1,13 @@
 {
-  "name": "Hearthroot — Wickstead Hollow",
-  "short_name": "Hearthroot",
+  "name": "Hearthcroft — Wickstead Hollow",
+  "short_name": "Hearthcroft",
+  "icons": [
+    {
+      "src": "/assets/branding/hearthcroft-icon-pixel-transparent.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
   "start_url": "/",
   "display": "standalone",
   "orientation": "landscape",

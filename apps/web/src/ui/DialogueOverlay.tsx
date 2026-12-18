@@ -135,12 +135,10 @@ export function DialogueOverlay({ snap }: { snap: HudSnapshot }) {
     if (!hasChoices) gameRuntime.advanceDialogue();
   };
 
-  const pointerClass = npcChar
-    ? isPlayerSpeaking
-      ? "pointer-left"
-      : isNpcSpeaking
-      ? "pointer-right"
-      : ""
+  const pointerClass = isPlayerSpeaking
+    ? "pointer-left"
+    : isNpcSpeaking
+    ? "pointer-right"
     : "";
 
   return (
@@ -151,27 +149,31 @@ export function DialogueOverlay({ snap }: { snap: HudSnapshot }) {
       }}
     >
       <div className="dialogue-stage">
-        {npcChar && (
+        {(isPlayerSpeaking || isNpcSpeaking) && (
           <div className="dialogue-portraits-row">
-            <div className={`portrait-card ${isPlayerSpeaking ? "active" : "dimmed"}`}>
-              <PortraitView spec={playerSpec} expression={playerExpr} talking={isPlayerSpeaking && isTyping} />
-              <div className="portrait-nameplate">{snap.playerName}</div>
-            </div>
-
-            <div className={`portrait-card ${isNpcSpeaking ? "active" : "dimmed"}`}>
-              <PortraitView spec={npcChar} expression={npcExpr} talking={isNpcSpeaking && isTyping} />
-              <div className="portrait-nameplate npc">
-                <span className="name-main">{d.npcName}</span>
-                {d.npcRole && <span className="name-role">{d.npcRole}</span>}
-                {d.maxHearts > 0 && (
-                  <span className="name-hearts" title={`${d.hearts}/${d.maxHearts} Hearts`}>
-                    {"♥".repeat(filledPips)}
-                    <span className="hearts-dim">{"♡".repeat(Math.max(0, 5 - filledPips))}</span>
-                    {relBadge}
-                  </span>
-                )}
+            {isPlayerSpeaking && (
+              <div className="portrait-card player-slot active">
+                <PortraitView spec={playerSpec} expression={playerExpr} talking={isTyping} />
+                <div className="portrait-nameplate">{snap.playerName}</div>
               </div>
-            </div>
+            )}
+
+            {isNpcSpeaking && npcChar && (
+              <div className="portrait-card npc-slot active">
+                <PortraitView spec={npcChar} expression={npcExpr} talking={isTyping} />
+                <div className="portrait-nameplate npc">
+                  <span className="name-main">{d.npcName}</span>
+                  {d.npcRole && <span className="name-role">{d.npcRole}</span>}
+                  {d.maxHearts > 0 && (
+                    <span className="name-hearts" title={`${d.hearts}/${d.maxHearts} Hearts`}>
+                      {"♥".repeat(filledPips)}
+                      <span className="hearts-dim">{"♡".repeat(Math.max(0, 5 - filledPips))}</span>
+                      {relBadge}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

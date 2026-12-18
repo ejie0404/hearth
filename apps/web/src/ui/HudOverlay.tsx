@@ -43,6 +43,17 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
   const minePct = mineDepth ? Math.max(3, Math.min(100, (mineDepth.floor / MINE_MAX_FLOOR) * 100)) : 0;
   const nextCheckpoint = mineDepth ? mineNextCheckpoint(snap.mineDeepestFloor) : null;
   const canOpenElevator = mineDepth ? isMineElevatorFloor(snap.mineFloor) : false;
+  const livestock = snap.livestockSummary;
+  const urgentAnimals = livestock.sickCount + livestock.starvingCount;
+  const livestockClass =
+    urgentAnimals > 0 ? "urgent" : livestock.hungryCount > 0 ? "hungry" : "ok";
+  const livestockText =
+    urgentAnimals > 0
+      ? `⚠️ ${urgentAnimals} Starving!`
+      : livestock.hungryCount > 0
+      ? `🐄 ${livestock.hungryCount} Hungry`
+      : `🐄 ${livestock.fedCount}/${livestock.total} Fed`;
+  const livestockTitle = `Barn: ${snap.feeders.barn} · Coop: ${snap.feeders.coop} · Pigsty: ${snap.feeders.pigpen} · Stable: ${snap.feeders.ranch}. Cut grass with Sickle (3) or buy Fodder in Brindlewick, then press E on a building's Feed Trough! Animals pass away after 5 unfed days.`;
 
   return (
     <>
@@ -105,6 +116,12 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
                 {snap.water}/{snap.waterCap}
               </span>
             </div>
+            {livestock.total > 0 && (
+              <div className="livestock-hud-row" title={livestockTitle}>
+                <span className="livestock-fodder-tag">🌾 Fodder: {snap.fodder}</span>
+                <span className={`livestock-pill ${livestockClass}`}>{livestockText}</span>
+              </div>
+            )}
             {mineDepth && (
               <div className="mine-depth-box" title="Current cavern depth and rock durability">
                 <div className="mine-depth-head">
@@ -145,11 +162,15 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
         </div>
 
         <button
-          className="hud-btn web3"
+          className={`hud-btn ${snap.session ? "web3" : "guest-wallet-nudge"}`}
           onClick={() => gameRuntime.setModal("wallet")}
-          title="Solana Wallet, Seasons & Deposit/Withdraw Bridge"
+          title={
+            snap.session
+              ? "Solana Wallet, Seasons & Deposit/Withdraw Bridge"
+              : "Playing in local Guest trial — connect Phantom, Solflare, or Backpack for cloud save, P2P Market, Rentals & $HEARTH"
+          }
         >
-          {snap.session ? `🔗 ${shortWallet(snap.session.walletPubkey)}` : "🔗 Connect Wallet"}
+          {snap.session ? `🔗 ${shortWallet(snap.session.walletPubkey)}` : "🌱 Guest · Connect Wallet"}
         </button>
 
         <button className="hud-btn" onClick={() => gameRuntime.setModal("market")}>
@@ -205,11 +226,6 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
                 Eat +{heldDef.use.stamina}
               </button>
             )}
-            {heldDef?.price && (
-              <button className="seed-chip" onClick={() => void gameRuntime.sellBagItem(snap.heldItemId!, 1)}>
-                Ship ({heldDef.price} G)
-              </button>
-            )}
             <button
               className="seed-chip"
               onClick={() => gameRuntime.holdBagItem(null)}
@@ -220,7 +236,31 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
           </div>
         )}
 
-        {snap.interactHint && <div className="interact-hint">{snap.interactHint}</div>}
+        {snap.interactHint && (
+          <button
+            type="button"
+            className="interact-hint"
+            onClick={() => gameRuntime.triggerPrimaryAction(performance.now(), true)}
+            title="Press E or Space to interact"
+          >
+            <span className="interact-keys" aria-hidden="true">
+              <kbd className="keycap">E</kbd>
+              <span className="keycap-sep">/</span>
+              <kbd className="keycap keycap-space" title="Spacebar">
+                <svg width="20" height="9" viewBox="0 0 20 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M2 2.5V6.5H18V2.5"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </kbd>
+            </span>
+            <span className="interact-label">{snap.interactHint.replace(/^E:\s*/i, "")}</span>
+          </button>
+        )}
 
         {snap.activeTool === "seed" && ownedSeeds.length > 0 && (
           <div className="seed-chip-bar">

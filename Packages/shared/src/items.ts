@@ -188,12 +188,12 @@ export function sprinklerTiles(id: string, tx: number, ty: number): Array<[numbe
 
 export const STACK_MAX = 10;
 export const BAG_TIERS = [
-  { name: "Pouch", slots: 4, price: 0 },
-  { name: "Satchel", slots: 8, price: 800 },
-  { name: "Rucksack", slots: 12, price: 2500 },
-  { name: "Traveler's Pack", slots: 18, price: 7000 },
-  { name: "Expedition Pack", slots: 24, price: 18000 },
-  { name: "Bottomless Bag", slots: 32, price: 45000 },
+  { name: "Pouch", slots: 12, price: 0 },
+  { name: "Satchel", slots: 18, price: 800 },
+  { name: "Rucksack", slots: 24, price: 2500 },
+  { name: "Traveler's Pack", slots: 32, price: 7000 },
+  { name: "Expedition Pack", slots: 42, price: 18000 },
+  { name: "Bottomless Bag", slots: 56, price: 45000 },
 ] as const;
 
 export interface BagSlot {
@@ -207,7 +207,7 @@ export interface BagState {
 }
 
 export function bagSize(bag: BagState): number {
-  return BAG_TIERS[bag.tier]?.slots ?? 4;
+  return BAG_TIERS[bag.tier]?.slots ?? 12;
 }
 
 export function bagCount(bag: BagState, id: string): number {

@@ -73,7 +73,7 @@ export function describeBagItem(itemId: string): {
     return {
       name,
       categoryLabel,
-      summary: `Grows in ${seasons} · Matures in ${crop.hours}h · Sells for ${crop.sellPrice} G${regrow}.`,
+      summary: `Grows in ${seasons} · Matures in ${crop.growthHours}h · Sells for ${crop.sellPrice} G${regrow}.`,
       usageHint: "Select Seed tool [7], till soil with Hoe [1], then press E to plant.",
     };
   }
@@ -85,8 +85,8 @@ export function describeBagItem(itemId: string): {
     return {
       name,
       categoryLabel,
-      summary: `Restores +${item.use.stamina} Stamina when eaten. Worth ${item.price} G if shipped.`,
-      usageHint: "Eat directly for Stamina, hold with E, ship at bin, or gift to villagers.",
+      summary: `Restores +${item.use.stamina} Stamina when eaten. Valued at ${item.price} G.`,
+      usageHint: "Eat directly for Stamina, hold with E, trade on the Market, or gift to villagers.",
     };
   }
   if (item?.place === "sprinkler") {
@@ -137,23 +137,23 @@ export function describeBagItem(itemId: string): {
     return {
       name,
       categoryLabel,
-      summary: `Fresh catch worth ${item?.price || 50} G at the Shipping Bin (+20 G bonus with Captain Finn).`,
-      usageHint: "Hold near Captain Finn at the South Beach/Harbor for a +20 G dock bonus, or Ship!",
+      summary: `Fresh catch worth ${item?.price || 50} G (+20 G bonus with Captain Finn at the Harbor).`,
+      usageHint: "Hold near Captain Finn at the South Beach/Harbor for a +20 G dock bonus, or trade on Market!",
     };
   }
   if (CROPS[itemId]) {
     return {
       name,
       categoryLabel,
-      summary: `Fresh farm harvest worth ${item?.price || CROPS[itemId].sellPrice} G.`,
-      usageHint: "Ship at your Farm Shipping Bin, sell on the P2P Market, or gift to neighbors.",
+      summary: `Fresh farm harvest valued at ${item?.price || CROPS[itemId].sellPrice} G.`,
+      usageHint: "Sell on the P2P Market, eat for Stamina, or gift to neighbors.",
     };
   }
   return {
     name,
     categoryLabel,
     summary: item?.price ? `Town / wild resource valued at ${item.price} G.` : "Useful homestead item.",
-    usageHint: "Hold to carry, gift to villagers with E, or ship for Gold.",
+    usageHint: "Hold to carry, trade on the P2P Market, or gift to villagers with E.",
   };
 }
 

@@ -237,7 +237,7 @@ export function ShopModal({ snap }: { snap: HudSnapshot }) {
               <div className="item-card" style={{ background: "#fff7e0" }}>
                 <strong>🌾 Animal Fodder Pack (×3)</strong>
                 <span style={{ fontSize: 12, color: "#6a4e39" }}>
-                  Owned: {snap.fodder}. Daily feed keeps cows, hens &amp; pigs producing!
+                  Owned: {snap.fodder}. Put Fodder into pen/barn feeders (or cut grass with Sickle 3) — unfed animals fall weak at Day 3 and starve after Day 5!
                 </span>
                 <button className="hud-btn primary" onClick={() => void gameRuntime.buyItem("fodder")}>
                   Buy (40 G)

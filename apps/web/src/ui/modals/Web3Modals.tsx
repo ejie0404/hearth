@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ITEMS, SEASON_NAMES, type LandLeaseDTO, type LeaseType, type MarketLevelDTO } from "@hearthroot/shared";
+import { ENTRY_CONFIG } from "../../config/entryConfig.js";
 import { gameRuntime, type HudSnapshot } from "../../engine/gameRuntime.js";
 import {
   api,
@@ -137,6 +138,20 @@ export function MarketModal({ snap }: { snap: HudSnapshot }) {
           <div style={{ fontSize: 12.5, color: "#5c4028" }}>
             Orders match strictly by lowest price then FIFO arrival with hidden trader identities (wash-trade proof) and a <b>4% fee</b> (2% weekly season reward pool, 1% burned, 1% treasury).
           </div>
+
+          {!snap.session && (
+            <div className="guest-gate-banner">
+              <div>
+                <strong>🌱 Guest Mode — Read-Only Preview</strong>
+                <div className="guest-gate-sub">
+                  Connect a Solana wallet (Phantom, Solflare, or Backpack) to buy, sell, and earn weekly $HEARTH.
+                </div>
+              </div>
+              <button className="hud-btn primary" onClick={() => gameRuntime.setModal("wallet")}>
+                🔗 Connect Solana Wallet
+              </button>
+            </div>
+          )}
 
           {status && <div className="toast-pill">{status}</div>}
 
@@ -394,6 +409,20 @@ export function RentalsModal({ snap }: { snap: HudSnapshot }) {
               My Lands &amp; Contracts ({myLeases.length})
             </button>
           </div>
+
+          {!snap.session && (
+            <div className="guest-gate-banner">
+              <div>
+                <strong>🌱 Guest Mode — Browsing Public Rentals</strong>
+                <div className="guest-gate-sub">
+                  Connect a Solana wallet to rent Land NFTs, list your own estates, or claim Escrow Mailbox rewards.
+                </div>
+              </div>
+              <button className="hud-btn primary" onClick={() => gameRuntime.setModal("wallet")}>
+                🔗 Connect Solana Wallet
+              </button>
+            </div>
+          )}
 
           {status && <div className="toast-pill">{status}</div>}
 
@@ -749,12 +778,15 @@ export function WalletBridgeModal({ snap }: { snap: HudSnapshot }) {
           <div className="item-card" style={{ background: "#fff7e2" }}>
             <strong>Sign-In With Solana (SIWS)</strong>
             <div style={{ fontSize: 12.5, color: "#5c4028" }}>
-              Your account ID is bound to your primary Solana wallet pubkey. No extension needed in Devnet Demo mode!
+              Your account ID is bound to your primary Solana wallet pubkey (free signature, no gas fee).
+              {ENTRY_CONFIG.allowDemoWallet ? " No extension needed in Devnet Demo mode!" : ""}
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
-              <button className="hud-btn primary" onClick={() => void connect("demo")}>
-                ⚡ 1-Click Devnet Demo Wallet
-              </button>
+              {ENTRY_CONFIG.allowDemoWallet && (
+                <button className="hud-btn primary" onClick={() => void connect("demo")}>
+                  ⚡ 1-Click Devnet Demo Wallet
+                </button>
+              )}
               {wallets.map((w) => (
                 <button key={w.kind} className="hud-btn web3" onClick={() => void connect(w.kind)}>
                   {w.label} {w.installed ? "✓" : "(Not Installed)"}

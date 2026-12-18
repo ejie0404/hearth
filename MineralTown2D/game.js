@@ -578,6 +578,7 @@ function createInitialState() {
     cowMilked: {},
     animalAffection: { daisy: 0, maple: 0, pip: 0, clover: 0, ginger: 0, truffles: 0, chestnut: 0 },
     boughtAnimals: [],
+    openRanchGates: {},
   };
 }
 
@@ -1474,30 +1475,30 @@ async function main() {
           let bounds;
           if (kind === "pig") {
             bounds = {
-              x: (5.5 + (idx % 5)) * SRC_TILE,
-              y: 22.5 * SRC_TILE,
-              minX: 5.2 * SRC_TILE,
-              maxX: 11.2 * SRC_TILE,
-              minY: 21.8 * SRC_TILE,
-              maxY: 23.6 * SRC_TILE,
+              x: (7.5 + (idx % 5)) * SRC_TILE,
+              y: 23.2 * SRC_TILE,
+              minX: 7.0 * SRC_TILE,
+              maxX: 12.75 * SRC_TILE,
+              minY: 22.6 * SRC_TILE,
+              maxY: 24.0 * SRC_TILE,
             };
           } else if (kind === "horse") {
             bounds = {
               x: (25.8 + (idx % 6)) * SRC_TILE,
-              y: 22.4 * SRC_TILE,
+              y: 22.75 * SRC_TILE,
               minX: 25.5 * SRC_TILE,
-              maxX: 32 * SRC_TILE,
-              minY: 21.2 * SRC_TILE,
-              maxY: 23.8 * SRC_TILE,
+              maxX: 32.1 * SRC_TILE,
+              minY: 21.6 * SRC_TILE,
+              maxY: 24.0 * SRC_TILE,
             };
           } else {
             bounds = {
-              x: (25 + (idx % 9)) * SRC_TILE,
-              y: (12 + (idx % 4)) * SRC_TILE,
-              minX: 24 * SRC_TILE,
-              maxX: 34 * SRC_TILE,
-              minY: 11 * SRC_TILE,
-              maxY: 16 * SRC_TILE,
+              x: (25 + (idx % 10)) * SRC_TILE,
+              y: (10.5 + (idx % 4)) * SRC_TILE,
+              minX: 24.75 * SRC_TILE,
+              maxX: 37.25 * SRC_TILE,
+              minY: 9.75 * SRC_TILE,
+              maxY: 14.8 * SRC_TILE,
             };
           }
           const rec = {
@@ -2142,6 +2143,14 @@ async function main() {
     const p = zonePropsMap()[`${tx},${ty}`];
     if (p && ["rock-big", "stump", "bush", "mine-rock"].includes(p.kind)) return true;
     for (const o of z.objects) {
+      if (o.kind === "ranch-gate") {
+        const gKey = `${state.zone}:${o.x},${o.y}`;
+        const isOpen = Boolean(state.openRanchGates && state.openRanchGates[gKey]);
+        if (!isOpen && wx >= o.x * SCALE && wx <= (o.x + (o.w || 32)) * SCALE && wy >= o.y * SCALE && wy <= (o.y + SRC_TILE) * SCALE) {
+          return true;
+        }
+        continue;
+      }
       const s = o.col;
       if (s && wx >= s.x * SCALE && wx <= (s.x + s.w) * SCALE && wy >= s.y * SCALE && wy <= (s.y + s.h) * SCALE) {
         return true;
@@ -2734,9 +2743,42 @@ async function main() {
         saveGame();
         return;
       }
+      const findNearbyNpc = () => {
+        const faceX = tx * TILE + TILE / 2;
+        const faceY = ty * TILE + 24;
+        let best = null;
+        let bestScore = Infinity;
+        for (const n of npcsHere()) {
+          const dFace = Math.hypot(n.x - faceX, n.y - faceY);
+          const dPlayer = Math.hypot(n.x - player.x, n.y - player.y);
+          if (dFace <= 24) {
+            if (dFace < bestScore) { bestScore = dFace; best = n; }
+          } else if (dPlayer <= 24) {
+            if (dPlayer + 24 < bestScore) { bestScore = dPlayer + 24; best = n; }
+          }
+        }
+        if (best || !z.isInterior) return best;
+        const facingCounter = (z.furniture || []).some(
+          (f) => (f.shop || f.kind === "counter" || f.kind === "desk" || f.kind === "table") &&
+            tx >= f.tx && tx < f.tx + (f.w || 1) && ty >= f.ty && ty < f.ty + (f.h || 1)
+        );
+        if (!facingCounter) return null;
+        const ddx = player.dir === "right" ? 1 : player.dir === "left" ? -1 : 0;
+        const ddy = player.dir === "down" ? 1 : player.dir === "up" ? -1 : 0;
+        const ax = faceX + ddx * TILE;
+        const ay = faceY + ddy * TILE;
+        let cBest = null;
+        let cDist = 28;
+        for (const n of npcsHere()) {
+          const d = Math.hypot(n.x - ax, n.y - ay);
+          if (d <= cDist) { cDist = d; cBest = n; }
+        }
+        return cBest;
+      };
+
       if (state.zone === "harbor" && state.held.id.startsWith("fish-")) {
-        const finn = npcsHere().find((n) => n.id === "finn");
-        if (finn && Math.hypot(finn.x - player.x, finn.y - player.y) < 78) {
+        const finn = findNearbyNpc();
+        if (finn && finn.id === "finn") {
           const val = state.held.price + 20;
           const label = state.held.label;
           state.gold += val;
@@ -2752,7 +2794,7 @@ async function main() {
         placeHeld(ITEMS[state.held.id].place, tx, ty);
         return;
       }
-      const near = npcsHere().find((n) => Math.hypot(n.x - player.x, n.y - player.y) < 78);
+      const near = findNearbyNpc();
       if (near) {
         giveGift(near);
         return;
@@ -2763,10 +2805,65 @@ async function main() {
       return;
     }
 
-    // 2. NPCs across all zones (including across shop counters)
-    for (const npc of npcsHere()) {
-      if (Math.hypot(npc.x - player.x, npc.y - player.y) < 82) {
-        talkTo(npc);
+    // 1b. Interactive Ranch Gates (open/close only on interact facing the gate)
+    const targetedGate = (z.objects || []).find((o) => {
+      if (o.kind !== "ranch-gate") return false;
+      const gtx = Math.floor(o.x / SRC_TILE);
+      const gty = Math.floor(o.y / SRC_TILE);
+      const gw = Math.max(1, Math.round((o.w || 32) / SRC_TILE));
+      return ty === gty && tx >= gtx && tx < gtx + gw;
+    });
+    if (targetedGate) {
+      state.openRanchGates ||= {};
+      const gKey = `${state.zone}:${targetedGate.x},${targetedGate.y}`;
+      if (state.openRanchGates[gKey]) {
+        const gtx = Math.floor(targetedGate.x / SRC_TILE);
+        const gty = Math.floor(targetedGate.y / SRC_TILE);
+        const gw = Math.max(1, Math.round((targetedGate.w || 32) / SRC_TILE));
+        if (player.ty === gty && player.tx >= gtx && player.tx < gtx + gw) return;
+        delete state.openRanchGates[gKey];
+      } else {
+        state.openRanchGates[gKey] = true;
+      }
+      sfx.door();
+      saveGame();
+      return;
+    }
+
+    // 2. NPCs across all zones (facing adjacent square, touching, or across interior shop counter)
+    {
+      const faceX = tx * TILE + TILE / 2;
+      const faceY = ty * TILE + 24;
+      let nearNpc = null;
+      let bestScore = Infinity;
+      for (const n of npcsHere()) {
+        const dFace = Math.hypot(n.x - faceX, n.y - faceY);
+        const dPlayer = Math.hypot(n.x - player.x, n.y - player.y);
+        if (dFace <= 24) {
+          if (dFace < bestScore) { bestScore = dFace; nearNpc = n; }
+        } else if (dPlayer <= 24) {
+          if (dPlayer + 24 < bestScore) { bestScore = dPlayer + 24; nearNpc = n; }
+        }
+      }
+      if (!nearNpc && z.isInterior) {
+        const facingCounter = (z.furniture || []).some(
+          (f) => (f.shop || f.kind === "counter" || f.kind === "desk" || f.kind === "table") &&
+            tx >= f.tx && tx < f.tx + (f.w || 1) && ty >= f.ty && ty < f.ty + (f.h || 1)
+        );
+        if (facingCounter) {
+          const ddx = player.dir === "right" ? 1 : player.dir === "left" ? -1 : 0;
+          const ddy = player.dir === "down" ? 1 : player.dir === "up" ? -1 : 0;
+          const ax = faceX + ddx * TILE;
+          const ay = faceY + ddy * TILE;
+          let cDist = 28;
+          for (const n of npcsHere()) {
+            const d = Math.hypot(n.x - ax, n.y - ay);
+            if (d <= cDist) { cDist = d; nearNpc = n; }
+          }
+        }
+      }
+      if (nearNpc) {
+        talkTo(nearNpc);
         return;
       }
     }
@@ -2774,7 +2871,12 @@ async function main() {
     // 2b. Enter indoor door OR indoor staircase directly with E / Hand
     if (smartInteract || TOOLS[state.toolIdx].id === "hand") {
       const doorExit = (z.exits || []).find(
-        (ex) => ex.to.startsWith("int_") && tx >= ex.x0 && tx <= ex.x1 && ty >= ex.y0 && ty <= ex.y1
+        (ex) =>
+          (ex.to.startsWith("int_") || (z.isInterior && (ex.y0 === 1 || ex.x0 === zoneW(z) - 1))) &&
+          tx >= ex.x0 &&
+          tx <= ex.x1 &&
+          ty >= ex.y0 &&
+          ty <= ex.y1
       );
       if (doorExit) {
         enterZone(doorExit.to, doorExit.spawnX * SCALE, doorExit.spawnY * SCALE, doorExit.dir);
@@ -3221,6 +3323,205 @@ async function main() {
       const idx = RETRO_FENCE_INDEX[o.frame];
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(imgs.fences_retro, idx * 32, 0, 32, 32, Math.round(sx), Math.round(sy), 32, 32);
+      return;
+    }
+    if (o.kind === "ranch-gate") {
+      const gw = Math.round((o.w || 32) * SCALE);
+      const isOpen = Boolean(state.openRanchGates && state.openRanchGates[`${state.zone}:${o.x},${o.y}`]);
+      if (isOpen) {
+        for (const side of [0, 1]) {
+          const lx = side === 0 ? sx + 1 : sx + gw - 11;
+          ctx.fillStyle = "rgba(25, 20, 15, 0.22)";
+          ctx.fillRect(lx, sy + 24, 10, 6);
+          ctx.fillStyle = "#1c1410";
+          ctx.fillRect(lx, sy + 2, 10, 26);
+          ctx.fillStyle = "#8a5628";
+          ctx.fillRect(lx + 2, sy + 4, 6, 22);
+          ctx.fillStyle = "#c78b4b";
+          ctx.fillRect(lx + 2, sy + 4, 3, 20);
+          ctx.fillStyle = "#e0aa68";
+          ctx.fillRect(lx + 2, sy + 4, 6, 2);
+          ctx.fillStyle = "#9fb0c2";
+          ctx.fillRect(side === 0 ? lx : lx + 7, sy + 9, 3, 3);
+          ctx.fillRect(side === 0 ? lx : lx + 7, sy + 19, 3, 3);
+        }
+        return;
+      }
+      ctx.fillStyle = "rgba(25, 20, 15, 0.24)";
+      ctx.fillRect(sx + 1, sy + 27, gw - 2, 4);
+      const half = Math.floor(gw / 2);
+      for (const side of [0, 1]) {
+        const lx = side === 0 ? sx : sx + half + 1;
+        const lw = half - 1;
+        ctx.fillStyle = "#1c1410";
+        ctx.fillRect(lx, sy + 7, lw, 9);
+        ctx.fillRect(lx, sy + 18, lw, 9);
+        ctx.fillRect(lx + 1, sy + 5, 7, 24);
+        ctx.fillRect(lx + lw - 8, sy + 5, 7, 24);
+        ctx.fillStyle = "#b3753d";
+        ctx.fillRect(lx + 1, sy + 9, lw - 2, 5);
+        ctx.fillRect(lx + 1, sy + 20, lw - 2, 5);
+        ctx.fillStyle = "#d89b5a";
+        ctx.fillRect(lx + 1, sy + 9, lw - 2, 2);
+        ctx.fillRect(lx + 1, sy + 20, lw - 2, 2);
+        ctx.fillStyle = "#7d4d25";
+        ctx.fillRect(lx + 1, sy + 13, lw - 2, 2);
+        ctx.fillRect(lx + 1, sy + 24, lw - 2, 2);
+        for (const stX of [lx + 2, lx + lw - 7]) {
+          ctx.fillStyle = "#b3753d";
+          ctx.fillRect(stX, sy + 7, 5, 20);
+          ctx.fillStyle = "#d89b5a";
+          ctx.fillRect(stX, sy + 7, 2, 19);
+          ctx.fillStyle = "#e8b97b";
+          ctx.fillRect(stX, sy + 6, 5, 2);
+        }
+        ctx.fillStyle = "#9b6230";
+        for (let step = 0; step < 9; step++) {
+          const bx = side === 0 ? lx + 7 + step * 2 : lx + lw - 9 - step * 2;
+          ctx.fillRect(bx, sy + 11 + step, 3, 2);
+        }
+        const hx = side === 0 ? lx : lx + lw - 5;
+        ctx.fillStyle = "#47525e";
+        ctx.fillRect(hx, sy + 9, 5, 4);
+        ctx.fillRect(hx, sy + 20, 5, 4);
+        ctx.fillStyle = "#c8d6e3";
+        ctx.fillRect(hx + 1, sy + 10, 3, 2);
+        ctx.fillRect(hx + 1, sy + 21, 3, 2);
+      }
+      ctx.fillStyle = "#47525e";
+      ctx.fillRect(sx + half - 4, sy + 14, 8, 5);
+      ctx.fillStyle = "#e2ebf2";
+      ctx.fillRect(sx + half - 3, sy + 15, 6, 2);
+      return;
+    }
+    if (o.kind === "fence-corner-tl" || o.kind === "fence-corner-tr") {
+      const rx = o.kind === "fence-corner-tl" ? sx + 16 : sx;
+      for (const ry of [sy + 8, sy + 19]) {
+        ctx.fillStyle = "#1c1410";
+        ctx.fillRect(rx, ry, 16, 8);
+        ctx.fillStyle = "#b3753d";
+        ctx.fillRect(rx, ry + 2, 16, 4);
+        ctx.fillStyle = "#d89b5a";
+        ctx.fillRect(rx, ry + 2, 16, 2);
+        ctx.fillStyle = "#7d4d25";
+        ctx.fillRect(rx, ry + 5, 16, 1);
+      }
+      ctx.fillStyle = "#1c1410";
+      ctx.fillRect(sx + 10, sy + 4, 12, 28);
+      ctx.fillStyle = "#b3753d";
+      ctx.fillRect(sx + 12, sy + 6, 8, 26);
+      ctx.fillStyle = "#d89b5a";
+      ctx.fillRect(sx + 12, sy + 6, 3, 26);
+      ctx.fillStyle = "#e8b97b";
+      ctx.fillRect(sx + 12, sy + 6, 8, 3);
+      ctx.fillStyle = "#7d4d25";
+      ctx.fillRect(sx + 18, sy + 9, 2, 23);
+      return;
+    }
+    if (o.kind === "fence-end-l" || o.kind === "fence-end-r") {
+      const rx = o.kind === "fence-end-l" ? sx + 16 : sx;
+      for (const ry of [sy + 8, sy + 19]) {
+        ctx.fillStyle = "#1c1410";
+        ctx.fillRect(rx, ry, 16, 8);
+        ctx.fillStyle = "#b3753d";
+        ctx.fillRect(rx, ry + 2, 16, 4);
+        ctx.fillStyle = "#d89b5a";
+        ctx.fillRect(rx, ry + 2, 16, 2);
+        ctx.fillStyle = "#7d4d25";
+        ctx.fillRect(rx, ry + 5, 16, 1);
+      }
+      ctx.fillStyle = "#1c1410";
+      ctx.fillRect(sx + 10, sy + 3, 12, 29);
+      ctx.fillStyle = "#b3753d";
+      ctx.fillRect(sx + 12, sy + 5, 8, 25);
+      ctx.fillStyle = "#d89b5a";
+      ctx.fillRect(sx + 12, sy + 5, 3, 25);
+      ctx.fillStyle = "#e8b97b";
+      ctx.fillRect(sx + 12, sy + 5, 8, 3);
+      ctx.fillStyle = "#7d4d25";
+      ctx.fillRect(sx + 18, sy + 8, 2, 22);
+      ctx.fillStyle = "#4d9132";
+      ctx.fillRect(sx + 8, sy + 28, 2, 3);
+      ctx.fillRect(sx + 22, sy + 28, 2, 3);
+      return;
+    }
+    if (o.frame === "well") {
+      const ox = sx - 4;
+      const oy = sy - 4;
+      drawShadow(ox + 34, oy + 71, 28, 8);
+      ctx.fillStyle = "#262d31";
+      ctx.fillRect(ox + 10, oy + 46, 48, 25);
+      ctx.fillRect(ox + 12, oy + 43, 44, 30);
+      ctx.fillRect(ox + 16, oy + 71, 36, 3);
+      ctx.fillStyle = "#7e8d8f";
+      ctx.fillRect(ox + 12, oy + 47, 44, 22);
+      ctx.fillStyle = "#627073";
+      ctx.fillRect(ox + 12, oy + 61, 44, 8);
+      for (const [bx, by, bw, bh, col] of [
+        [14, 52, 10, 5, "#98a7a6"], [26, 52, 12, 5, "#a6b5b2"], [40, 52, 10, 5, "#8b9b9b"], [51, 52, 4, 5, "#748385"],
+        [13, 59, 8, 5, "#879697"], [23, 59, 11, 5, "#9ba9a8"], [36, 59, 11, 5, "#92a1a1"], [49, 59, 6, 5, "#6f7d80"],
+        [15, 65, 11, 4, "#748385"], [28, 65, 12, 4, "#859496"], [42, 65, 11, 4, "#6c7b7e"],
+      ]) {
+        ctx.fillStyle = "#3c464a";
+        ctx.fillRect(ox + bx - 1, oy + by - 1, bw + 2, bh + 2);
+        ctx.fillStyle = col;
+        ctx.fillRect(ox + bx, oy + by, bw, bh);
+        ctx.fillStyle = "#b8c7c2";
+        ctx.fillRect(ox + bx, oy + by, bw, 1);
+      }
+      ctx.fillStyle = "#487f35";
+      ctx.fillRect(ox + 13, oy + 64, 7, 5);
+      ctx.fillRect(ox + 45, oy + 62, 8, 6);
+      ctx.fillStyle = "#73b54e";
+      ctx.fillRect(ox + 14, oy + 64, 4, 2);
+      ctx.fillRect(ox + 46, oy + 62, 5, 2);
+      ctx.fillStyle = "#262d31";
+      ctx.fillRect(ox + 10, oy + 41, 48, 10);
+      ctx.fillStyle = "#a8b7b4";
+      ctx.fillRect(ox + 12, oy + 43, 44, 6);
+      ctx.fillStyle = "#1c4a6b";
+      ctx.fillRect(ox + 17, oy + 44, 34, 5);
+      ctx.fillStyle = "#3594c7";
+      ctx.fillRect(ox + 19, oy + 45, 30, 4);
+      for (const px of [ox + 14, ox + 48]) {
+        ctx.fillStyle = "#26160c";
+        ctx.fillRect(px, oy + 20, 6, 26);
+        ctx.fillStyle = "#9c6333";
+        ctx.fillRect(px + 1, oy + 21, 4, 24);
+        ctx.fillStyle = "#d19252";
+        ctx.fillRect(px + 1, oy + 21, 2, 24);
+      }
+      ctx.fillStyle = "#26160c";
+      ctx.fillRect(ox + 18, oy + 29, 32, 6);
+      ctx.fillStyle = "#b87a42";
+      ctx.fillRect(ox + 19, oy + 30, 30, 4);
+      ctx.fillStyle = "#d9c28c";
+      ctx.fillRect(ox + 30, oy + 29, 8, 6);
+      ctx.fillRect(ox + 33, oy + 35, 2, 9);
+      ctx.fillStyle = "#26160c";
+      ctx.fillRect(ox + 29, oy + 40, 10, 7);
+      ctx.fillStyle = "#a86c39";
+      ctx.fillRect(ox + 30, oy + 41, 8, 5);
+      ctx.fillStyle = "#262d31";
+      ctx.fillRect(ox + 54, oy + 30, 6, 3);
+      ctx.fillRect(ox + 58, oy + 30, 3, 9);
+      ctx.fillStyle = "#9db0bf";
+      ctx.fillRect(ox + 54, oy + 31, 5, 1);
+      ctx.fillRect(ox + 59, oy + 31, 1, 7);
+      ctx.fillStyle = "#2d160e";
+      for (let row = 0; row < 11; row++) ctx.fillRect(ox + 26 - row * 2, oy + 3 + row * 2, 16 + row * 4, 3);
+      for (let row = 1; row < 10; row++) {
+        const rx = ox + 26 - row * 2 + 2;
+        const rw = 16 + row * 4 - 4;
+        ctx.fillStyle = row % 2 === 0 ? "#c75d34" : "#b24c28";
+        ctx.fillRect(rx, oy + 3 + row * 2, rw, 2);
+        ctx.fillStyle = row % 2 === 0 ? "#df7a49" : "#cc6539";
+        ctx.fillRect(rx, oy + 3 + row * 2, Math.floor(rw * 0.45), 2);
+      }
+      ctx.fillStyle = "#e6a862";
+      ctx.fillRect(ox + 26, oy + 4, 16, 2);
+      ctx.fillStyle = "#5c331a";
+      ctx.fillRect(ox + 6, oy + 23, 56, 3);
       return;
     }
     if (o.kind === "workbench") {

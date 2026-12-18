@@ -1082,22 +1082,7 @@ export class HearthStore {
       }
 
       if (input.action === "ship") {
-        const itemId = String(input.itemId || "");
-        const qty = Math.max(1, Math.floor(Number(input.qty || 1)));
-        const def = ITEMS[itemId];
-        if (!def) throw new HttpError(400, "UNKNOWN_ITEM", "Unknown item.");
-        this.removeItemRaw(accountId, itemId, qty);
-        const coinsEarned = BigInt(def.price * qty);
-        this.adjustBalanceRaw(
-          crypto.randomUUID(),
-          accountId,
-          "COINS",
-          coinsEarned,
-          "shipping_bin",
-          `ship:${accountId}:${now}:${Math.random()}`,
-          itemId
-        );
-        return { accepted: true, coinsEarned: Number(coinsEarned), balances: this.getBalances(accountId) };
+        throw new HttpError(403, "SHIPPING_DISABLED", "Shipping is currently disabled.");
       }
 
       if (input.action === "buy_seed") {
@@ -1217,13 +1202,16 @@ export class HearthStore {
       }
 
       if (input.action === "hot_spring") {
-        if (farm.hot_spring_utc_day === ws.utcDay) {
-          throw new HttpError(429, "HOT_SPRING_COOLDOWN", "Already soaked in the hot spring today (UTC).");
+        const lastUpdatedMs = Number(farm.stamina_updated_at_ms || 0);
+        if (now - lastUpdatedMs < 1200) {
+          return { accepted: true, stamina: Number(farm.stamina), balances: this.getBalances(accountId) };
         }
-        const nextSta = Math.min(Number(farm.max_stamina || 100), Number(farm.stamina) + 50);
+        const amount = Math.max(1, Math.min(10, Math.floor(Number(input.qty ?? 5))));
+        const maxSta = Number(farm.max_stamina || 100);
+        const nextSta = Math.min(maxSta, Number(farm.stamina) + amount);
         this.db
-          .prepare("UPDATE farms SET stamina = ?, stamina_updated_at_ms = ?, hot_spring_utc_day = ? WHERE id = ?")
-          .run(nextSta, now, ws.utcDay, farmId);
+          .prepare("UPDATE farms SET stamina = ?, stamina_updated_at_ms = ? WHERE id = ?")
+          .run(nextSta, now, farmId);
         return { accepted: true, stamina: nextSta, balances: this.getBalances(accountId) };
       }
 

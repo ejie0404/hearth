@@ -160,10 +160,12 @@ export function getVillagerGbaSheet(
 ): HTMLCanvasElement {
   const key = `gba_npc:${c.id}`;
   const cached = gbaSheetCache.get(key);
-  if (cached) return cached;
+  if (cached && cached.width > 0 && cached.height > 0) return cached;
 
   // Portrait details (hair, glasses, hats) are drawn into each villager's own row by MineralTown2D/tools/gen_villagers.py.
   const canvas = recolorSheet(baseImg, c.recolor);
-  gbaSheetCache.set(key, canvas);
+  if (canvas.width > 0 && canvas.height > 0) {
+    gbaSheetCache.set(key, canvas);
+  }
   return canvas;
 }

@@ -3,7 +3,7 @@ import type { LegacyFurniture, LegacyInteriorZone } from "../legacy/globals.js";
 
 const TILE_SRC = 16;
 
-function makeExitsAndSpawn(w: number, h: number, mx: number) {
+function makeExitsAndSpawn(w: number, h: number, mx: number, backDoorX: number) {
   return {
     exits: [
       {
@@ -15,6 +15,16 @@ function makeExitsAndSpawn(w: number, h: number, mx: number) {
         spawnX: 7 * TILE_SRC + 8,
         spawnY: 8 * TILE_SRC + 8,
         dir: "down",
+      },
+      {
+        x0: backDoorX,
+        y0: 1,
+        x1: backDoorX,
+        y1: 1,
+        to: "farm",
+        spawnX: 7 * TILE_SRC + 8,
+        spawnY: 4 * TILE_SRC + 8,
+        dir: "up",
       },
     ],
     defaultSpawn: {
@@ -33,7 +43,7 @@ export function buildFarmhouseInterior(tierInput: number): LegacyInteriorZone {
     const w = info.w;
     const h = info.h;
     const mx = 6;
-    const { exits, defaultSpawn } = makeExitsAndSpawn(w, h, mx);
+    const { exits, defaultSpawn } = makeExitsAndSpawn(w, h, mx, 3);
     const furniture: LegacyFurniture[] = [
       { kind: "bed-single", tx: 1, ty: 2, w: 2, h: 2, sleep: true, label: "Cot Bed (Sleep / Rest)" },
       { kind: "fireplace", tx: 4, ty: 1, w: 2, h: 2, label: "Small Brick Hearth" },
@@ -71,7 +81,7 @@ export function buildFarmhouseInterior(tierInput: number): LegacyInteriorZone {
     const w = info.w;
     const h = info.h;
     const mx = 6;
-    const { exits, defaultSpawn } = makeExitsAndSpawn(w, h, mx);
+    const { exits, defaultSpawn } = makeExitsAndSpawn(w, h, mx, 7);
     const furniture: LegacyFurniture[] = [
       { kind: "bed-single", tx: 1, ty: 2, w: 2, h: 2, sleep: true, label: "Quilted Timber Bed" },
       { kind: "fireplace", tx: 5, ty: 1, w: 2, h: 2, label: "Warm Stone Hearth" },
@@ -111,7 +121,7 @@ export function buildFarmhouseInterior(tierInput: number): LegacyInteriorZone {
     const w = info.w;
     const h = info.h;
     const mx = 8;
-    const { exits, defaultSpawn } = makeExitsAndSpawn(w, h, mx);
+    const { exits, defaultSpawn } = makeExitsAndSpawn(w, h, mx, 9);
     const furniture: LegacyFurniture[] = [
       { kind: "bed-double", tx: 1, ty: 2, w: 3, h: 2, sleep: true, label: "Homestead Double Bed" },
       { kind: "bookshelf", tx: 4, ty: 1, w: 2, h: 1, label: "Farmer's Almanac Shelf" },
@@ -151,7 +161,7 @@ export function buildFarmhouseInterior(tierInput: number): LegacyInteriorZone {
   const w = info.w;
   const h = info.h;
   const mx = 9;
-  const { exits, defaultSpawn } = makeExitsAndSpawn(w, h, mx);
+  const { exits, defaultSpawn } = makeExitsAndSpawn(w, h, mx, 10);
   const furniture: LegacyFurniture[] = [
     { kind: "bed-double", tx: 1, ty: 2, w: 3, h: 2, sleep: true, label: "Master Canopy Bed" },
     { kind: "bookshelf", tx: 5, ty: 1, w: 2, h: 1, label: "Manor Archive" },
@@ -193,16 +203,23 @@ export function buildFarmhouseInterior(tierInput: number): LegacyInteriorZone {
 
 export function applyHouseTierToInteriors(
   interiors: Record<string, LegacyInteriorZone>,
-  farmZone: { exits?: Array<{ to: string; spawnX: number; spawnY: number }> } | undefined,
+  farmZone: { exits?: Array<{ y0?: number; to: string; spawnX: number; spawnY: number; dir?: string }> } | undefined,
   tier: number
 ): void {
   const house = buildFarmhouseInterior(tier);
   interiors.int_farmhouse = house;
   if (farmZone?.exits) {
-    const ex = farmZone.exits.find((e) => e.to === "int_farmhouse");
-    if (ex) {
-      ex.spawnX = house.defaultSpawn.x;
-      ex.spawnY = house.defaultSpawn.y;
+    const backExit = house.exits.find((e) => e.y0 === 1);
+    for (const ex of farmZone.exits) {
+      if (ex.to !== "int_farmhouse") continue;
+      if (ex.y0 === 5 && backExit) {
+        ex.spawnX = backExit.x0 * TILE_SRC + 8;
+        ex.spawnY = 2 * TILE_SRC + 8;
+        ex.dir = "down";
+      } else {
+        ex.spawnX = house.defaultSpawn.x;
+        ex.spawnY = house.defaultSpawn.y;
+      }
     }
   }
 }
