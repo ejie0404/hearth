@@ -205,4 +205,15 @@ test("gameRuntime exposes Phase 4 livestock brushing, medicine, echoHarvestActiv
 
   gameRuntime.dismissChecklist();
   assert.equal(gameRuntime.getSnapshot().checklist.dismissed, true);
+
+  // Stardew Valley controls: autoRun defaults true, toggleJournal toggles journalOpen
+  assert.equal(gameRuntime.getSnapshot().autoRun, true);
+  gameRuntime.setAutoRun(false);
+  assert.equal(gameRuntime.getSnapshot().autoRun, false);
+  gameRuntime.setAutoRun(true);
+  assert.equal(gameRuntime.getSnapshot().journalOpen, false);
+  gameRuntime.toggleJournal();
+  assert.equal(gameRuntime.getSnapshot().journalOpen, true);
+  gameRuntime.toggleJournal();
+  assert.equal(gameRuntime.getSnapshot().journalOpen, false);
 });

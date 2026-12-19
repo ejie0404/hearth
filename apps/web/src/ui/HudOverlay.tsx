@@ -15,16 +15,35 @@ import {
 import { gameRuntime, type HudSnapshot, type ToolKey } from "../engine/gameRuntime.js";
 import { shortWallet } from "../solana/walletClient.js";
 import { SpriteIcon } from "./SpriteIcon.js";
+import {
+  BagIcon,
+  CoinIcon,
+  FriendsIcon,
+  HearthLeafIcon,
+  HorseIcon,
+  JournalIcon,
+  LivestockIcon,
+  MapIcon,
+  MarketIcon,
+  MusicIcon,
+  RentalsIcon,
+  SeasonIcon,
+  SettingsIcon,
+  WaterDropIcon,
+  WeatherIcon,
+} from "./HudIcons.js";
 
 const TOOLS: Array<{ key: ToolKey; toolId?: string; num: string; label: string }> = [
   { key: "hoe", toolId: "hoe", num: "1", label: "Hoe" },
-  { key: "water", toolId: "water", num: "2", label: "Water" },
+  { key: "water", toolId: "water", num: "2", label: "Watering Can" },
   { key: "sickle", toolId: "sickle", num: "3", label: "Sickle" },
   { key: "axe", toolId: "axe", num: "4", label: "Axe" },
   { key: "pick", toolId: "hammer", num: "5", label: "Hammer" },
-  { key: "rod", toolId: "rod", num: "6", label: "Rod" },
-  { key: "seed", num: "7", label: "Seed" },
+  { key: "rod", toolId: "rod", num: "6", label: "Fishing Rod" },
+  { key: "seed", num: "7", label: "Seeds" },
 ];
+
+const QUICK_KEYS = ["8", "9", "0", "-"] as const;
 
 function formatHearth(base: string): string {
   const n = Number(base || "0") / 1_000_000;
@@ -47,7 +66,7 @@ export const HudOverlay = memo(function HudOverlay({ snap }: { snap: HudSnapshot
   const staminaPct = Math.max(0, Math.min(100, (snap.stamina / snap.maxStamina) * 100));
   const waterPct = Math.max(0, Math.min(100, (snap.water / snap.waterCap) * 100));
   const ownedSeeds = aggregateBagItems(snap.bagSlots, (id) => id.startsWith("seed:"));
-  const quickItems = aggregateBagItems(snap.bagSlots, (id) => !id.startsWith("seed:")).slice(0, 3);
+  const quickItems = aggregateBagItems(snap.bagSlots, (id) => !id.startsWith("seed:")).slice(0, 4);
   const selectedSeedQty = ownedSeeds.reduce((n, b) => (b.id === `seed:${snap.selectedSeed}` ? n + b.qty : n), 0);
   const heldDef = snap.heldItemId ? ITEMS[snap.heldItemId] : null;
   const heldQty = snap.heldItemId
@@ -60,267 +79,277 @@ export const HudOverlay = memo(function HudOverlay({ snap }: { snap: HudSnapshot
   const canOpenElevator = mineDepth ? isMineElevatorFloor(snap.mineFloor) : false;
   const livestock = snap.livestockSummary;
   const urgentAnimals = livestock.sickCount + livestock.starvingCount;
-  const livestockClass =
-    urgentAnimals > 0 ? "urgent" : livestock.hungryCount > 0 ? "hungry" : "ok";
-  const livestockText =
-    urgentAnimals > 0
-      ? `⚠️ ${urgentAnimals} Starving!`
-      : livestock.hungryCount > 0
-      ? `🐄 ${livestock.hungryCount} Hungry`
-      : `🐄 ${livestock.fedCount}/${livestock.total} Fed`;
-  const livestockTitle = `Barn: ${snap.feeders.barn} · Coop: ${snap.feeders.coop} · Pigsty: ${snap.feeders.pigpen} · Stable: ${snap.feeders.ranch}. Cut grass with Sickle (3) or buy Fodder in Brindlewick, then press E on a building's Feed Trough! Animals pass away after 5 unfed days.`;
+  const livestockAlert = urgentAnimals > 0 ? "urgent" : livestock.hungryCount > 0 ? "hungry" : "ok";
+  const livestockTitle =
+    livestock.total > 0
+      ? `Livestock (${livestock.fedCount}/${livestock.total} Fed · Fodder: ${snap.fodder}) — Barn: ${snap.feeders.barn}, Coop: ${snap.feeders.coop}, Pigsty: ${snap.feeders.pigpen}, Stable: ${snap.feeders.ranch}`
+      : `Livestock Manager (Fodder: ${snap.fodder})`;
+
+  const checklistPending =
+    snap.checklist && !snap.checklist.dismissed
+      ? snap.checklist.steps.filter((s) => !s.done).length
+      : 0;
+
+  const staminaFillColor =
+    staminaPct > 50 ? "#49c64f" : staminaPct > 24 ? "#e8b931" : "#e04a3a";
+
+  const activeSelectionLabel = snap.heldItemId
+    ? `${heldDef?.label || snap.heldItemId} ×${heldQty}`
+    : snap.activeTool === "seed" && snap.selectedSeed
+    ? `${CROPS[snap.selectedSeed]?.name || snap.selectedSeed} Seeds${selectedSeedQty > 0 ? ` ×${selectedSeedQty}` : ""}`
+    : null;
 
   return (
     <>
-      <div className="hud-top-left">
-        <div className="hud-card">
-          <div className="hud-zone-row">
-            <span>{snap.zoneName}</span>
-            <span
-              className={`clock-pill ${snap.isIndoorPaused ? "paused" : ""}`}
-              title={
-                snap.isIndoorPaused
-                  ? "Time of day is paused while indoors (crops & Sunday UTC countdown still run)"
-                  : "Town time of day"
-              }
+      {/* TOP-LEFT: Clean & unobstructed (only Journal when opened, Mine depth when mining, or multi-farm switcher) */}
+      <div className="sdv-top-left">
+        {snap.accessibleFarms.length > 1 && (
+          <div className="sdv-mini-card">
+            <select
+              className="field-select"
+              style={{ padding: "3px 6px", fontSize: 11.5 }}
+              value={snap.session?.farmId || ""}
+              onChange={(e) => void gameRuntime.switchActiveFarm(e.target.value)}
+              title="Switch Active Farm / Rented Land"
             >
-              {snap.isIndoorPaused ? "⏸ " : snap.isNight ? "🌙 " : "☀️ "}
+              {snap.accessibleFarms.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {mineDepth && (
+          <div className="sdv-mine-card" title="Current cavern depth and rock durability">
+            <div className="mine-depth-head">
+              <span>
+                Depth <b>B{mineDepth.floor}/{MINE_MAX_FLOOR}</b> (-{mineDepth.depthMeters}m)
+              </span>
+              <span className="mine-depth-tier">
+                {mineDepth.label} · HP {mineRockHp(mineDepth.floor)}
+              </span>
+            </div>
+            <div className="bar-track" style={{ height: 7 }}>
+              <div className={`bar-fill-depth tier-${mineDepth.tier}`} style={{ width: `${minePct}%` }} />
+            </div>
+            <div className="mine-depth-foot">
+              <span>{nextCheckpoint ? `Next Lift: B${nextCheckpoint}` : "All Lifts Unlocked"}</span>
+              {canOpenElevator && (
+                <button
+                  type="button"
+                  className="mine-elev-btn"
+                  onClick={() => gameRuntime.setModal("elevator")}
+                >
+                  Elevator
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {snap.journalOpen && snap.checklist && (
+          <div className="sdv-journal-drawer" role="region" aria-label="Homestead Journal">
+            <div className="sdv-journal-head">
+              <span>Homestead Journal</span>
+              <button
+                type="button"
+                className="checklist-close"
+                aria-label="Close Journal"
+                onClick={() => gameRuntime.toggleJournal()}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="checklist-steps">
+              {snap.checklist.steps.map((step) => (
+                <div key={step.id} className={`checklist-row ${step.done ? "done" : ""}`}>
+                  <span className="checklist-mark" aria-hidden="true">
+                    {step.done ? "✓" : "○"}
+                  </span>
+                  <span>{step.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* TOP-RIGHT: Iconic Stardew Valley Carved-Oak Day / Clock / Weather / Gold Plaque + Icon Dock */}
+      <div className="sdv-top-right">
+        <div className="sdv-clock-plaque">
+          <button
+            type="button"
+            className="sdv-date-row"
+            onClick={() => gameRuntime.setModal("calendar")}
+            title={`${snap.seasonName} Year ${snap.year} · Next Sunday: ${snap.seasonCountdown} — Click for Calendar (L)`}
+          >
+            <span className="sdv-date-text">
+              {snap.weekdayName.slice(0, 3)}. {snap.seasonDay}
+            </span>
+            <span className="sdv-date-icons">
+              <SeasonIcon season={snap.seasonIndex} size={16} />
+              <WeatherIcon weather={snap.weather} isNight={snap.isNight} size={16} />
+            </span>
+          </button>
+
+          <div className="sdv-time-row" title={snap.isIndoorPaused ? "Time paused indoors" : snap.zoneName}>
+            <span className={`sdv-time-val ${snap.isIndoorPaused ? "paused" : ""}`}>
+              {snap.isIndoorPaused ? "⏸ " : ""}
               {snap.timeText}
             </span>
+            <span className="sdv-zone-tag">{snap.zoneName}</span>
           </div>
-          <div className="hud-meta-row">
-            <button
-              type="button"
-              className="calendar-pill"
-              onClick={() => gameRuntime.setModal("calendar")}
-              title="Open Season Calendar (C)"
-            >
-              📅 {snap.seasonName} D{snap.seasonDay}/7 Y{snap.year} · {snap.weekdayName.slice(0, 3)}
-            </button>
-            <span>· {snap.weather}</span>
-            <span>· Next Sun: {snap.seasonCountdown}</span>
-          </div>
+
           {(snap.weeklyEvent?.kind || (snap.todayBirthdays?.length ?? 0) > 0) && (
-            <div className="hud-events-row">
+            <div className="sdv-event-strip">
               {snap.weeklyEvent?.kind && (
-                <span
-                  className={`event-badge kind-${snap.weeklyEvent.kind}`}
+                <button
+                  type="button"
+                  className={`sdv-event-chip kind-${snap.weeklyEvent.kind}`}
+                  onClick={() => gameRuntime.setModal("calendar")}
                   title={snap.weeklyEvent.description}
                 >
-                  {snap.weeklyEvent.shortLabel}
-                </span>
+                  {snap.weeklyEvent.label}
+                </button>
               )}
               {snap.todayBirthdays && snap.todayBirthdays.length > 0 && (
                 <button
                   type="button"
-                  className="bday-pill"
+                  className="sdv-bday-chip"
                   onClick={() => gameRuntime.setModal("calendar")}
-                  title="Today's Villager Birthday — Open Season Calendar (C)"
+                  title="Today's Birthday — Open Calendar (L)"
                 >
-                  🎂 {snap.todayBirthdays.map((b) => b.name).join(", ")}
+                  {snap.todayBirthdays.map((b) => b.name).join(", ")}
                 </button>
               )}
             </div>
           )}
-          {snap.accessibleFarms.length > 1 && (
-            <div style={{ marginTop: 5 }}>
-              <select
-                className="field-select"
-                style={{ padding: "3px 6px", fontSize: 11.5 }}
-                value={snap.session?.farmId || ""}
-                onChange={(e) => void gameRuntime.switchActiveFarm(e.target.value)}
-                title="Switch Active Farm / Rented Land NFT"
-              >
-                {snap.accessibleFarms.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    🏡 {f.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <div className="bars-stack">
-            <div className="bar-line">
-              <span style={{ width: 52 }}>Stamina</span>
-              <div className="bar-track">
-                <div className="bar-fill-stamina" style={{ width: `${staminaPct}%` }} />
-              </div>
-              <span style={{ width: 42, textAlign: "right" }}>
-                {Math.round(snap.stamina)}/{snap.maxStamina}
-              </span>
-            </div>
-            {(snap.wellRested || snap.echoHarvestActive) && (
-              <div className="well-rested-row">
-                {snap.wellRested && (
-                  <span
-                    className="well-rested-badge"
-                    title={`Hearth Comfort (Tier ${HOUSE_WELL_RESTED_TIER}+ Homestead): Max Stamina boosted to ${HOUSE_WELL_RESTED_MAX_STAMINA}`}
-                  >
-                    🔥 Well-Rested · {HOUSE_WELL_RESTED_MAX_STAMINA} Max STA
-                  </span>
-                )}
-                {snap.echoHarvestActive && (
-                  <span
-                    className="echo-badge"
-                    title="Grand Estate (Tier 4): +25% Echo Harvest bonus crop chance & Trophy Alcove unlocked"
-                  >
-                    ✨ Echo Harvest
-                  </span>
-                )}
-              </div>
-            )}
-            <div className="bar-line">
-              <span style={{ width: 52 }}>Water</span>
-              <div className="bar-track">
-                <div className="bar-fill-water" style={{ width: `${waterPct}%` }} />
-              </div>
-              <span style={{ width: 42, textAlign: "right" }}>
-                {snap.water}/{snap.waterCap}
-              </span>
-            </div>
-            {livestock.total > 0 && (
-              <div className="livestock-hud-row" title={livestockTitle}>
-                <span className="livestock-fodder-tag">🌾 Fodder: {snap.fodder}</span>
-                <button
-                  type="button"
-                  className={`livestock-pill ${livestockClass}`}
-                  onClick={() => gameRuntime.setModal("livestock")}
-                  aria-label="Open Homestead Livestock Manager"
-                  title={`${livestockTitle} — Click to manage livestock`}
-                >
-                  {livestockText}
-                </button>
-              </div>
-            )}
-            {mineDepth && (
-              <div className="mine-depth-box" title="Current cavern depth and rock durability">
-                <div className="mine-depth-head">
-                  <span>
-                    ⛏️ Depth: <b>B{mineDepth.floor}/{MINE_MAX_FLOOR}</b> (-{mineDepth.depthMeters}m)
-                  </span>
-                  <span className="mine-depth-tier">
-                    {mineDepth.label} · HP {mineRockHp(mineDepth.floor)}
-                  </span>
-                </div>
-                <div className="bar-track" style={{ height: 7 }}>
-                  <div className={`bar-fill-depth tier-${mineDepth.tier}`} style={{ width: `${minePct}%` }} />
-                </div>
-                <div className="mine-depth-foot">
-                  <span>{nextCheckpoint ? `Next Lift: B${nextCheckpoint}` : "All Lifts Unlocked"}</span>
-                  {canOpenElevator && (
-                    <button
-                      type="button"
-                      className="mine-elev-btn"
-                      onClick={() => gameRuntime.setModal("elevator")}
-                      title="Open Mine Elevator Checkpoints"
-                    >
-                      🛗 Elevator
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
+
+          <div className="sdv-gold-bar" title="Gold Coins">
+            <CoinIcon size={15} />
+            <span className="sdv-gold-digits">{snap.gold.toLocaleString()}</span>
+          </div>
+
+          <div className="sdv-web3-bar">
+            <span className="sdv-hearth-val" title="$HEARTH Token Balance">
+              <HearthLeafIcon size={13} />
+              {formatHearth(snap.hearthAvailable)}
+            </span>
+            <button
+              type="button"
+              className="sdv-wallet-btn"
+              onClick={() => gameRuntime.setModal("wallet")}
+              title="Solana Wallet, Seasons & Bridge"
+            >
+              {snap.session ? shortWallet(snap.session.walletPubkey) : "Connect"}
+            </button>
           </div>
         </div>
-        {!snap.needsCharCreator &&
-          snap.checklist &&
-          !snap.checklist.dismissed &&
-          snap.checklist.steps.some((s) => !s.done) && (
-            <div className="checklist-card" role="region" aria-label="Homestead Guide">
-              <div className="checklist-head">
-                <span>📋 Homestead Guide</span>
-                <button
-                  type="button"
-                  className="checklist-close"
-                  aria-label="Dismiss Homestead Guide"
-                  title="Dismiss Homestead Guide"
-                  onClick={() => gameRuntime.dismissChecklist()}
-                >
-                  ✕
-                </button>
-              </div>
-              <div className="checklist-steps">
-                {snap.checklist.steps.map((step) => (
-                  <div key={step.id} className={`checklist-row ${step.done ? "done" : ""}`}>
-                    <span className="checklist-mark" aria-hidden="true">
-                      {step.done ? "✓" : "○"}
-                    </span>
-                    <span>{step.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-      </div>
 
-      <div className="hud-top-right">
-        <div className="currency-pill" title="Gold Coins & $HEARTH Token Ledger">
-          <span className="gold">🪙 {snap.gold.toLocaleString()} G</span>
-          <span style={{ opacity: 0.45 }}>|</span>
-          <span className="hearth">🌿 {formatHearth(snap.hearthAvailable)} HEARTH</span>
-        </div>
-
-        <button
-          className={`hud-btn ${snap.session ? "web3" : "guest-wallet-nudge"}`}
-          onClick={() => gameRuntime.setModal("wallet")}
-          title={
-            snap.session
-              ? "Solana Wallet, Seasons & Deposit/Withdraw Bridge"
-              : "Playing in local Guest trial — connect Phantom, Solflare, or Backpack for cloud save, P2P Market, Rentals & $HEARTH"
-          }
-        >
-          {snap.session ? `🔗 ${shortWallet(snap.session.walletPubkey)}` : "🌱 Guest · Connect Wallet"}
-        </button>
-
-        <button className="hud-btn" onClick={() => gameRuntime.setModal("market")}>
-          🏪 Market
-        </button>
-        <button className="hud-btn" onClick={() => gameRuntime.setModal("rentals")}>
-          🌾 Rentals{mailboxCount > 0 ? ` (${mailboxCount})` : ""}
-        </button>
-        <button className="hud-btn" onClick={() => gameRuntime.setModal("friends")}>
-          💛 Friends
-        </button>
-        <button
-          type="button"
-          className="hud-btn"
-          onClick={() => gameRuntime.setModal("worldmap")}
-          title="Open Wickstead Hollow Map & Villager Locator (N)"
-        >
-          🗺️ Map (N)
-        </button>
-        {(snap.hasHorse || snap.ridingHorse) && (
+        {/* Single Tidy Carved-Wood Icon Dock */}
+        <div className="sdv-icon-dock">
           <button
             type="button"
-            className={`hud-btn horse-btn ${snap.ridingHorse ? "active" : ""}`}
-            onClick={() => gameRuntime.toggleHorseMount()}
-            title={snap.ridingHorse ? "Dismount horse [H]" : "Mount your ranch horse [H]"}
+            className={`sdv-icon-btn ${snap.journalOpen ? "active" : ""}`}
+            onClick={() => gameRuntime.toggleJournal()}
+            title="Journal / Guide (J)"
+            aria-label="Journal"
           >
-            {snap.ridingHorse ? "🐴 Dismount (H)" : "🐴 Ride (H)"}
+            <JournalIcon size={16} />
+            {checklistPending > 0 && <span className="sdv-dot amber" />}
           </button>
-        )}
 
-        <button className="hud-btn" onClick={() => gameRuntime.setModal("bag")}>
-          🎒 Bag ({snap.bagSlots.length}/{snap.bagCap})
-        </button>
-        <button
-          className="hud-btn gear"
-          aria-label={snap.musicEnabled ? "Mute Background Music" : "Play Background Music"}
-          title={snap.musicEnabled ? "Background Music: On (click to mute)" : "Background Music: Off (click to play)"}
-          onClick={() => gameRuntime.toggleMusic()}
-        >
-          {snap.musicEnabled ? "🎵" : "🔇"}
-        </button>
-        <button
-          className="hud-btn gear"
-          aria-label="Settings"
-          title="Settings, Audio, Outfit & Controls"
-          onClick={() => gameRuntime.setModal("settings")}
-        >
-          ⚙
-        </button>
+          <button
+            type="button"
+            className="sdv-icon-btn"
+            onClick={() => gameRuntime.setModal("worldmap")}
+            title="World Map & Villager Locator (M)"
+            aria-label="World Map"
+          >
+            <MapIcon size={16} />
+          </button>
+
+          <button
+            type="button"
+            className="sdv-icon-btn"
+            onClick={() => gameRuntime.setModal("friends")}
+            title="Villagers & Hearts (F)"
+            aria-label="Friends"
+          >
+            <FriendsIcon size={16} />
+          </button>
+
+          <button
+            type="button"
+            className={`sdv-icon-btn livestock-pill ${livestockAlert}`}
+            onClick={() => gameRuntime.setModal("livestock")}
+            title={livestockTitle}
+            aria-label="Livestock Manager"
+          >
+            <LivestockIcon size={16} />
+            {livestockAlert !== "ok" && (
+              <span className={`sdv-dot ${livestockAlert === "urgent" ? "red" : "amber"}`} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="sdv-icon-btn"
+            onClick={() => gameRuntime.setModal("market")}
+            title="P2P Market (K)"
+            aria-label="Market"
+          >
+            <MarketIcon size={16} />
+          </button>
+
+          <button
+            type="button"
+            className="sdv-icon-btn"
+            onClick={() => gameRuntime.setModal("rentals")}
+            title="Land Rentals & Mailbox (R)"
+            aria-label="Rentals"
+          >
+            <RentalsIcon size={16} />
+            {mailboxCount > 0 && <span className="sdv-count-badge">{mailboxCount}</span>}
+          </button>
+
+          {(snap.hasHorse || snap.ridingHorse) && (
+            <button
+              type="button"
+              className={`sdv-icon-btn ${snap.ridingHorse ? "active" : ""}`}
+              onClick={() => gameRuntime.toggleHorseMount()}
+              title={snap.ridingHorse ? "Dismount Horse (H)" : "Mount Horse (H)"}
+              aria-label="Horse Mount"
+            >
+              <HorseIcon size={16} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="sdv-icon-btn"
+            onClick={() => gameRuntime.toggleMusic()}
+            title={snap.musicEnabled ? "Mute Music" : "Play Music"}
+            aria-label="Toggle Music"
+          >
+            <MusicIcon muted={!snap.musicEnabled} size={16} />
+          </button>
+
+          <button
+            type="button"
+            className="sdv-icon-btn"
+            onClick={() => gameRuntime.setModal("settings")}
+            title="Settings & Controls (Esc)"
+            aria-label="Settings"
+          >
+            <SettingsIcon size={16} />
+          </button>
+        </div>
       </div>
 
+      {/* TOASTS */}
       {snap.toasts.length > 0 && (
         <div className="toast-stack">
           {snap.toasts.map((t) => (
@@ -331,10 +360,45 @@ export const HudOverlay = memo(function HudOverlay({ snap }: { snap: HudSnapshot
         </div>
       )}
 
+      {/* BOTTOM-RIGHT: Iconic Stardew Valley Vertical Energy (Stamina) & Water Gauges */}
+      <div className={`sdv-meters ${snap.showTouchControls ? "above-touch" : ""}`}>
+        <div
+          className={`sdv-meter-col ${snap.wellRested || snap.echoHarvestActive ? "blessed" : ""}`}
+          title={
+            `Energy: ${Math.round(snap.stamina)}/${snap.maxStamina}` +
+            (snap.wellRested ? ` · Well-Rested (Tier ${HOUSE_WELL_RESTED_TIER}+: ${HOUSE_WELL_RESTED_MAX_STAMINA} Max)` : "") +
+            (snap.echoHarvestActive ? " · Echo Harvest (+25% bonus crop)" : "")
+          }
+        >
+          <span className="sdv-meter-crest energy">E</span>
+          <div className="sdv-meter-tube">
+            <div
+              className="sdv-meter-fill"
+              style={{ height: `${staminaPct}%`, background: staminaFillColor }}
+            />
+          </div>
+          <span className="sdv-meter-num">{Math.round(snap.stamina)}</span>
+        </div>
+
+        <div className="sdv-meter-col water" title={`Watering Can: ${snap.water}/${snap.waterCap}`}>
+          <span className="sdv-meter-crest water">
+            <WaterDropIcon size={12} />
+          </span>
+          <div className="sdv-meter-tube">
+            <div
+              className="sdv-meter-fill"
+              style={{ height: `${waterPct}%`, background: "#3ba8f2" }}
+            />
+          </div>
+          <span className="sdv-meter-num">{snap.water}</span>
+        </div>
+      </div>
+
+      {/* BOTTOM-CENTER: Classic Stardew 12-Slot Carved-Oak Hotbar */}
       <div className="hud-bottom">
         {snap.heldItemId && (
           <div className="held-bar">
-            <SpriteIcon itemId={snap.heldItemId} size={22} ready={snap.ready} />
+            <SpriteIcon itemId={snap.heldItemId} size={20} ready={snap.ready} />
             <span className="held-bar-title">
               <b>{heldDef?.label || snap.heldItemId}</b>
               <span className="held-bar-qty">×{heldQty}</span>
@@ -347,9 +411,9 @@ export const HudOverlay = memo(function HudOverlay({ snap }: { snap: HudSnapshot
             <button
               className="seed-chip"
               onClick={() => gameRuntime.holdBagItem(null)}
-              title="Put away held item [X]"
+              title="Put away [X]"
             >
-              Put Away [X]
+              Put Away
             </button>
           </div>
         )}
@@ -359,22 +423,10 @@ export const HudOverlay = memo(function HudOverlay({ snap }: { snap: HudSnapshot
             type="button"
             className="interact-hint"
             onClick={() => gameRuntime.triggerPrimaryAction(performance.now(), true)}
-            title="Press E or Space to interact"
+            title="Right-Click, E, or Space to interact"
           >
             <span className="interact-keys" aria-hidden="true">
               <kbd className="keycap">E</kbd>
-              <span className="keycap-sep">/</span>
-              <kbd className="keycap keycap-space" title="Spacebar">
-                <svg width="20" height="9" viewBox="0 0 20 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path
-                    d="M2 2.5V6.5H18V2.5"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </kbd>
             </span>
             <span className="interact-label">{snap.interactHint.replace(/^E:\s*/i, "")}</span>
           </button>
@@ -398,67 +450,81 @@ export const HudOverlay = memo(function HudOverlay({ snap }: { snap: HudSnapshot
                   <span>
                     {crop?.name || cropId} ×{s.qty}
                   </span>
-                  {!inSeason && <span className="offseason-tag">Off-season</span>}
                 </button>
               );
             })}
           </div>
         )}
 
-        <div className="hotbar-dock">
+        {activeSelectionLabel && !snap.heldItemId && !snap.interactHint && (
+          <div className="sdv-hotbar-caption">{activeSelectionLabel}</div>
+        )}
+
+        <div className="sdv-hotbar" role="toolbar" aria-label="Inventory Hotbar">
           {TOOLS.map((t) => {
             const active = snap.activeTool === t.key && !snap.heldItemId;
             const tier = t.toolId ? snap.tools[t.toolId] || 0 : 0;
             const iconId = t.key === "seed" && snap.selectedSeed ? `seed:${snap.selectedSeed}` : `tool:${t.key}`;
-            const label = t.key === "seed" ? (CROPS[snap.selectedSeed]?.name || snap.selectedSeed) : t.label;
+            const tipName =
+              t.key === "seed"
+                ? `${CROPS[snap.selectedSeed]?.name || snap.selectedSeed} Seeds`
+                : `${tier > 0 ? `${TIER_NAMES[tier]} ` : ""}${t.label}`;
             return (
               <button
                 key={t.key}
-                className={`hotbar-slot ${active ? "active" : ""}`}
+                type="button"
+                className={`sdv-slot ${active ? "active" : ""}`}
                 onClick={() => gameRuntime.setTool(t.key)}
-                title={`${tier > 0 ? `${TIER_NAMES[tier]} ` : ""}${t.label} [${t.num}]`}
+                title={`${tipName} [${t.num}]`}
               >
-                <span className="keycap">{t.num}</span>
+                <span className="sdv-key">{t.num}</span>
                 {tier > 0 && <span className="tier-gem" style={{ background: TIER_COLORS[tier] }} />}
-                {t.key === "seed" && selectedSeedQty > 0 && <span className="slot-qty">×{selectedSeedQty}</span>}
-                <SpriteIcon itemId={iconId} size={22} ready={snap.ready} />
-                <span className="slot-label">{label}</span>
+                <SpriteIcon itemId={iconId} size={28} ready={snap.ready} />
+                {t.key === "seed" && selectedSeedQty > 0 && <span className="sdv-qty">{selectedSeedQty}</span>}
                 {t.key === "water" && (
-                  <span className="slot-meter">
-                    <span className="slot-meter-fill" style={{ width: `${waterPct}%` }} />
+                  <span className="sdv-slot-water">
+                    <span className="sdv-slot-water-fill" style={{ width: `${waterPct}%` }} />
                   </span>
                 )}
               </button>
             );
           })}
 
-          <span className="hotbar-sep" aria-hidden="true" />
-
-          {quickItems.map((slot) => {
+          {QUICK_KEYS.map((qk, idx) => {
+            const slot = quickItems[idx];
+            if (!slot) {
+              return (
+                <div key={qk} className="sdv-slot empty" aria-hidden="true">
+                  <span className="sdv-key">{qk}</span>
+                </div>
+              );
+            }
             const isHeld = snap.heldItemId === slot.id;
             const label = ITEMS[slot.id]?.label || slot.id;
             return (
               <button
                 key={slot.id}
-                className={`hotbar-slot quick ${isHeld ? "held" : ""}`}
+                type="button"
+                className={`sdv-slot ${isHeld ? "active" : ""}`}
                 onClick={() => gameRuntime.holdBagItem(isHeld ? null : slot.id)}
-                title={isHeld ? `Put away ${label}` : `Hold ${label}`}
+                title={`${label} ×${slot.qty} [${qk}]`}
               >
-                <span className="slot-qty">×{slot.qty}</span>
-                <SpriteIcon itemId={slot.id} size={22} ready={snap.ready} />
-                <span className="slot-label">{label}</span>
+                <span className="sdv-key">{qk}</span>
+                <SpriteIcon itemId={slot.id} size={28} ready={snap.ready} />
+                <span className="sdv-qty">{slot.qty}</span>
               </button>
             );
           })}
 
           <button
-            className="hotbar-slot bag-trigger"
+            type="button"
+            className="sdv-slot sdv-bag-slot"
             onClick={() => gameRuntime.setModal("bag")}
-            title="Open Rucksack & Workbench [B]"
+            title={`Inventory & Workbench (${snap.bagSlots.length}/${snap.bagCap}) [I / B]`}
           >
-            <span className="keycap">B</span>
-            <span style={{ fontSize: 16, lineHeight: 1.1 }}>🎒</span>
-            <span className="slot-label">
+            <span className="sdv-key">B</span>
+            <BagIcon size={24} />
+            <span className="sdv-bag-count">
               {snap.bagSlots.length}/{snap.bagCap}
             </span>
           </button>

@@ -3365,3 +3365,514 @@ body,
   gap: 9px;
   min-width: 0;
 }
+
+/* ============================================================================
+   Stardew Valley Carved-Oak & Parchment HUD Theme
+   ============================================================================ */
+
+.sdv-top-left {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  max-width: 260px;
+}
+
+.sdv-top-left > * {
+  pointer-events: auto;
+}
+
+.sdv-mini-card,
+.sdv-mine-card,
+.sdv-journal-drawer {
+  background: #f6e1b2;
+  border: 3px solid #592b10;
+  box-shadow:
+    inset 0 0 0 2px #d99d56,
+    0 4px 0 rgba(36, 17, 6, 0.45);
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: #3f210e;
+  font-size: 12px;
+}
+
+.sdv-journal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+  font-size: 12.5px;
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid #d29c5d;
+}
+
+.sdv-top-right {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.sdv-top-right > * {
+  pointer-events: auto;
+}
+
+.sdv-clock-plaque {
+  width: 212px;
+  background: linear-gradient(180deg, #f8e5b8 0%, #edd196 100%);
+  border: 3px solid #55280d;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 2px #d8994f,
+    0 4px 0 rgba(34, 16, 6, 0.5);
+  padding: 6px 8px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #3e1f0d;
+}
+
+.sdv-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: #fdf2d2;
+  border: 1.5px solid #b87c3b;
+  border-radius: 4px;
+  padding: 3px 7px;
+  cursor: pointer;
+  color: #3e1f0d;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  transition: background 0.12s ease;
+}
+
+.sdv-date-row:hover {
+  background: #fff8e2;
+}
+
+.sdv-date-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sdv-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sdv-time-val {
+  font-variant-numeric: tabular-nums;
+  color: #4a240e;
+}
+
+.sdv-time-val.paused {
+  color: #8b4c1b;
+}
+
+.sdv-zone-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #744621;
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sdv-event-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sdv-event-chip,
+.sdv-bday-chip {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1.5px solid #8a4b15;
+  background: #ffe08a;
+  color: #4f2509;
+  cursor: pointer;
+}
+
+.sdv-event-chip.kind-harvest_moon {
+  background: #dce7ff;
+  border-color: #4c629c;
+  color: #213059;
+}
+
+.sdv-bday-chip {
+  background: #ffd9e2;
+  border-color: #b54563;
+  color: #6b172f;
+}
+
+.sdv-gold-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff6dc;
+  border: 2px solid #a86c2f;
+  border-radius: 4px;
+  padding: 3px 7px;
+  box-shadow: inset 0 2px 3px rgba(90, 44, 14, 0.16);
+}
+
+.sdv-gold-digits {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 700;
+  color: #5c2a0c;
+  letter-spacing: 0.04em;
+}
+
+.sdv-web3-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.sdv-hearth-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1f5c2e;
+}
+
+.sdv-wallet-btn {
+  background: #224f54;
+  color: #e8fbfa;
+  border: 1.5px solid #123135;
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sdv-wallet-btn:hover {
+  background: #2b646b;
+}
+
+.sdv-icon-dock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 260px;
+}
+
+.sdv-icon-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #fae8be 0%, #e5be7a 100%);
+  border: 2px solid #55280d;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px #f3d293,
+    0 2px 0 rgba(34, 16, 6, 0.45);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+
+.sdv-icon-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.sdv-icon-btn.active {
+  background: linear-gradient(180deg, #ffe799 0%, #f2b749 100%);
+  border-color: #9e2a1b;
+}
+
+.sdv-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #4a210a;
+}
+
+.sdv-dot.amber {
+  background: #f5b324;
+}
+
+.sdv-dot.red {
+  background: #e03b2f;
+}
+
+.sdv-count-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: #d93829;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #4a210a;
+}
+
+/* Bottom-Right Classic Stardew Vertical Energy & Water Tubes */
+.sdv-meters {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  pointer-events: auto;
+}
+
+.sdv-meters.above-touch {
+  bottom: 136px;
+}
+
+.sdv-meter-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: linear-gradient(180deg, #d7964d 0%, #b56f2e 100%);
+  border: 2.5px solid #4e240c;
+  border-radius: 7px;
+  padding: 4px 4px 5px;
+  box-shadow:
+    inset 0 0 0 1.5px #f0c27d,
+    0 4px 0 rgba(32, 14, 5, 0.5);
+}
+
+.sdv-meter-col.blessed {
+  border-color: #d99b1e;
+  box-shadow:
+    inset 0 0 0 1.5px #ffe58a,
+    0 0 10px rgba(255, 212, 84, 0.55);
+}
+
+.sdv-meter-crest {
+  width: 20px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.sdv-meter-crest.energy {
+  background: #3aa848;
+  color: #fffbe8;
+  border: 1.5px solid #1b5424;
+}
+
+.sdv-meter-crest.water {
+  background: #d8f1ff;
+  border: 1.5px solid #2b6b9c;
+}
+
+.sdv-meter-tube {
+  width: 14px;
+  height: 108px;
+  background: #2b180e;
+  border: 1.5px solid #4e240c;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 1px;
+}
+
+.sdv-meter-col.water .sdv-meter-tube {
+  width: 11px;
+  height: 82px;
+}
+
+.sdv-meter-fill {
+  width: 100%;
+  border-radius: 2px;
+  transition: height 0.18s ease, background 0.2s ease;
+}
+
+.sdv-meter-num {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff6dc;
+  text-shadow: 0 1px 0 #3f1c09;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bottom-Center Classic Stardew 12-Slot Carved-Oak Hotbar */
+.sdv-hotbar-caption {
+  background: rgba(46, 23, 10, 0.86);
+  color: #fff5d9;
+  border: 1.5px solid #c98a45;
+  border-radius: 5px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.sdv-hotbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 7px;
+  background: linear-gradient(180deg, #df9f53 0%, #bd7733 100%);
+  border: 3px solid #51250c;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 2px #f2c780,
+    0 5px 0 rgba(30, 13, 4, 0.55);
+}
+
+.sdv-slot {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #f8e5b8 0%, #ead097 100%);
+  border: 2px solid #8a5121;
+  border-radius: 5px;
+  box-shadow: inset 0 2px 3px rgba(78, 38, 12, 0.22);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.08s ease;
+}
+
+.sdv-slot:hover:not(.empty) {
+  background: #fff3d1;
+  transform: translateY(-1px);
+}
+
+.sdv-slot.empty {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.sdv-slot.active {
+  border: 3px solid #d63226;
+  box-shadow:
+    inset 0 0 0 1.5px #ffe17d,
+    0 0 8px rgba(242, 193, 66, 0.65);
+  background: #fff6d9;
+}
+
+.sdv-key {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #6f3e17;
+  line-height: 1;
+}
+
+.sdv-qty {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #361708;
+  text-shadow: 0 1px 0 rgba(255, 248, 224, 0.9);
+  line-height: 1;
+}
+
+.sdv-slot-water {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 3px;
+  height: 4px;
+  background: #3a2314;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sdv-slot-water-fill {
+  display: block;
+  height: 100%;
+  background: #48b8ff;
+}
+
+.sdv-bag-slot {
+  background: linear-gradient(180deg, #e8c382 0%, #cf9d56 100%);
+  border-color: #5c2d10;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sdv-bag-count {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #3d1c09;
+  line-height: 1;
+}
+
+@media (max-width: 720px) {
+  .sdv-clock-plaque {
+    width: 176px;
+    padding: 5px 6px;
+  }
+  .sdv-slot {
+    width: 38px;
+    height: 38px;
+  }
+  .sdv-hotbar {
+    gap: 3px;
+    padding: 4px 5px;
+    max-width: 96vw;
+    overflow-x: auto;
+  }
+  .sdv-meter-tube {
+    height: 76px;
+  }
+  .sdv-meter-col.water .sdv-meter-tube {
+    height: 58px;
+  }
+}

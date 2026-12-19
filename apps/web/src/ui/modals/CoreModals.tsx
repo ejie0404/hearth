@@ -206,6 +206,12 @@ export function SettingsModal({ snap }: { snap: HudSnapshot }) {
               </label>
               <button
                 className="hud-btn"
+                onClick={() => gameRuntime.setAutoRun(!snap.autoRun)}
+              >
+                Auto-Run (Stardew): {snap.autoRun ? "On" : "Off"}
+              </button>
+              <button
+                className="hud-btn"
                 onClick={() => gameRuntime.setTouchControlsVisible(!snap.showTouchControls)}
               >
                 Mobile D-Pad: {snap.showTouchControls ? "Visible" : "Hidden"}
@@ -227,14 +233,14 @@ export function SettingsModal({ snap }: { snap: HudSnapshot }) {
 
           <div className="item-card">
             <strong>Controls &amp; Town Guide</strong>
-            <div style={{ fontSize: 12.5, lineHeight: 1.5 }}>
-              <b>Tile Movement:</b> WASD or Arrow Keys (exact square-by-square movement) · <b>Hold Shift:</b> Sprint
+            <div style={{ fontSize: 12.5, lineHeight: 1.55 }}>
+              <b>Move:</b> WASD / Arrow Keys · <b>Shift:</b> Toggle Walk / Run (Auto-Run enabled by default)
               <br />
-              <b>Action / Use Tool / Talk / Pick Up:</b> Space or E · <b>Mouse Wheel / 1–7:</b> Select Tool · <b>Q:</b> Cycle Seed
+              <b>Use Tool / Swing:</b> Left-Click, Space, or C · <b>Interact / Talk / Harvest:</b> Right-Click, E, or X
               <br />
-              <b>Shortcuts:</b> <b>B</b> Bag &amp; Workbench, <b>F</b> Friends, <b>M</b> P2P Market, <b>R</b> Rentals, <b>G</b> Gender, <b>O</b> Outfit
+              <b>Hotbar:</b> 1–7 Tools, 8/9/0/- Quick Bag Items, Mouse Wheel, <b>Q</b> Cycle Seed
               <br />
-              <b>Progression:</b> Mine ore in Pinewood Forest’s Old Mine → smelt bars &amp; forge tool upgrades at <b>Bram’s Forge</b> → craft Sprinklers, Compost &amp; Miner’s Lantern at your Workbench (<b>Hold</b> them from Bag, press <b>E</b> on soil) → upgrade your Farmhouse at <b>Oden’s Carpenter Shop</b>!
+              <b>Menus:</b> <b>I / B</b> Inventory, <b>M</b> World Map, <b>J</b> Journal, <b>L</b> Calendar, <b>F</b> Friends, <b>K</b> Market, <b>R</b> Rentals, <b>H</b> Horse, <b>Esc</b> Settings
             </div>
           </div>
 

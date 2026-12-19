@@ -437,6 +437,8 @@ export interface HudSnapshot {
   musicVolume: number;
   showTouchControls: boolean;
   mobileRunning: boolean;
+  autoRun: boolean;
+  journalOpen: boolean;
   session: AuthSession | null;
   activeFarmLabel: string;
   accessibleFarms: Array<{ id: string; label: string; biomeId: string; isRented: boolean }>;
@@ -790,7 +792,13 @@ export class GameRuntime {
   private touchingAnimals = new Set<string>();
   private wildSoundCooldowns = new Map<string, number>();
   private showTouchControls =
-    typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse)").matches &&
+    window.innerWidth <= 1024;
+  private autoRun = true;
+  private journalOpen = false;
+  private lastCam = { camX: 0, camY: 0, zoom: 1, dpr: 1 };
   private activeModal: ActiveModal = null;
   private shopContext: ShopContext | null = null;
   private dialogue: DialogueSession | null = null;
@@ -942,8 +950,16 @@ export class GameRuntime {
   }
 
   attachCanvas(canvas: HTMLCanvasElement | null): void {
+    if (this.canvas) {
+      this.canvas.removeEventListener("pointerdown", this.onCanvasPointerDown);
+      this.canvas.removeEventListener("contextmenu", this.onCanvasContextMenu);
+    }
     this.canvas = canvas;
     this.ctx = canvas ? canvas.getContext("2d") : null;
+    if (this.canvas) {
+      this.canvas.addEventListener("pointerdown", this.onCanvasPointerDown);
+      this.canvas.addEventListener("contextmenu", this.onCanvasContextMenu);
+    }
     this.onResize();
   }
 
@@ -965,6 +981,21 @@ export class GameRuntime {
   setTouchControlsVisible(v: boolean): void {
     this.showTouchControls = v;
     this.saveLocal();
+    this.emit();
+  }
+
+  setAutoRun(v: boolean): void {
+    this.autoRun = v;
+    this.saveLocal();
+    this.emit();
+  }
+
+  toggleJournal(): void {
+    this.journalOpen = !this.journalOpen;
+    if (this.journalOpen && this.checklistDismissed) {
+      this.checklistDismissed = false;
+    }
+    this.audio.click();
     this.emit();
   }
 
@@ -4671,6 +4702,53 @@ export class GameRuntime {
     this.setTool(order[next]);
   };
 
+  private onCanvasContextMenu = (e: MouseEvent): void => {
+    if (!this.worldEntered || this.isUiBlockingInput()) return;
+    e.preventDefault();
+  };
+
+  private faceTowardCanvasClientPoint(clientX: number, clientY: number): void {
+    if (!this.canvas || this.player.step) return;
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const sx = ((clientX - rect.left) / rect.width) * this.canvas.width;
+    const sy = ((clientY - rect.top) / rect.height) * this.canvas.height;
+    const worldRenX = sx / this.lastCam.zoom + this.lastCam.camX;
+    const worldRenY = sy / this.lastCam.zoom + this.lastCam.camY;
+    const worldSrcX = worldRenX / SCALE;
+    const worldSrcY = worldRenY / SCALE;
+    const dx = worldSrcX - this.player.x;
+    const dy = worldSrcY - this.player.y;
+    if (Math.hypot(dx, dy) < 3) return;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      this.player.dir = dx >= 0 ? "right" : "left";
+    } else {
+      this.player.dir = dy >= 0 ? "down" : "up";
+    }
+  }
+
+  private onCanvasPointerDown = (e: PointerEvent): void => {
+    if (!this.worldEntered) return;
+    this.audio.unlockFromGesture();
+    if (this.dialogue) {
+      if (e.button === 0 || e.button === 2) {
+        e.preventDefault();
+        this.advanceDialogue();
+      }
+      return;
+    }
+    if (this.isUiBlockingInput() || this.zoneTransition) return;
+    if (e.pointerType === "touch") return;
+    if (e.button !== 0 && e.button !== 2) return;
+    e.preventDefault();
+    if (this.pfishing) {
+      this.fishingPress(e.timeStamp);
+      return;
+    }
+    this.faceTowardCanvasClientPoint(e.clientX, e.clientY);
+    this.triggerPrimaryAction(e.timeStamp, true);
+  };
+
   private onKeyDown = (e: KeyboardEvent): void => {
     if (!this.worldEntered) return;
     this.audio.unlockFromGesture();
@@ -4682,7 +4760,10 @@ export class GameRuntime {
       }
       if (this.dialogue) this.closeDialogue();
       else if (this.activeModal) this.setModal(null);
-      else if (!this.needsCharCreator) this.setModal("settings");
+      else if (this.journalOpen) {
+        this.journalOpen = false;
+        this.emit();
+      } else if (!this.needsCharCreator) this.setModal("settings");
       return;
     }
 
@@ -4700,10 +4781,21 @@ export class GameRuntime {
       e.preventDefault();
     }
 
-    if (k === " " || k === "e" || k === "enter") {
+    // Stardew Valley action keys: Space / C (Use Tool), E / X (Interact / Check), Enter
+    if (k === " " || k === "e" || k === "enter" || k === "c") {
       e.preventDefault();
       if (e.repeat) return;
-      this.triggerPrimaryAction(e.timeStamp, k === "e" || k === " ");
+      this.triggerPrimaryAction(e.timeStamp, k !== "c");
+      return;
+    }
+    if (k === "x") {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (this.heldItemId && !this.computeInteractHint(this.currentZone())) {
+        this.holdBagItem(null);
+      } else {
+        this.triggerPrimaryAction(e.timeStamp, true);
+      }
       return;
     }
     if (e.repeat) return;
@@ -4717,14 +4809,36 @@ export class GameRuntime {
       "6": "rod",
       "7": "seed",
     };
-    if (toolMap[k]) this.setTool(toolMap[k]);
-    else if (k === "q") this.cycleSeed();
-    else if (k === "x" && this.heldItemId) this.holdBagItem(null);
-    else if (k === "b") this.setModal("bag");
+    if (toolMap[k]) {
+      this.setTool(toolMap[k]);
+      return;
+    }
+
+    // Slots 8, 9, 0, - select Quick Bag items 1..4 (12-slot Stardew hotbar)
+    const quickKeys = ["8", "9", "0", "-"];
+    const qIdx = quickKeys.indexOf(k);
+    if (qIdx >= 0) {
+      const seen = new Set<string>();
+      const quickIds: string[] = [];
+      for (const s of this.bag.slots) {
+        if (!s.id || s.qty <= 0 || s.id.startsWith("seed:") || seen.has(s.id)) continue;
+        seen.add(s.id);
+        quickIds.push(s.id);
+      }
+      const targetId = quickIds[qIdx];
+      if (targetId) {
+        this.holdBagItem(this.heldItemId === targetId ? null : targetId);
+      }
+      return;
+    }
+
+    if (k === "q") this.cycleSeed();
+    else if (k === "b" || k === "i") this.setModal("bag");
+    else if (k === "m" || k === "n") this.setModal("worldmap");
+    else if (k === "j") this.toggleJournal();
     else if (k === "f") this.setModal("friends");
-    else if (k === "n") this.setModal("worldmap");
-    else if (k === "c") this.setModal("calendar");
-    else if (k === "m") this.setModal("market");
+    else if (k === "k") this.setModal("market");
+    else if (k === "l") this.setModal("calendar");
     else if (k === "r") this.setModal("rentals");
     else if (k === "h") this.toggleHorseMount();
     else if (k === "g") this.setAppearance(this.playerName, this.gender === "female" ? "male" : "female", this.outfitIdx);
@@ -4893,7 +5007,9 @@ export class GameRuntime {
     if (this.ridingHorse && !this.farmAnimals.some((a) => a.kind === "horse")) {
       this.ridingHorse = false;
     }
-    const running = this.keys.has("shift") || this.mobileRunning;
+    const running = this.autoRun
+      ? !this.keys.has("shift")
+      : this.keys.has("shift") || this.mobileRunning;
     const speedMult = this.ridingHorse ? 1.45 : 1;
     const wantDir = () => (this.pswingTimer <= 0 && !this.zoneTransition ? heldMoveDir(this.dirStack, this.touchDir) : null);
 
@@ -5192,6 +5308,7 @@ export class GameRuntime {
     else camX = Math.max(0, Math.min(worldW - cw / zoom, camX));
     if (worldH * zoom <= ch) camY = -(ch / zoom - worldH) / 2;
     else camY = Math.max(0, Math.min(worldH - ch / zoom, camY));
+    this.lastCam = { camX, camY, zoom, dpr: Math.max(1, Math.min(2, window.devicePixelRatio || 1)) };
 
     ctx.save();
     ctx.scale(zoom, zoom);
@@ -6896,7 +7013,9 @@ export class GameRuntime {
           musicEnabled: this.musicEnabled,
           musicVolume: this.musicVolume,
           musicPrefVersion: 2,
+          touchControlsPrefVersion: 2,
           showTouchControls: this.showTouchControls,
+          autoRun: this.autoRun,
         })
       );
       this.hasLocalSave = true;
@@ -7029,7 +7148,10 @@ export class GameRuntime {
       if (typeof d.musicVolume === "number" && Number.isFinite(d.musicVolume)) {
         this.musicVolume = Math.max(0, Math.min(1, d.musicVolume));
       }
-      if (typeof d.showTouchControls === "boolean") this.showTouchControls = d.showTouchControls;
+      if (d.touchControlsPrefVersion === 2 && typeof d.showTouchControls === "boolean") {
+        this.showTouchControls = d.showTouchControls;
+      }
+      if (typeof d.autoRun === "boolean") this.autoRun = d.autoRun;
     } catch {}
   }
 
@@ -7468,6 +7590,8 @@ export class GameRuntime {
       musicVolume: this.musicVolume,
       showTouchControls: this.showTouchControls,
       mobileRunning: this.mobileRunning,
+      autoRun: this.autoRun,
+      journalOpen: this.journalOpen,
       session: this.session,
       activeFarmLabel: this.activeFarmLabel,
       accessibleFarms: [...this.accessibleFarms],
