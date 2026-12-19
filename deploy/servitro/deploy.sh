@@ -6,9 +6,14 @@ cd "$APP_DIR"
 
 mkdir -p "$APP_DIR/data"
 
+if [ -d "$APP_DIR/Packages" ] && [ ! -e "$APP_DIR/packages" ]; then
+  ln -s Packages "$APP_DIR/packages"
+fi
+
 git pull --ff-only origin main
 npm ci
 npm run build
 
-pm2 startOrReload deploy/servitro/ecosystem.config.cjs --update-env
-pm2 save
+systemctl restart hearthcroft-api
+systemctl is-active --quiet hearthcroft-api
+echo "Hearthcroft deployed and hearthcroft-api is active."
