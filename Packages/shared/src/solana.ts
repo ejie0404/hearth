@@ -86,15 +86,30 @@ export function buildSiwsChallengeMessage(params: {
   walletPubkey: string;
   nonce: string;
   issuedAtIso: string;
+  expirationTimeIso?: string;
   domain?: string;
+  uri?: string;
+  chainId?: string;
+  statement?: string;
 }): string {
-  const domain = params.domain || "hearthroot.game";
-  return [
+  const domain = params.domain || "hearthcroft.xyz";
+  const uri = params.uri || `https://${domain}`;
+  const chainId = params.chainId || "devnet";
+  const statement = params.statement || "Sign in to Hearthcroft — Wickstead Hollow.";
+  const lines = [
     `${domain} wants you to sign in with your Solana account:`,
     params.walletPubkey,
     "",
-    "Sign in to Wickstead Hollow (gasless authentication).",
+    statement,
+    "",
+    `URI: ${uri}`,
+    "Version: 1",
+    `Chain ID: ${chainId}`,
     `Nonce: ${params.nonce}`,
     `Issued At: ${params.issuedAtIso}`,
-  ].join("\n");
+  ];
+  if (params.expirationTimeIso) {
+    lines.push(`Expiration Time: ${params.expirationTimeIso}`);
+  }
+  return lines.join("\n");
 }

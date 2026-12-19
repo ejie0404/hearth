@@ -1232,4 +1232,17 @@ test("Phase 4 API mastery: sickle upgrade & winter grass block, animal-medicine,
   const harvestT4 = await act({ action: "harvest", gridX: 5, gridY: 12 });
   assert.equal(harvestT4.statusCode, 200);
   assert.ok(harvestT4.json().echoBonus === 0 || harvestT4.json().echoBonus === 1);
+
+  // 6. SIWS challenge uses requesting Origin/domain and Phantom-compliant ABNF layout
+  const siwsRes = await app.inject({
+    method: "POST",
+    url: "/v1/auth/challenge",
+    headers: { origin: "https://hearthcroft.xyz" },
+    payload: { walletPubkey: demo.account.walletPubkey },
+  });
+  assert.equal(siwsRes.statusCode, 200);
+  const siwsMsg = siwsRes.json().message as string;
+  assert.ok(siwsMsg.startsWith(`hearthcroft.xyz wants you to sign in with your Solana account:\n${demo.account.walletPubkey}\n\n`));
+  assert.ok(siwsMsg.includes("\n\nURI: https://hearthcroft.xyz\nVersion: 1\nChain ID: devnet\nNonce: "));
+  assert.ok(siwsMsg.includes("\nExpiration Time: "));
 });

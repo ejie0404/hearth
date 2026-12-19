@@ -126,8 +126,13 @@ test("buildClaimMessageBytes produces exact 152-byte canonical Solana layout", (
     walletPubkey: "11111111111111111111111111111111",
     nonce: "abc123",
     issuedAtIso: "2026-11-28T00:00:00Z",
+    expirationTimeIso: "2026-11-28T00:10:00Z",
+    domain: "hearthcroft.xyz",
+    uri: "https://hearthcroft.xyz",
+    chainId: "devnet",
   });
-  assert.ok(siws.includes("11111111111111111111111111111111"));
+  assert.ok(siws.startsWith("hearthcroft.xyz wants you to sign in with your Solana account:\n11111111111111111111111111111111\n\n"));
+  assert.ok(siws.includes("\n\nURI: https://hearthcroft.xyz\nVersion: 1\nChain ID: devnet\nNonce: abc123\nIssued At: 2026-11-28T00:00:00Z\nExpiration Time: 2026-11-28T00:10:00Z"));
 
   assert.equal(DEFAULT_VAULT_PROGRAM_ID.length, 44);
   const claimIx = encodeVaultClaimIxData({

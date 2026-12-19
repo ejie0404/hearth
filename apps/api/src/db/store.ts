@@ -37,6 +37,7 @@ import {
   bagAdd,
   bagRemove,
   bagRoom,
+  buildSiwsChallengeMessage,
   comboTiming,
   createCropState,
   fishCatch,
@@ -515,21 +516,25 @@ export class HearthStore {
   }
 
   // --- Auth & Account Provisioning ---
-  createChallenge(walletPubkey: string) {
+  createChallenge(walletPubkey: string, opts?: { domain?: string; uri?: string }) {
     const nonce = crypto.randomBytes(16).toString("hex");
-    const issuedAtIso = new Date(this.nowMs()).toISOString();
-    const message = [
-      "hearthcroft.game wants you to sign in with your Solana account:",
+    const nowMs = this.nowMs();
+    const issuedAtIso = new Date(nowMs).toISOString();
+    const expiresAtMs = nowMs + 10 * 60_000;
+    const expirationTimeIso = new Date(expiresAtMs).toISOString();
+    const message = buildSiwsChallengeMessage({
       walletPubkey,
-      "",
-      "Sign in to Wickstead Hollow (gasless authentication).",
-      `Nonce: ${nonce}`,
-      `Issued At: ${issuedAtIso}`,
-    ].join("\n");
+      nonce,
+      issuedAtIso,
+      expirationTimeIso,
+      domain: opts?.domain,
+      uri: opts?.uri,
+      chainId: this.config.solanaCluster || "devnet",
+    });
     this.db
       .prepare("INSERT INTO auth_challenges (nonce, wallet_pubkey, message, expires_at_ms) VALUES (?, ?, ?, ?)")
-      .run(nonce, walletPubkey, message, this.nowMs() + 10 * 60_000);
-    return { nonce, message, issuedAtIso };
+      .run(nonce, walletPubkey, message, expiresAtMs);
+    return { nonce, message, issuedAtIso, expirationTimeIso };
   }
 
   consumeChallengeAndVerify(walletPubkey: string, nonce: string, signature: string): boolean {

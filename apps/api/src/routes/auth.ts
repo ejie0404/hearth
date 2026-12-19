@@ -3,13 +3,55 @@ import type { FastifyInstance } from "fastify";
 import { signJwt } from "../auth/jwt.js";
 import type { HearthStore } from "../db/store.js";
 
+function resolveSiwsOrigin(
+  headers: Record<string, string | string[] | undefined>,
+  corsOrigin: boolean | string | string[]
+): { domain: string; uri: string } {
+  const allowedOrigins =
+    typeof corsOrigin === "string"
+      ? [corsOrigin]
+      : Array.isArray(corsOrigin)
+      ? corsOrigin
+      : null;
+
+  const rawOrigin = Array.isArray(headers.origin) ? headers.origin[0] : headers.origin;
+  if (rawOrigin) {
+    try {
+      const parsed = new URL(rawOrigin);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        if (!allowedOrigins || allowedOrigins.length === 0 || allowedOrigins.includes(parsed.origin)) {
+          return { domain: parsed.host, uri: parsed.origin };
+        }
+      }
+    } catch {
+      // ignore invalid origin header
+    }
+  }
+
+  const rawHost = Array.isArray(headers["x-forwarded-host"])
+    ? headers["x-forwarded-host"][0]
+    : headers["x-forwarded-host"] || (Array.isArray(headers.host) ? headers.host[0] : headers.host);
+  const host = (rawHost || "").split(",")[0].trim();
+  if (host && /^[a-zA-Z0-9.-]+(:\d+)?$/.test(host)) {
+    const rawProto = Array.isArray(headers["x-forwarded-proto"])
+      ? headers["x-forwarded-proto"][0]
+      : headers["x-forwarded-proto"];
+    const isLocal = host.startsWith("localhost") || host.startsWith("127.0.0.1");
+    const proto = rawProto === "http" || rawProto === "https" ? rawProto : isLocal ? "http" : "https";
+    return { domain: host, uri: `${proto}://${host}` };
+  }
+
+  return { domain: "hearthcroft.xyz", uri: "https://hearthcroft.xyz" };
+}
+
 export function registerAuthRoutes(app: FastifyInstance, store: HearthStore) {
   app.post("/v1/auth/challenge", async (req, reply) => {
     const body = (req.body || {}) as { walletPubkey?: string };
     if (!body.walletPubkey) {
       return reply.code(400).send({ error: "MISSING_WALLET", message: "walletPubkey is required." });
     }
-    return store.createChallenge(body.walletPubkey);
+    const { domain, uri } = resolveSiwsOrigin(req.headers, store.config.corsOrigin);
+    return store.createChallenge(body.walletPubkey, { domain, uri });
   });
 
   app.post("/v1/auth/verify", async (req, reply) => {
