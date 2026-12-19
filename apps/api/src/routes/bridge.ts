@@ -1,7 +1,23 @@
 import crypto from "node:crypto";
+import bs58 from "bs58";
 import type { FastifyInstance } from "fastify";
 import { buildRequireAuth, type JwtPayload } from "../auth/jwt.js";
-import type { HearthStore } from "../db/store.js";
+import { HttpError, type HearthStore } from "../db/store.js";
+
+function parsePositiveBigInt(raw: unknown, label: string): bigint {
+  if (typeof raw !== "string" && typeof raw !== "number" && typeof raw !== "bigint") {
+    throw new HttpError(400, "INVALID_AMOUNT", `${label} must be a positive integer.`);
+  }
+  const str = String(raw).trim();
+  if (!/^\d+$/.test(str)) {
+    throw new HttpError(400, "INVALID_AMOUNT", `${label} must be a positive integer.`);
+  }
+  const val = BigInt(str);
+  if (val <= 0n) {
+    throw new HttpError(400, "INVALID_AMOUNT", `${label} must be positive.`);
+  }
+  return val;
+}
 
 function timingSafeEquals(a: string, b: string): boolean {
   const ab = Buffer.from(a, "utf8");
@@ -56,11 +72,25 @@ export function registerBridgeRoutes(
   app.post("/v1/bridge/withdraw-voucher", { preHandler: requireAuth }, async (req) => {
     const user = (req as typeof req & { user: JwtPayload }).user;
     const body = (req.body || {}) as { recipientPubkey?: string; amountBaseUnits: string };
+    const recipientPubkey =
+      body.recipientPubkey === undefined || body.recipientPubkey === ""
+        ? user.wallet
+        : String(body.recipientPubkey).trim();
+    let decoded: Uint8Array;
+    try {
+      decoded = bs58.decode(recipientPubkey);
+    } catch {
+      throw new HttpError(400, "INVALID_PUBKEY", "Invalid Solana recipientPubkey.");
+    }
+    if (decoded.length !== 32) {
+      throw new HttpError(400, "INVALID_PUBKEY", "recipientPubkey must decode to 32 bytes.");
+    }
+    const amountBaseUnits = parsePositiveBigInt(body.amountBaseUnits, "amountBaseUnits");
     const idemKey = String(req.headers["idempotency-key"] || crypto.randomUUID());
     return store.issueWithdrawVoucher(
       user.sub,
-      body.recipientPubkey || user.wallet,
-      BigInt(body.amountBaseUnits || "0"),
+      recipientPubkey,
+      amountBaseUnits,
       idemKey
     );
   });

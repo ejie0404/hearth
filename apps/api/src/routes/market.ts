@@ -1,7 +1,22 @@
 import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { buildRequireAuth, type JwtPayload } from "../auth/jwt.js";
-import type { HearthStore } from "../db/store.js";
+import { HttpError, type HearthStore } from "../db/store.js";
+
+function parsePositiveBigInt(raw: unknown, label: string): bigint {
+  if (typeof raw !== "string" && typeof raw !== "number" && typeof raw !== "bigint") {
+    throw new HttpError(400, "INVALID_AMOUNT", `${label} must be a positive integer.`);
+  }
+  const str = String(raw).trim();
+  if (!/^\d+$/.test(str)) {
+    throw new HttpError(400, "INVALID_AMOUNT", `${label} must be a positive integer.`);
+  }
+  const val = BigInt(str);
+  if (val <= 0n) {
+    throw new HttpError(400, "INVALID_AMOUNT", `${label} must be positive.`);
+  }
+  return val;
+}
 
 export function registerMarketRoutes(
   app: FastifyInstance,
@@ -32,7 +47,7 @@ export function registerMarketRoutes(
       user.sub,
       body.itemId,
       Number(body.qty),
-      BigInt(body.unitPriceHearth || "0"),
+      parsePositiveBigInt(body.unitPriceHearth, "unitPriceHearth"),
       Number(body.quality || 0)
     );
     broadcast("market:global", { type: "market.order_created", itemId: body.itemId });
@@ -51,7 +66,7 @@ export function registerMarketRoutes(
       user.sub,
       body.itemId,
       Number(body.qty),
-      BigInt(body.maxUnitPriceHearth || "0"),
+      parsePositiveBigInt(body.maxUnitPriceHearth, "maxUnitPriceHearth"),
       idemKey
     );
     broadcast("market:global", { type: "market.trade_filled", itemId: body.itemId });

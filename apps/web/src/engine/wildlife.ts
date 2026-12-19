@@ -44,11 +44,123 @@ export function createWildAnimals(): WildAnimal[] {
 
     // Harbor Sandy Beach (shore sand spans y=192..272 above ocean y>=288)
     { id: "w_crab1", zone: "harbor", species: "crab", x: 128, y: 266, vx: 0, vy: 0, dir: "right", hopPhase: 0, waitTimer: 0.4, homeX: 128, homeY: 266 },
-    { id: "w_crab2", zone: "harbor", species: "crab", x: 312, y: 266, vx: 0, vy: 0, dir: "left", hopPhase: 1.2, waitTimer: 0.9, homeX: 312, homeY: 266 },
+    { id: "w_crab2", zone: "harbor", species: "crab", x: 364, y: 264, vx: 0, vy: 0, dir: "left", hopPhase: 1.2, waitTimer: 0.9, homeX: 364, homeY: 264 },
     { id: "w_crab3", zone: "harbor", species: "crab", x: 508, y: 264, vx: 0, vy: 0, dir: "left", hopPhase: 2.3, waitTimer: 0.7, homeX: 508, homeY: 264 },
     { id: "w_gull1", zone: "harbor", species: "seagull", x: 252, y: 252, vx: 0, vy: 0, dir: "right", hopPhase: 0.7, waitTimer: 1.3, homeX: 252, homeY: 252 },
     { id: "w_gull2", zone: "harbor", species: "seagull", x: 424, y: 254, vx: 0, vy: 0, dir: "left", hopPhase: 2.0, waitTimer: 1.0, homeX: 424, homeY: 254 },
   ];
+}
+
+export interface WildObstacle {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const CRITTER_HALF_W = 5;
+const CRITTER_TOP = 4;
+const CRITTER_BOTTOM = 2;
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function collidesWithObstacles(
+  cx: number,
+  cy: number,
+  obstacles: ReadonlyArray<WildObstacle>
+): boolean {
+  const x0 = cx - CRITTER_HALF_W;
+  const x1 = cx + CRITTER_HALF_W;
+  const y0 = cy - CRITTER_TOP;
+  const y1 = cy + CRITTER_BOTTOM;
+  for (const o of obstacles) {
+    if (o.w <= 0 || o.h <= 0) continue;
+    if (x1 > o.x && x0 < o.x + o.w && y1 > o.y && y0 < o.y + o.h) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function pathBlocked(
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number,
+  obstacles: ReadonlyArray<WildObstacle>
+): boolean {
+  const dist = Math.hypot(toX - fromX, toY - fromY);
+  const steps = Math.max(1, Math.ceil(dist / 4));
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    if (collidesWithObstacles(fromX + (toX - fromX) * t, fromY + (toY - fromY) * t, obstacles)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function moveWithObstacles(
+  a: WildAnimal,
+  dt: number,
+  minX: number,
+  maxX: number,
+  minY: number,
+  maxY: number,
+  obstacles: ReadonlyArray<WildObstacle>
+): void {
+  const targetX = clamp(a.x + a.vx * dt, minX, maxX);
+  const targetY = clamp(a.y + a.vy * dt, minY, maxY);
+  if (targetX === a.x && targetY === a.y) return;
+
+  if (!pathBlocked(a.x, a.y, targetX, targetY, obstacles)) {
+    a.x = targetX;
+    a.y = targetY;
+    return;
+  }
+
+  // Axis-separated sliding along fences, walls, and building edges
+  const canSlideX = Math.abs(targetX - a.x) > 0.01 && !pathBlocked(a.x, a.y, targetX, a.y, obstacles);
+  const canSlideY = Math.abs(targetY - a.y) > 0.01 && !pathBlocked(a.x, a.y, a.x, targetY, obstacles);
+  if (canSlideX) {
+    a.x = targetX;
+    a.vy = 0;
+    return;
+  }
+  if (canSlideY) {
+    a.y = targetY;
+    a.vx = 0;
+    return;
+  }
+
+  // Blocked head-on: steer into an unobstructed perpendicular or reverse heading
+  const speed = Math.hypot(a.vx, a.vy);
+  if (speed > 0.5) {
+    const baseAngle = Math.atan2(a.vy, a.vx);
+    const yScale = a.species === "crab" ? 0.32 : 0.65;
+    const offsets = [Math.PI / 2, -Math.PI / 2, (3 * Math.PI) / 4, (-3 * Math.PI) / 4, Math.PI];
+    for (const off of offsets) {
+      const ang = baseAngle + off;
+      const cvx = Math.cos(ang) * speed;
+      const cvy = Math.sin(ang) * speed * yScale;
+      const cx = clamp(a.x + cvx * dt, minX, maxX);
+      const cy = clamp(a.y + cvy * dt, minY, maxY);
+      if ((Math.abs(cx - a.x) > 0.01 || Math.abs(cy - a.y) > 0.01) && !pathBlocked(a.x, a.y, cx, cy, obstacles)) {
+        a.vx = cvx;
+        a.vy = cvy;
+        a.x = cx;
+        a.y = cy;
+        return;
+      }
+    }
+  }
+
+  // Fully cornered: pause cleanly instead of clipping into the obstacle
+  a.vx = 0;
+  a.vy = 0;
+  a.waitTimer = 0.3 + Math.random() * 0.5;
 }
 
 export function updateWildAnimals(
@@ -56,7 +168,8 @@ export function updateWildAnimals(
   activeZoneId: string,
   playerXSrc: number,
   playerYSrc: number,
-  dt: number
+  dt: number,
+  obstacles?: ReadonlyArray<{ x: number; y: number; w: number; h: number }>
 ): void {
   for (const a of animals) {
     if (a.zone !== activeZoneId) continue;
@@ -97,14 +210,16 @@ export function updateWildAnimals(
       }
     }
 
-    const nextX = a.x + a.vx * dt;
-    const nextY = a.y + a.vy * dt;
     const minX = a.zone === "harbor" ? 56 : 48;
-    const maxX = a.zone === "harbor" ? 576 : 352;
+    const maxX = a.zone === "harbor" ? 576 : 340;
     const minY = a.zone === "harbor" ? 216 : 64;
     const maxY = a.zone === "harbor" ? 268 : 392;
-    a.x = Math.max(minX, Math.min(maxX, nextX));
-    a.y = Math.max(minY, Math.min(maxY, nextY));
+    if (obstacles && obstacles.length > 0) {
+      moveWithObstacles(a, dt, minX, maxX, minY, maxY, obstacles);
+    } else {
+      a.x = clamp(a.x + a.vx * dt, minX, maxX);
+      a.y = clamp(a.y + a.vy * dt, minY, maxY);
+    }
     if (Math.abs(a.vx) > 2) a.dir = a.vx >= 0 ? "right" : "left";
     if (Math.hypot(a.vx, a.vy) > 2) a.hopPhase += dt * 11;
   }

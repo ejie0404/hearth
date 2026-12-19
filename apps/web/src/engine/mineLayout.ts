@@ -504,7 +504,10 @@ export function drawMineDarkness(
   zoom: number,
   hasLantern: boolean,
   floor: number,
-  nowMs: number
+  nowMs: number,
+  ladderPos: { tx: number; ty: number } | null = null,
+  elevatorPos: { tx: number; ty: number } | null = null,
+  glowProps: ReadonlyArray<{ tx: number; ty: number }> = []
 ): void {
   if (lightCanvas.width !== cw || lightCanvas.height !== ch) {
     lightCanvas.width = Math.max(1, cw);
@@ -514,8 +517,16 @@ export function drawMineDarkness(
   if (!lctx) return;
 
   const flicker = Math.sin(nowMs * 0.011) * 1.4 + Math.cos(nowMs * 0.023) * 0.8;
-  const innerR = (hasLantern ? 38 : 16) * zoom + flicker;
-  const outerR = (hasLantern ? 114 : 62) * zoom + flicker * 1.5;
+  const innerR = (hasLantern ? 38 : 24) * zoom + flicker;
+  const outerR = (hasLantern ? 114 : 82) * zoom + flicker * 1.5;
+
+  const tileToScreen = (tx: number, ty: number, yFrac = 0.5) => ({
+    x: exitScreenX + (tx + 0.5 - 12.5) * MINE_TILE_REN * zoom,
+    y: exitScreenY + (ty + yFrac - 1.6) * MINE_TILE_REN * zoom,
+  });
+  const elevScreen = elevatorPos ? tileToScreen(elevatorPos.tx, elevatorPos.ty, 0.35) : null;
+  const ladderScreen = ladderPos ? tileToScreen(ladderPos.tx, ladderPos.ty, 0.5) : null;
+  const glowScreens = glowProps.map((gp) => tileToScreen(gp.tx, gp.ty, 0.55));
 
   lctx.save();
   lctx.globalCompositeOperation = "source-over";
@@ -552,6 +563,42 @@ export function drawMineDarkness(
     lctx.arc(exitScreenX, exitScreenY, exitR, 0, Math.PI * 2);
     lctx.fill();
   }
+
+  // Soft cutout around the elevator checkpoint lamp so it can be spotted in the dark
+  if (elevScreen) {
+    const elevR = 26 * zoom;
+    const elevCut = lctx.createRadialGradient(elevScreen.x, elevScreen.y, 4 * zoom, elevScreen.x, elevScreen.y, elevR);
+    elevCut.addColorStop(0, "rgba(0, 0, 0, 0.68)");
+    elevCut.addColorStop(1, "rgba(0, 0, 0, 0)");
+    lctx.fillStyle = elevCut;
+    lctx.beginPath();
+    lctx.arc(elevScreen.x, elevScreen.y, elevR, 0, Math.PI * 2);
+    lctx.fill();
+  }
+
+  // Soft cutout around a discovered ladder down
+  if (ladderScreen) {
+    const ladR = 28 * zoom;
+    const ladCut = lctx.createRadialGradient(ladderScreen.x, ladderScreen.y, 5 * zoom, ladderScreen.x, ladderScreen.y, ladR);
+    ladCut.addColorStop(0, "rgba(0, 0, 0, 0.72)");
+    ladCut.addColorStop(1, "rgba(0, 0, 0, 0)");
+    lctx.fillStyle = ladCut;
+    lctx.beginPath();
+    lctx.arc(ladderScreen.x, ladderScreen.y, ladR, 0, Math.PI * 2);
+    lctx.fill();
+  }
+
+  // Subtle bioluminescent cutouts around glowing fungi props
+  for (const gs of glowScreens) {
+    const glowR = 16 * zoom;
+    const glowCut = lctx.createRadialGradient(gs.x, gs.y, 2 * zoom, gs.x, gs.y, glowR);
+    glowCut.addColorStop(0, "rgba(0, 0, 0, 0.65)");
+    glowCut.addColorStop(1, "rgba(0, 0, 0, 0)");
+    lctx.fillStyle = glowCut;
+    lctx.beginPath();
+    lctx.arc(gs.x, gs.y, glowR, 0, Math.PI * 2);
+    lctx.fill();
+  }
   lctx.restore();
 
   ctx.drawImage(lightCanvas, 0, 0);
@@ -566,5 +613,38 @@ export function drawMineDarkness(
   ctx.beginPath();
   ctx.arc(playerScreenX, playerScreenY, warmR, 0, Math.PI * 2);
   ctx.fill();
+
+  if (elevScreen) {
+    const ewR = 24 * zoom;
+    const elevWarm = ctx.createRadialGradient(elevScreen.x, elevScreen.y, 2, elevScreen.x, elevScreen.y, ewR);
+    elevWarm.addColorStop(0, "rgba(245, 200, 92, 0.14)");
+    elevWarm.addColorStop(1, "rgba(245, 200, 92, 0)");
+    ctx.fillStyle = elevWarm;
+    ctx.beginPath();
+    ctx.arc(elevScreen.x, elevScreen.y, ewR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (ladderScreen) {
+    const lwR = 26 * zoom;
+    const ladWarm = ctx.createRadialGradient(ladderScreen.x, ladderScreen.y, 2, ladderScreen.x, ladderScreen.y, lwR);
+    ladWarm.addColorStop(0, "rgba(255, 190, 105, 0.12)");
+    ladWarm.addColorStop(1, "rgba(255, 190, 105, 0)");
+    ctx.fillStyle = ladWarm;
+    ctx.beginPath();
+    ctx.arc(ladderScreen.x, ladderScreen.y, lwR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (const gs of glowScreens) {
+    const gwR = 16 * zoom;
+    const fungiGlow = ctx.createRadialGradient(gs.x, gs.y, 1, gs.x, gs.y, gwR);
+    fungiGlow.addColorStop(0, "rgba(105, 225, 195, 0.14)");
+    fungiGlow.addColorStop(1, "rgba(105, 225, 195, 0)");
+    ctx.fillStyle = fungiGlow;
+    ctx.beginPath();
+    ctx.arc(gs.x, gs.y, gwR, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }

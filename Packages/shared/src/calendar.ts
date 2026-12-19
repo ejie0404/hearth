@@ -52,6 +52,7 @@ export interface CropRuntime {
   plantedSeason: number;
   inGrace: boolean;
   stage: number;
+  composted?: boolean;
 }
 
 export function seedRand(seed: number, a: number, b: number): number {
@@ -128,6 +129,89 @@ export function weeklyWeather(weekIndex: number) {
   };
 }
 
+export type WeeklyEventKind = "harvest_moon" | "harvest_festival" | "season_grace" | null;
+
+export interface WeeklyEventInfo {
+  kind: WeeklyEventKind;
+  label: string;
+  shortLabel: string;
+  description: string;
+  cropGrowthMult: number;
+  giftBonusMult: number;
+  fishRareBonus: number;
+  seasonPointsBonus: number;
+}
+
+export function activeWeeklyEvent(nowMs = Date.now(), epochMs = WORLD_EPOCH_UTC): WeeklyEventInfo {
+  const ws = weeklyState(nowMs, epochMs);
+  if (ws.seasonDay === 6) {
+    return {
+      kind: "harvest_moon",
+      label: "Harvest Moon",
+      shortLabel: "🌕 Harvest Moon",
+      description: "Silvery moonlight boosts crop growth (+25%) and lures rare fish (+15% luck).",
+      cropGrowthMult: 1.25,
+      giftBonusMult: 1,
+      fishRareBonus: 0.15,
+      seasonPointsBonus: 0,
+    };
+  }
+  if (ws.seasonDay === 7) {
+    return {
+      kind: "harvest_festival",
+      label: "Harvest Festival",
+      shortLabel: "🎉 Harvest Festival",
+      description: "Brindlewick celebrates! Villager gifts & chats grant +25% hearts and harvests/catches award +5 Season Points.",
+      cropGrowthMult: 1,
+      giftBonusMult: 1.25,
+      fishRareBonus: 0,
+      seasonPointsBonus: 5,
+    };
+  }
+  if (ws.inGraceWindow) {
+    return {
+      kind: "season_grace",
+      label: "Season Turn Grace",
+      shortLabel: "🌱 Grace Day",
+      description: "24h Sunday grace window to harvest last season's ripe crops before Monday Frost.",
+      cropGrowthMult: 1,
+      giftBonusMult: 1,
+      fishRareBonus: 0,
+      seasonPointsBonus: 0,
+    };
+  }
+  return {
+    kind: null,
+    label: "",
+    shortLabel: "",
+    description: "",
+    cropGrowthMult: 1,
+    giftBonusMult: 1,
+    fishRareBonus: 0,
+    seasonPointsBonus: 0,
+  };
+}
+
+export interface SeasonalBirthday {
+  season: number;
+  seasonDay: number;
+}
+
+export function legacyBirthdayToSeasonal(month0Based: number, dayOfMonth: number): SeasonalBirthday {
+  const m = ((Math.floor(month0Based) % 12) + 12) % 12;
+  const season = Math.floor(m / 3);
+  const seasonDay = ((Math.max(1, Math.floor(dayOfMonth)) + m * 2) % 7) + 1;
+  return { season, seasonDay };
+}
+
+export function isSeasonalBirthday(
+  birthday: readonly [number, number],
+  ws: Pick<WeeklyState, "season" | "seasonDay">
+): boolean {
+  const b = legacyBirthdayToSeasonal(birthday[0], birthday[1]);
+  return b.season === ws.season && b.seasonDay === ws.seasonDay;
+}
+
 export function isRainActive(nowMs = Date.now(), epochMs = WORLD_EPOCH_UTC): boolean {
   const ws = weeklyState(nowMs, epochMs);
   return weeklyWeather(ws.weekIndex).rainDays.includes(ws.seasonDay);
@@ -138,14 +222,18 @@ export function sableForecast(nowMs = Date.now(), epochMs = WORLD_EPOCH_UTC): st
   const nextSeason = SEASON_NAMES[(ws.season + 1) % 4];
   const wx = weeklyWeather(ws.weekIndex);
   const rainNames = wx.rainDays.map((d) => WEEKDAYS[d - 1]).join(" & ");
+  const weatherLine =
+    ws.season === 3
+      ? `Global almanac for this week: Crisp snow flurries & icy fields on ${rainNames} (frost warning — hand-water or run sprinklers), Friday Harvest Moon (+25% crop growth & rare fish), and Saturday Harvest Festival (+25% villager friendship & bonus Season Points).`
+      : `Global almanac for this week: Rain on ${rainNames} (free auto-watering), Friday Harvest Moon (+25% crop growth & rare fish), and Saturday Harvest Festival (+25% villager friendship & bonus Season Points).`;
   const lines = [
     `${ws.seasonName} (Year ${ws.year}, Day ${ws.seasonDay}/7) runs until Sunday 00:00 UTC — ${nextSeason} arrives in ${formatCountdown(ws.msLeftInSeason)}.`,
-    `Global almanac for this week: Rain on ${rainNames} (free auto-watering), Golden Dew Harvest Moon on Friday, and Harvest Festival on Saturday.`,
+    weatherLine,
   ];
   if (ws.inGraceWindow) {
     lines.push(`Monday Frost Grace Window is active for ${formatCountdown(ws.graceEndsMs - nowMs)} — finish harvesting last week's crops before they clear!`);
   } else {
-    lines.push("Out-of-season crops get a 24-hour Sunday grace window after rollover; mature crops left out auto-ship to your bin.");
+    lines.push("Out-of-season crops get a 24-hour Sunday grace window after rollover; mature crops left out are collected in your mailbox.");
   }
   return lines;
 }
@@ -153,6 +241,18 @@ export function sableForecast(nowMs = Date.now(), epochMs = WORLD_EPOCH_UTC): st
 export function cropStageFromProgress(progressMs: number, targetMs: number): number {
   if (progressMs >= targetMs) return 3;
   return Math.min(2, Math.floor((Math.max(0, progressMs) * 3) / Math.max(1, targetMs)));
+}
+
+export function applyCompostToCrop(crop: CropRuntime): CropRuntime {
+  const progress = Math.max(0, crop.progressMs || 0);
+  const target = Math.max(1, crop.targetMs || 1);
+  const rem = Math.max(0, target - progress);
+  if (rem > 0) {
+    crop.targetMs = Math.max(progress + 1000, progress + Math.round(rem * COMPOST_DURATION_MULT));
+  }
+  crop.stage = cropStageFromProgress(progress, crop.targetMs);
+  crop.composted = true;
+  return crop;
 }
 
 export function createCropState(
@@ -180,11 +280,26 @@ export function createCropState(
   };
 }
 
+function harvestMoonOverlapMs(fromMs: number, toMs: number, epochMs = WORLD_EPOCH_UTC): number {
+  if (toMs <= fromMs) return 0;
+  const startWeek = Math.floor((fromMs - epochMs) / WEEK_MS);
+  const endWeek = Math.floor((toMs - epochMs) / WEEK_MS);
+  let overlap = 0;
+  for (let w = startWeek; w <= endWeek; w++) {
+    const weekStartMs = epochMs + w * WEEK_MS;
+    const moonStart = weekStartMs + 5 * DAY_MS;
+    const moonEnd = weekStartMs + 6 * DAY_MS;
+    const seg = Math.min(toMs, moonEnd) - Math.max(fromMs, moonStart);
+    if (seg > 0) overlap += seg;
+  }
+  return overlap;
+}
+
 export function advanceCrop(
   crop: CropRuntime,
   def: CropDefLike,
   nowMs = Date.now(),
-  opts: { rainActive?: boolean } = {}
+  opts: { rainActive?: boolean; epochMs?: number } = {}
 ): CropRuntime {
   if (!crop || !def) return crop;
   const prev = crop.lastTickMs ?? crop.plantedAtMs ?? nowMs;
@@ -203,6 +318,8 @@ export function advanceCrop(
     const dryDt = dt - buffedDt;
     effective = buffedDt * WATER_SPEED_MULT + dryDt;
   }
+  const moonOverlap = harvestMoonOverlapMs(prev, nowMs, opts.epochMs ?? WORLD_EPOCH_UTC);
+  effective += 0.25 * moonOverlap;
   crop.progressMs = Math.min(crop.targetMs, (crop.progressMs || 0) + effective);
   crop.lastTickMs = nowMs;
   crop.stage = cropStageFromProgress(crop.progressMs, crop.targetMs);

@@ -92,6 +92,20 @@ function makeProp(
   };
 }
 
+function makePineTree(tx: number, ty: number): WorldObject {
+  const x = tx * TILE_SRC;
+  const y = ty * TILE_SRC;
+  // 56x68 pine sprite: anchor collider & chop reach on the lower 16x12 trunk base
+  return makeProp("props_exp", "tree-pine-lg", tx, ty, {
+    sortY: y + 64,
+    col: { x: x + 20, y: y + 52, w: 16, h: 12 },
+    propType: "tree",
+    hp: 6,
+    drop: "wood",
+    dropQty: 4,
+  });
+}
+
 function makePickup(
   zoneId: string,
   tx: number,
@@ -142,35 +156,35 @@ export function enhanceWorldZones(zones: Record<string, WorldZone>): void {
       [40, 15],
     ],
     town: [
-      [10, 9],
+      [11, 9],
       [14, 9],
-      [15, 11],
-      [22, 11],
-      [15, 18],
-      [22, 18],
-      [27, 19],
-      [34, 12],
+      [14, 12],
+      [23, 12],
+      [14, 18],
+      [23, 18],
+      [24, 19],
+      [34, 13],
     ],
     town_north: [
       [10, 10],
       [27, 10],
-      [10, 21],
-      [27, 21],
-      [3, 11],
+      [11, 19],
+      [25, 19],
+      [4, 11],
     ],
     town_east: [
-      [3, 11],
-      [10, 10],
-      [22, 10],
-      [9, 21],
-      [27, 21],
+      [5, 13],
+      [11, 10],
+      [23, 10],
+      [11, 21],
+      [24, 21],
     ],
     forest: [
       [4, 2],
       [9, 2],
       [21, 11],
       [26, 11],
-      [28, 17],
+      [28, 15],
     ],
     harbor: [
       [17, 5],
@@ -239,7 +253,7 @@ export function enhanceWorldZones(zones: Record<string, WorldZone>): void {
       makeProp("nature", "branch", 15, 16, { propType: "branch", hp: 1, drop: "wood", dropQty: 1 }),
       makeProp("nature", "branch", 22, 16, { propType: "branch", hp: 1, drop: "wood", dropQty: 1 }),
       makePickup("harbor", 6, 16, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
-      makePickup("harbor", 13, 16, "driftwood", "Sea Driftwood", { sheet: "nature", frame: "branch" }),
+      makePickup("harbor", 11, 16, "driftwood", "Sea Driftwood", { sheet: "nature", frame: "branch" }),
       makePickup("harbor", 23, 15, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
       makePickup("harbor", 30, 16, "driftwood", "Sea Driftwood", { sheet: "nature", frame: "branch" }),
       makePickup("harbor", 34, 16, "seashell", "Pearl Seashell", { sheet: "mats", frame: "seashell" }),
@@ -260,26 +274,12 @@ export function enhanceWorldZones(zones: Record<string, WorldZone>): void {
       }
     }
     forest.objects.push(
-      makeProp("props_exp", "tree-pine-lg", 2, 2, {
-        sortY: 80,
-        col: { x: 46, y: 72, w: 16, h: 12 },
-        propType: "tree",
-        hp: 6,
-        drop: "wood",
-        dropQty: 4,
-      }),
-      makeProp("props_exp", "tree-pine-lg", 11, 2, {
-        sortY: 80,
-        col: { x: 190, y: 72, w: 16, h: 12 },
-        propType: "tree",
-        hp: 6,
-        drop: "wood",
-        dropQty: 4,
-      }),
+      makePineTree(2, 8),
+      makePineTree(19, 3),
       makeProp("nature", "stump", 4, 7, { propType: "stump", hp: PROP_HP.stump, drop: "wood", dropQty: 2 }),
       makeProp("nature", "stump", 10, 6, { propType: "stump", hp: PROP_HP.stump, drop: "wood", dropQty: 2 }),
       makeProp("nature", "stump", 15, 9, { propType: "stump", hp: PROP_HP.stump, drop: "wood", dropQty: 2 }),
-      makeProp("nature", "rock-big", 12, 4, { propType: "rock", hp: PROP_HP["rock-big"], drop: "stone", dropQty: 2 }),
+      makeProp("nature", "rock-big", 14, 5, { propType: "rock", hp: PROP_HP["rock-big"], drop: "stone", dropQty: 2 }),
       makeProp("nature", "rock-small", 3, 5, { propType: "rock", hp: PROP_HP["rock-small"], drop: "stone", dropQty: 1 }),
       makeProp("nature", "branch", 11, 8, { propType: "branch", hp: 1, drop: "wood", dropQty: 1 }),
       makeProp("nature", "branch", 16, 11, { propType: "branch", hp: 1, drop: "wood", dropQty: 1 }),
@@ -429,11 +429,11 @@ function drawMountainHotSpring(ctx: CanvasRenderingContext2D, tile: number, nowM
     ctx.fillRect(sx, sy, 10, 2);
   }
 
-  // 2. Bamboo privacy screen & flanking stone lanterns along north arc (east of lamppost [28, 17])
+  // 2. Bamboo privacy screen & flanking stone lanterns along north arc (east of lamppost [28, 15])
   const fenceX = 30.1 * tile;
-  const fenceY = 17.3 * tile;
+  const fenceY = 17.8 * tile;
   const fenceW = 3.9 * tile;
-  const fenceH = 26;
+  const fenceH = 20;
   ctx.fillStyle = "#2b1a14";
   ctx.fillRect(fenceX - 2, fenceY, fenceW + 4, fenceH);
   for (let bx = fenceX; bx < fenceX + fenceW - 2; bx += 6) {
@@ -448,8 +448,8 @@ function drawMountainHotSpring(ctx: CanvasRenderingContext2D, tile: number, nowM
   ctx.fillRect(fenceX - 1, fenceY + 5, fenceW + 2, 3);
   ctx.fillRect(fenceX - 1, fenceY + fenceH - 7, fenceW + 2, 3);
 
-  drawStoneLantern(ctx, Math.round(29.65 * tile), Math.round(18.12 * tile), nowMs, 0.4);
-  drawStoneLantern(ctx, Math.round(34.35 * tile), Math.round(18.12 * tile), nowMs, 2.2);
+  drawStoneLantern(ctx, Math.round(29.65 * tile), Math.round(18.3 * tile), nowMs, 0.4);
+  drawStoneLantern(ctx, Math.round(34.35 * tile), Math.round(18.3 * tile), nowMs, 2.2);
 
   // 3. Sculpted mossy river boulders arranged around blocked rim tiles (ty=18, ty=22, tx=34, tx=29 ty=19)
   const rimRocks: Array<[number, number, number, number, boolean]> = [

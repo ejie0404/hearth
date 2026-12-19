@@ -81,11 +81,32 @@ export interface LegacyChatTopic {
   options: LegacyChatOption[];
 }
 
+export interface LegacyRomanceDateOption {
+  label: string;
+  playerExpr?: string;
+  reply: string;
+  expr?: string;
+  pts?: number;
+}
+
 export interface LegacyRomanceSpec {
+  flirt?: string[];
+  datePrompt?: string;
+  dateOptions?: LegacyRomanceDateOption[];
+  confess?: string;
+  propose?: string;
   confessLine?: string;
   proposeLine?: string;
   partnerLines?: string[];
-  dateOptions?: Array<{ label: string; playerExpr?: string; reply: string; expr?: string; pts?: number }>;
+}
+
+export interface LegacyRewardGive {
+  gold?: number;
+  wood?: number;
+  stone?: number;
+  stamina?: number;
+  fodder?: number;
+  seeds?: Record<string, number>;
 }
 
 export interface LegacyCharacter {
@@ -93,6 +114,7 @@ export interface LegacyCharacter {
   name: string;
   ageGroup: string;
   gender?: string;
+  voicePitch?: number;
   romanceable?: boolean;
   romance?: LegacyRomanceSpec;
   home: string;
@@ -109,7 +131,11 @@ export interface LegacyCharacter {
   loves: string[];
   likes: string[];
   dislikes: string[];
-  reward?: { at: number; text: string; give?: { gold?: number; wood?: number; stone?: number; stamina?: number; seeds?: Record<string, number> } };
+  reward?: {
+    at: number;
+    text: string;
+    give?: LegacyRewardGive;
+  };
   schedule: Array<{
     zone: string;
     x: number;

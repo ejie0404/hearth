@@ -2,39 +2,59 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import bs58 from "bs58";
 import {
   BAG_TIERS,
+  COMPOST_DURATION_MULT,
+  COOKING_RECIPES,
   CRAFTS,
   CROPS,
+  FARM_FIELD_BOUNDS,
   FISH_BITE_DELAY_MS,
   FISH_BITE_WINDOW_MS,
   FISH_DAILY_CATCH_CAP,
   HOUSE_TIERS,
+  HOUSE_WELL_RESTED_MAX_STAMINA,
+  HOUSE_WELL_RESTED_TIER,
+  HOUSE_GRAND_ESTATE_TIER,
+  HOUSE_ECHO_HARVEST_CHANCE,
   HOUR_MS,
   ITEMS,
+  LIVESTOCK_CAPS,
   MINE_MAX_FLOOR,
+  ROD_BONUS,
   SEED_ORDER,
+  SHOP_BUYABLE_ITEMS,
   SMELT,
+  UPGRADABLE_TOOLS,
   UPGRADE_COST,
   WATER_BUFF_MS,
   WATER_CAP,
+  sickleFodderYield,
+  activeWeeklyEvent,
   advanceCrop,
+  applyCompostToCrop,
+  bagAdd,
+  bagRemove,
+  bagRoom,
   comboTiming,
   createCropState,
   fishCatch,
   isMineElevatorFloor,
   isRainActive,
-  mineRockHp,
+  mineSwingStaminaCost,
   mineUnlockedCheckpoints,
   resolveSeasonRollover,
   rollMineBreakDrops,
   sprinklerTiles,
   weeklyState,
+  type BagState,
   type CropRuntime,
   type LandLeaseDTO,
   type LeaseType,
   type LeaseVisibility,
   type MarketLevelDTO,
+  type MineNodeVariant,
   type ReclaimMode,
 } from "@hearthroot/shared";
 import type { AppConfig } from "../config.js";
@@ -66,7 +86,67 @@ const REFERENCE_PRICES_HEARTH: Record<string, bigint> = {
 
 const FISH_REEL_LATENCY_GRACE_MS = 600; // the client reacts to what a round trip showed it, so allow for one back
 const STAMINA_REGEN_MS = 3 * 60_000; // +1 passive stamina every 3 real minutes
-const FARM_GRID_MAX = 48;
+const FEEDER_MAX_STOCK = 12;
+
+type LivestockZone = "barn" | "coop" | "pigpen" | "ranch";
+type AnimalKind = "chicken" | "cow" | "pig" | "horse";
+
+const ANIMAL_CATALOG: Record<
+  AnimalKind,
+  { zone: LivestockZone; defaultPrice: number; variants?: Record<string, number> }
+> = {
+  chicken: { zone: "coop", defaultPrice: 400, variants: { chicken_white: 400, chicken_brown: 450 } },
+  cow: { zone: "barn", defaultPrice: 1200, variants: { cow_white: 1200, cow_brown: 1250 } },
+  pig: { zone: "pigpen", defaultPrice: 900 },
+  horse: { zone: "ranch", defaultPrice: 1800 },
+};
+
+const ANIMAL_DEFAULT_NAMES = [
+  "Sunny",
+  "Biscuit",
+  "Mochi",
+  "Buttercup",
+  "Rosy",
+  "Dandelion",
+  "Pepper",
+  "Bramble",
+  "Chestnut",
+  "Maple",
+];
+
+const FORAGE_PICKUP_ALLOWLIST: Record<string, number> = {
+  seashell: 1,
+  driftwood: 1,
+  "flower-blue": 1,
+  "flower-pink": 1,
+  "wild-mushroom": 1,
+  wood: 2,
+  stone: 2,
+};
+
+const VALID_NPC_IDS = new Set([
+  "mei", "taro", "leo", "johnny", "eleanor", "clara", "lily", "bram", "iris",
+  "julian", "lilah", "theo", "pippin", "hana", "kenji", "marta", "toby", "duke",
+  "manna", "oden", "arthur", "evelyn", "rosie", "willa", "marisol", "sable",
+  "agnes", "finn", "sammy", "garrick", "poppy", "freya", "rowan", "kai",
+]);
+
+function normalizeFeederZone(raw?: string): LivestockZone | null {
+  if (!raw) return null;
+  if (raw === "barn" || raw === "int_barn" || raw === "pasture") return "barn";
+  if (raw === "coop" || raw === "int_coop") return "coop";
+  if (raw === "pigpen" || raw === "int_pigpen") return "pigpen";
+  if (raw === "ranch" || raw === "int_stable" || raw === "stable") return "ranch";
+  return null;
+}
+
+function animalHomeCoords(kind: AnimalKind, slot: number): { x: number; y: number } {
+  const s = Math.max(0, Math.floor(slot));
+  if (kind === "cow") return { x: 82 + (s % 4) * 28, y: 92 + (Math.floor(s / 4) % 2) * 34 };
+  if (kind === "chicken") return { x: 92 + (s % 3) * 24, y: 78 + (Math.floor(s / 3) % 3) * 18 };
+  if (kind === "pig") return { x: 68 + (s % 4) * 26, y: 84 + (Math.floor(s / 4) % 2) * 22 };
+  return { x: s % 2 === 1 ? 208 : 48, y: 78 + (Math.floor(s / 2) % 2) * 14 };
+}
 const LAND_TIER_UPGRADE_COST_HEARTH: Record<number, bigint> = {
   2: 150_000_000n,
   3: 450_000_000n,
@@ -82,6 +162,8 @@ export class HearthStore {
   private nowOffsetMs = 0;
   // shortcut: pending fishing casts live in memory (a restart just drops them), move to a table if the API ever runs on more than one process.
   private fishingCasts = new Map<string, { biteAtMs: number; expiresAtMs: number; hooked: { fishId: string; atMs: number } | null }>();
+  private hotSpringDaily = new Map<string, number>();
+  private gatherDaily = new Map<string, number>();
 
   constructor(config: AppConfig, solana: SolanaService, sqlitePathOverride?: string) {
     this.config = config;
@@ -349,6 +431,50 @@ export class HearthStore {
         claimed_hearth TEXT NOT NULL DEFAULT '0',
         PRIMARY KEY (week_index, account_id)
       );
+
+      CREATE TABLE IF NOT EXISTS farm_animals (
+        id TEXT PRIMARY KEY,
+        farm_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        name TEXT NOT NULL,
+        zone TEXT NOT NULL,
+        home_x INTEGER NOT NULL,
+        home_y INTEGER NOT NULL,
+        affection INTEGER NOT NULL DEFAULT 1,
+        fed_today INTEGER NOT NULL DEFAULT 1,
+        days_unfed INTEGER NOT NULL DEFAULT 0,
+        produce_ready INTEGER NOT NULL DEFAULT 1,
+        last_pet_day INTEGER NOT NULL DEFAULT -1,
+        last_brush_day INTEGER NOT NULL DEFAULT -1,
+        last_day INTEGER NOT NULL DEFAULT -1,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS farm_feeders (
+        farm_id TEXT NOT NULL,
+        zone TEXT NOT NULL,
+        qty INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (farm_id, zone)
+      );
+
+      CREATE TABLE IF NOT EXISTS farm_pickups_daily (
+        farm_id TEXT NOT NULL,
+        pickup_key TEXT NOT NULL,
+        utc_day INTEGER NOT NULL,
+        PRIMARY KEY (farm_id, pickup_key, utc_day)
+      );
+
+      CREATE TABLE IF NOT EXISTS npc_bonds (
+        farm_id TEXT NOT NULL,
+        npc_id TEXT NOT NULL,
+        hearts INTEGER NOT NULL DEFAULT 0,
+        relationship TEXT NOT NULL DEFAULT 'friend',
+        gifts_today INTEGER NOT NULL DEFAULT 0,
+        last_gift_day INTEGER NOT NULL DEFAULT -1,
+        talked_today INTEGER NOT NULL DEFAULT 0,
+        last_talk_day INTEGER NOT NULL DEFAULT -1,
+        PRIMARY KEY (farm_id, npc_id)
+      );
     `);
 
     // Safe additive migrations for existing dev SQLite databases
@@ -364,6 +490,8 @@ export class HearthStore {
       "ALTER TABLE farms ADD COLUMN has_lantern INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE farms ADD COLUMN hot_spring_utc_day INTEGER NOT NULL DEFAULT -1",
       "ALTER TABLE land_nfts ADD COLUMN weekly_points_week_index INTEGER NOT NULL DEFAULT -1",
+      "ALTER TABLE npc_bonds ADD COLUMN relationship TEXT NOT NULL DEFAULT 'friend'",
+      "ALTER TABLE farm_animals ADD COLUMN last_brush_day INTEGER NOT NULL DEFAULT -1",
     ]) {
       try {
         this.db.exec(stmt);
@@ -391,7 +519,7 @@ export class HearthStore {
     const nonce = crypto.randomBytes(16).toString("hex");
     const issuedAtIso = new Date(this.nowMs()).toISOString();
     const message = [
-      "hearthroot.game wants you to sign in with your Solana account:",
+      "hearthcroft.game wants you to sign in with your Solana account:",
       walletPubkey,
       "",
       "Sign in to Wickstead Hollow (gasless authentication).",
@@ -475,13 +603,13 @@ export class HearthStore {
     growing.stage = 2;
 
     this.db
-      .prepare("INSERT INTO farm_tiles (farm_id, grid_x, grid_y, tilled, crop_json) VALUES (?, 5, 11, 1, ?)")
+      .prepare("INSERT INTO farm_tiles (farm_id, grid_x, grid_y, tilled, crop_json) VALUES (?, 5, 12, 1, ?)")
       .run(farmId, JSON.stringify(ripe));
     this.db
-      .prepare("INSERT INTO farm_tiles (farm_id, grid_x, grid_y, tilled, crop_json) VALUES (?, 6, 11, 1, ?)")
+      .prepare("INSERT INTO farm_tiles (farm_id, grid_x, grid_y, tilled, crop_json) VALUES (?, 6, 12, 1, ?)")
       .run(farmId, JSON.stringify(growing));
     this.db
-      .prepare("INSERT INTO farm_tiles (farm_id, grid_x, grid_y, tilled) VALUES (?, 5, 12, 1), (?, 6, 12, 1)")
+      .prepare("INSERT INTO farm_tiles (farm_id, grid_x, grid_y, tilled) VALUES (?, 5, 13, 1), (?, 6, 13, 1)")
       .run(farmId, farmId);
 
     for (const [itemId, qty] of [
@@ -700,7 +828,14 @@ export class HearthStore {
   }
 
   private assertValidGridCoords(gx: number, gy: number) {
-    if (!Number.isInteger(gx) || !Number.isInteger(gy) || gx < 0 || gx >= FARM_GRID_MAX || gy < 0 || gy >= FARM_GRID_MAX) {
+    if (
+      !Number.isInteger(gx) ||
+      !Number.isInteger(gy) ||
+      gx < FARM_FIELD_BOUNDS.x0 ||
+      gx > FARM_FIELD_BOUNDS.x1 ||
+      gy < FARM_FIELD_BOUNDS.y0 ||
+      gy > FARM_FIELD_BOUNDS.y1
+    ) {
       throw new HttpError(400, "OUT_OF_BOUNDS", `Grid coordinates (${gx},${gy}) are outside farm bounds.`);
     }
   }
@@ -766,7 +901,7 @@ export class HearthStore {
       const crop: CropRuntime = JSON.parse(t.crop_json);
       const def = CROPS[crop.type];
       if (!def) continue;
-      advanceCrop(crop, def, now, { rainActive });
+      advanceCrop(crop, def, now, { rainActive, epochMs: this.config.worldEpochUtcMs });
       const offSeasonSafe =
         farm.biome_id === "frostpeak" ||
         (farm.biome_id === "ember_ridge" && ["corn", "tomato"].includes(crop.type));
@@ -804,6 +939,97 @@ export class HearthStore {
         .prepare("UPDATE farm_tiles SET crop_json = NULL WHERE farm_id = ? AND grid_x = ? AND grid_y = ?")
         .run(farm.id, gx, gy);
     }
+
+    // 4. Advance livestock feeding, produce & hunger across UTC day rollovers
+    const animals = this.db
+      .prepare("SELECT * FROM farm_animals WHERE farm_id = ?")
+      .all(farm.id) as any[];
+    if (animals.length > 0) {
+      const feederRows = this.db
+        .prepare("SELECT zone, qty FROM farm_feeders WHERE farm_id = ?")
+        .all(farm.id) as Array<{ zone: string; qty: number }>;
+      const feeders: Record<LivestockZone, number> = { barn: 0, coop: 0, pigpen: 0, ranch: 0 };
+      for (const fr of feederRows) {
+        const z = normalizeFeederZone(fr.zone);
+        if (z) feeders[z] = Math.max(0, Math.min(FEEDER_MAX_STOCK, Number(fr.qty || 0)));
+      }
+      let feedersDirty = false;
+      for (const a of animals) {
+        const lastDay = Number(a.last_day ?? -1);
+        if (lastDay < 0) {
+          this.db.prepare("UPDATE farm_animals SET last_day = ? WHERE id = ?").run(ws.utcDay, a.id);
+          continue;
+        }
+        const rawDays = ws.utcDay - lastDay;
+        if (rawDays <= 0) continue;
+        const effectiveDays = rawDays === 1 ? 1 : Math.min(14, rawDays - 1);
+        let fedToday = Boolean(a.fed_today);
+        let daysUnfed = Number(a.days_unfed || 0);
+        let affection = Number(a.affection || 0);
+        let produceReady = Boolean(a.produce_ready);
+        let died = false;
+        const zone = normalizeFeederZone(a.zone) || "barn";
+
+        for (let d = 0; d < effectiveDays; d++) {
+          if (fedToday) {
+            produceReady = a.kind !== "horse";
+            affection = Math.min(10, affection + 1);
+          } else {
+            produceReady = false;
+          }
+          fedToday = false;
+          if (feeders[zone] > 0) {
+            feeders[zone] -= 1;
+            feedersDirty = true;
+            fedToday = true;
+            daysUnfed = 0;
+          } else {
+            daysUnfed += 1;
+            if (daysUnfed >= 3) affection = Math.max(0, affection - 1);
+          }
+          if (daysUnfed >= 5) {
+            died = true;
+            break;
+          }
+        }
+        if (died) {
+          this.db.prepare("DELETE FROM farm_animals WHERE id = ?").run(a.id);
+        } else {
+          this.db
+            .prepare(
+              "UPDATE farm_animals SET affection = ?, fed_today = ?, days_unfed = ?, produce_ready = ?, last_day = ?, updated_at = ? WHERE id = ?"
+            )
+            .run(affection, fedToday ? 1 : 0, daysUnfed, produceReady ? 1 : 0, ws.utcDay, nowIso, a.id);
+        }
+      }
+      if (feedersDirty) {
+        for (const z of ["barn", "coop", "pigpen", "ranch"] as const) {
+          this.db
+            .prepare(
+              "INSERT INTO farm_feeders (farm_id, zone, qty) VALUES (?, ?, ?) ON CONFLICT(farm_id, zone) DO UPDATE SET qty = ?"
+            )
+            .run(farm.id, z, feeders[z], feeders[z]);
+        }
+      }
+    }
+  }
+
+  private parseToolsJson(raw: string | null | undefined): Record<string, number> {
+    const base: Record<string, number> = { hoe: 0, water: 0, sickle: 0, axe: 0, hammer: 0, rod: 0 };
+    try {
+      const parsed = JSON.parse(raw || "{}");
+      if (parsed && typeof parsed === "object") {
+        for (const k of Object.keys(base)) {
+          base[k] = Number((parsed as Record<string, unknown>)[k] || 0);
+        }
+        for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+          if (!(k in base)) base[k] = Number(v || 0);
+        }
+      }
+    } catch {
+      // Fall back to default tier-0 tool map
+    }
+    return base;
   }
 
   getFarmState(accountId: string, farmId: string) {
@@ -833,17 +1059,77 @@ export class HearthStore {
         .prepare("SELECT id FROM land_leases WHERE farm_id = ? AND status IN ('active', 'recalling')")
         .get(farmId) as { id: string } | undefined;
 
-      const tools = (() => {
-        try {
-          return JSON.parse(farm.tools_json || "{}");
-        } catch {
-          return { hoe: 0, water: 0, sickle: 0, axe: 0, hammer: 0, rod: 0 };
-        }
-      })();
+      const tools = this.parseToolsJson(farm.tools_json);
 
       const acctRow = this.db
         .prepare("SELECT mine_deepest_floor FROM accounts WHERE id = ?")
         .get(accountId) as { mine_deepest_floor: number } | undefined;
+
+      const ws = weeklyState(now, this.config.worldEpochUtcMs);
+      const animalRows = this.db
+        .prepare("SELECT * FROM farm_animals WHERE farm_id = ? ORDER BY updated_at ASC, id ASC")
+        .all(farmId) as any[];
+      const animals = animalRows.map((a) => ({
+        id: a.id,
+        farmId: a.farm_id,
+        kind: a.kind,
+        name: a.name,
+        zone: a.zone,
+        homeX: Number(a.home_x),
+        homeY: Number(a.home_y),
+        affection: Number(a.affection),
+        fedToday: Boolean(a.fed_today),
+        daysUnfed: Number(a.days_unfed),
+        produceReady: Boolean(a.produce_ready),
+        lastPetDay: Number(a.last_pet_day),
+        lastBrushDay: Number(a.last_brush_day ?? -1),
+        lastDay: Number(a.last_day),
+        petted: Number(a.last_pet_day) === ws.utcDay,
+        brushed: Number(a.last_brush_day ?? -1) === ws.utcDay,
+        updatedAt: a.updated_at,
+      }));
+
+      const feederRows = this.db
+        .prepare("SELECT zone, qty FROM farm_feeders WHERE farm_id = ?")
+        .all(farmId) as Array<{ zone: string; qty: number }>;
+      const feeders: Record<LivestockZone, number> = { barn: 0, coop: 0, pigpen: 0, ranch: 0 };
+      for (const fr of feederRows) {
+        const z = normalizeFeederZone(fr.zone);
+        if (z) feeders[z] = Math.max(0, Math.min(FEEDER_MAX_STOCK, Number(fr.qty || 0)));
+      }
+
+      const pickupRows = this.db
+        .prepare("SELECT pickup_key FROM farm_pickups_daily WHERE farm_id = ? AND utc_day = ?")
+        .all(farmId, ws.utcDay) as Array<{ pickup_key: string }>;
+      const pickupsToday = pickupRows.map((p) => p.pickup_key);
+
+      const bondRows = this.db
+        .prepare("SELECT * FROM npc_bonds WHERE farm_id = ?")
+        .all(farmId) as any[];
+      const npcBonds: Record<
+        string,
+        {
+          hearts: number;
+          relationship: "friend" | "dating" | "married";
+          giftsToday: number;
+          lastGiftDay: number;
+          talkedToday: boolean;
+          lastTalkDay: number;
+        }
+      > = {};
+      for (const b of bondRows) {
+        npcBonds[b.npc_id] = {
+          hearts: Number(b.hearts || 0),
+          relationship: (b.relationship === "dating" || b.relationship === "married" ? b.relationship : "friend") as
+            | "friend"
+            | "dating"
+            | "married",
+          giftsToday: Number(b.last_gift_day) === ws.utcDay ? Number(b.gifts_today || 0) : 0,
+          lastGiftDay: Number(b.last_gift_day ?? -1),
+          talkedToday: Number(b.last_talk_day) === ws.utcDay && Boolean(b.talked_today),
+          lastTalkDay: Number(b.last_talk_day ?? -1),
+        };
+      }
 
       return {
         farm: {
@@ -855,6 +1141,12 @@ export class HearthStore {
         },
         tiles,
         sprinklers,
+        animals,
+        feeders,
+        pickups: pickupsToday,
+        pickupsToday,
+        npcBonds,
+        livestockCaps: LIVESTOCK_CAPS,
         inventory: this.getInventory(accountId),
         balances: this.getBalances(accountId),
         mailbox: this.getMailbox(accountId),
@@ -886,6 +1178,15 @@ export class HearthStore {
       toolId?: string;
       qty?: number;
       floor?: number;
+      variant?: MineNodeVariant;
+      kind?: string;
+      name?: string;
+      zone?: string;
+      penId?: string;
+      animalId?: string;
+      npcId?: string;
+      relationship?: string;
+      pickupKey?: string;
     }
   ) {
     return this.runTx(() => {
@@ -896,6 +1197,7 @@ export class HearthStore {
       const access = this.assertFarmAccess(accountId, farm);
       this.refreshFarmStaminaRaw(farm, now);
       const ws = weeklyState(now, this.config.worldEpochUtcMs);
+      const weeklyEvent = activeWeeklyEvent(now, this.config.worldEpochUtcMs);
 
       if (access.role === "renter" && access.lease) {
         this.db
@@ -948,12 +1250,19 @@ export class HearthStore {
         this.assertValidGridCoords(gx, gy);
         const t = getTile();
         if (!t.tilled) throw new HttpError(400, "INVALID_TILE", "Till the soil before applying compost.");
-        if (t.fertile) throw new HttpError(400, "ALREADY_FERTILE", "Tile is already composted.");
+        let crop: CropRuntime | null = t.crop_json ? JSON.parse(t.crop_json) : null;
+        if (t.fertile || crop?.composted) {
+          throw new HttpError(400, "ALREADY_FERTILE", "Tile is already composted.");
+        }
+        if (crop) {
+          if (CROPS[crop.type]) advanceCrop(crop, CROPS[crop.type], now, { epochMs: this.config.worldEpochUtcMs });
+          applyCompostToCrop(crop);
+        }
         this.removeItemRaw(accountId, "compost", 1);
         this.db
-          .prepare("UPDATE farm_tiles SET fertile = 1 WHERE farm_id = ? AND grid_x = ? AND grid_y = ?")
-          .run(farmId, gx, gy);
-        return { accepted: true, fertile: true, balances: this.getBalances(accountId) };
+          .prepare("UPDATE farm_tiles SET fertile = 1, crop_json = ? WHERE farm_id = ? AND grid_x = ? AND grid_y = ?")
+          .run(crop ? JSON.stringify(crop) : null, farmId, gx, gy);
+        return { accepted: true, fertile: true, crop, balances: this.getBalances(accountId) };
       }
 
       if (input.action === "plant") {
@@ -992,7 +1301,7 @@ export class HearthStore {
         const until = now + WATER_BUFF_MS;
         let crop: CropRuntime | null = t.crop_json ? JSON.parse(t.crop_json) : null;
         if (crop && CROPS[crop.type]) {
-          advanceCrop(crop, CROPS[crop.type], now);
+          advanceCrop(crop, CROPS[crop.type], now, { epochMs: this.config.worldEpochUtcMs });
           crop.wateredUntilMs = Math.max(crop.wateredUntilMs || 0, until);
         }
         this.db
@@ -1019,7 +1328,7 @@ export class HearthStore {
         const crop: CropRuntime = JSON.parse(t.crop_json);
         const def = CROPS[crop.type];
         if (!def) throw new HttpError(400, "UNKNOWN_CROP", "Unknown crop.");
-        advanceCrop(crop, def, now);
+        advanceCrop(crop, def, now, { epochMs: this.config.worldEpochUtcMs });
         if (crop.stage < 3) {
           throw new HttpError(400, "NOT_MATURE", "Crop is not ripe yet.");
         }
@@ -1029,8 +1338,22 @@ export class HearthStore {
         const updatedMem = [crop.type, mem[0] ?? null, mem[1] ?? null];
 
         // Award Season Points (respecting per-estate cap if Land NFT)
-        this.awardSeasonPointsRaw(accountId, farm.land_nft_mint, "harvest", def.baseSeasonPoints, access.lease);
+        const seasonPointsEarned = def.baseSeasonPoints + weeklyEvent.seasonPointsBonus;
+        this.awardSeasonPointsRaw(accountId, farm.land_nft_mint, "harvest", seasonPointsEarned, access.lease);
         this.addItemRaw(accountId, crop.type, 1);
+
+        let echoBonus = 0;
+        if (Number(farm.house_tier || 1) >= HOUSE_GRAND_ESTATE_TIER && Math.random() < HOUSE_ECHO_HARVEST_CHANCE) {
+          const curInv = this.getInventory(accountId);
+          const bag: BagState = { tier: Number(farm.bag_tier || 0), slots: [] };
+          for (const [id, qty] of Object.entries(curInv)) {
+            if (qty > 0) bagAdd(bag, id, qty);
+          }
+          if (bagRoom(bag, crop.type) >= 1) {
+            this.addItemRaw(accountId, crop.type, 1);
+            echoBonus = 1;
+          }
+        }
 
         let nextCrop: CropRuntime | null = null;
         if (def.regrowHours && crop.picksLeft > 1) {
@@ -1038,7 +1361,7 @@ export class HearthStore {
             ...crop,
             picksLeft: crop.picksLeft - 1,
             progressMs: 0,
-            targetMs: Math.max(1000, Math.round(def.regrowHours * HOUR_MS * (t.fertile ? 0.67 : 1))),
+            targetMs: Math.max(1000, Math.round(def.regrowHours * HOUR_MS * (t.fertile ? COMPOST_DURATION_MULT : 1))),
             lastTickMs: now,
             stage: 0,
           };
@@ -1047,7 +1370,7 @@ export class HearthStore {
           .prepare("UPDATE farm_tiles SET crop_json = ?, last_crop_ids_json = ? WHERE farm_id = ? AND grid_x = ? AND grid_y = ?")
           .run(nextCrop ? JSON.stringify(nextCrop) : null, JSON.stringify(updatedMem), farmId, gx, gy);
 
-        return { accepted: true, harvestedItem: crop.type, soilMemory: updatedMem, nextCrop, balances: this.getBalances(accountId) };
+        return { accepted: true, harvestedItem: crop.type, echoBonus, soilMemory: updatedMem, nextCrop, balances: this.getBalances(accountId) };
       }
 
       if (input.action === "place_sprinkler") {
@@ -1085,6 +1408,56 @@ export class HearthStore {
         throw new HttpError(403, "SHIPPING_DISABLED", "Shipping is currently disabled.");
       }
 
+      if (input.action === "sell_item") {
+        const itemId = String(input.itemId || "");
+        const def = ITEMS[itemId];
+        if (!itemId || itemId.startsWith("seed:") || !def || !(def.price > 0)) {
+          throw new HttpError(400, "INVALID_ITEM", "Item cannot be sold.");
+        }
+        const rawQty = Number(input.qty ?? 1);
+        const qty = Math.floor(Number(input.qty || 1));
+        if (!Number.isInteger(rawQty) || qty < 1 || qty > 99) {
+          throw new HttpError(400, "INVALID_QTY", "Quantity must be an integer between 1 and 99.");
+        }
+        this.removeItemRaw(accountId, itemId, qty);
+        const earnedCoins = def.price * qty;
+        this.adjustBalanceRaw(
+          crypto.randomUUID(),
+          accountId,
+          "COINS",
+          BigInt(earnedCoins),
+          "sell_item",
+          `sell:${accountId}:${now}:${crypto.randomUUID()}`,
+          itemId
+        );
+        return { accepted: true, itemId, qty, earnedCoins, balances: this.getBalances(accountId) };
+      }
+
+      if (input.action === "sell_fish") {
+        const itemId = String(input.itemId || "");
+        const def = ITEMS[itemId];
+        if (!itemId.startsWith("fish-") || !def || !(def.price > 0)) {
+          throw new HttpError(400, "INVALID_ITEM", "Only valid fish can be sold at the dock.");
+        }
+        const rawQty = Number(input.qty ?? 1);
+        const qty = Math.floor(Number(input.qty || 1));
+        if (!Number.isInteger(rawQty) || qty < 1 || qty > 99) {
+          throw new HttpError(400, "INVALID_QTY", "Quantity must be an integer between 1 and 99.");
+        }
+        this.removeItemRaw(accountId, itemId, qty);
+        const earnedCoins = (def.price + 20) * qty;
+        this.adjustBalanceRaw(
+          crypto.randomUUID(),
+          accountId,
+          "COINS",
+          BigInt(earnedCoins),
+          "sell_fish",
+          `sell_fish:${accountId}:${now}:${crypto.randomUUID()}`,
+          itemId
+        );
+        return { accepted: true, itemId, qty, earnedCoins, balances: this.getBalances(accountId) };
+      }
+
       if (input.action === "buy_seed") {
         const cropId = String(input.cropId || "");
         const qty = Math.max(1, Math.min(50, Math.floor(Number(input.qty || 1))));
@@ -1098,6 +1471,9 @@ export class HearthStore {
 
       if (input.action === "buy_item") {
         const itemId = String(input.itemId || "");
+        if (!(SHOP_BUYABLE_ITEMS as readonly string[]).includes(itemId)) {
+          throw new HttpError(400, "ITEM_NOT_FOR_SALE", "Item is not sold in town shops.");
+        }
         const qty = Math.max(1, Math.min(20, Math.floor(Number(input.qty || 1))));
         if (itemId === "fodder") {
           this.adjustBalanceRaw(crypto.randomUUID(), accountId, "COINS", -BigInt(40 * qty), "buy_fodder", `fodder:${accountId}:${now}:${Math.random()}`, "fodder");
@@ -1117,11 +1493,6 @@ export class HearthStore {
         const def = ITEMS[itemId];
         if (!def || !def.price) throw new HttpError(400, "UNKNOWN_ITEM", "Item cannot be purchased.");
         this.adjustBalanceRaw(crypto.randomUUID(), accountId, "COINS", -BigInt(def.price * qty), "buy_item", `buy:${accountId}:${now}:${Math.random()}`, itemId);
-        if (def.use?.stamina) {
-          const nextSta = Math.min(Number(farm.max_stamina || 100), Number(farm.stamina) + def.use.stamina * qty);
-          this.db.prepare("UPDATE farms SET stamina = ?, stamina_updated_at_ms = ? WHERE id = ?").run(nextSta, now, farmId);
-          return { accepted: true, stamina: nextSta, balances: this.getBalances(accountId) };
-        }
         this.addItemRaw(accountId, itemId, qty);
         return { accepted: true, itemId, qty, balances: this.getBalances(accountId) };
       }
@@ -1171,13 +1542,10 @@ export class HearthStore {
 
       if (input.action === "upgrade_tool") {
         const toolId = String(input.toolId || input.itemId || "");
-        const tools = (() => {
-          try {
-            return JSON.parse(farm.tools_json || "{}");
-          } catch {
-            return { hoe: 0, water: 0, sickle: 0, axe: 0, hammer: 0, rod: 0 };
-          }
-        })();
+        if (!(UPGRADABLE_TOOLS as readonly string[]).includes(toolId)) {
+          throw new HttpError(400, "UNKNOWN_TOOL", "Invalid tool.");
+        }
+        const tools = this.parseToolsJson(farm.tools_json);
         const cur = Number(tools[toolId] || 0);
         const cost = UPGRADE_COST[cur + 1];
         if (!cost) throw new HttpError(400, "MAX_TOOL", "Tool already at max tier.");
@@ -1206,32 +1574,66 @@ export class HearthStore {
         if (now - lastUpdatedMs < 1200) {
           return { accepted: true, stamina: Number(farm.stamina), balances: this.getBalances(accountId) };
         }
+        const dayKey = `${accountId}:${ws.utcDay}`;
+        const usedToday = this.hotSpringDaily.get(dayKey) ?? 0;
+        if (usedToday >= 100) {
+          throw new HttpError(429, "HOT_SPRING_DAILY_CAP", "Hot spring daily stamina cap (100 STA) reached for today (UTC).");
+        }
         const amount = Math.max(1, Math.min(10, Math.floor(Number(input.qty ?? 5))));
         const maxSta = Number(farm.max_stamina || 100);
-        const nextSta = Math.min(maxSta, Number(farm.stamina) + amount);
-        this.db
-          .prepare("UPDATE farms SET stamina = ?, stamina_updated_at_ms = ? WHERE id = ?")
-          .run(nextSta, now, farmId);
-        return { accepted: true, stamina: nextSta, balances: this.getBalances(accountId) };
+        const curSta = this.refreshFarmStaminaRaw(farm, now);
+        const remainingCap = Math.max(0, 100 - usedToday);
+        const gained = Math.min(amount, remainingCap, Math.max(0, maxSta - curSta));
+        const nextSta = curSta + gained;
+        if (gained > 0) {
+          this.hotSpringDaily.set(dayKey, usedToday + gained);
+          this.db
+            .prepare("UPDATE farms SET stamina = ?, stamina_updated_at_ms = ? WHERE id = ?")
+            .run(nextSta, now, farmId);
+        }
+        return {
+          accepted: true,
+          stamina: nextSta,
+          remainingDailyCap: Math.max(0, 100 - (usedToday + gained)),
+          balances: this.getBalances(accountId),
+        };
       }
 
       if (input.action === "chop_wood" || input.action === "break_rock") {
+        const dayKey = `${accountId}:${ws.utcDay}`;
+        const usedToday = this.gatherDaily.get(dayKey) ?? 0;
+        if (usedToday >= 20) {
+          throw new HttpError(429, "GATHER_DAILY_CAP", "Daily wood/stone gathering limit (20 actions) reached for today (UTC).");
+        }
         const qty = Math.max(1, Math.min(4, Math.floor(Number(input.qty || 1))));
         const stamina = this.spendFarmStaminaRaw(farm, 3, now);
+        this.gatherDaily.set(dayKey, usedToday + 1);
         const col = input.action === "chop_wood" ? "wood" : "stone";
         this.db.prepare(`UPDATE farms SET ${col} = ${col} + ? WHERE id = ?`).run(qty, farmId);
-        return { accepted: true, stamina, added: { [col]: qty }, balances: this.getBalances(accountId) };
+        return { accepted: true, stamina, added: { [col]: qty }, remainingDailyActions: 20 - (usedToday + 1), balances: this.getBalances(accountId) };
       }
 
       if (input.action === "rest") {
         if (farm.rested_utc_day === ws.utcDay) {
           throw new HttpError(429, "REST_COOLDOWN", "You already took your daily full farmhouse rest today (UTC).");
         }
-        const maxSta = Number(farm.max_stamina || 100);
+        const maxSta = Math.max(
+          Number(farm.max_stamina || 100),
+          Number(farm.house_tier || 1) >= HOUSE_WELL_RESTED_TIER ? HOUSE_WELL_RESTED_MAX_STAMINA : 100
+        );
         this.db
-          .prepare("UPDATE farms SET rested_utc_day = ?, rest_cooldown_until_ms = ?, stamina = ?, stamina_updated_at_ms = ? WHERE id = ?")
-          .run(ws.utcDay, now + 6 * HOUR_MS, maxSta, now, farmId);
-        return { accepted: true, restoredStamina: maxSta, stamina: maxSta, restedUtcDay: ws.utcDay, balances: this.getBalances(accountId) };
+          .prepare(
+            "UPDATE farms SET rested_utc_day = ?, rest_cooldown_until_ms = ?, stamina = ?, max_stamina = ?, stamina_updated_at_ms = ? WHERE id = ?"
+          )
+          .run(ws.utcDay, now + 6 * HOUR_MS, maxSta, maxSta, now, farmId);
+        return {
+          accepted: true,
+          restoredStamina: maxSta,
+          stamina: maxSta,
+          maxStamina: maxSta,
+          restedUtcDay: ws.utcDay,
+          balances: this.getBalances(accountId),
+        };
       }
 
       if (input.action === "upgrade_house") {
@@ -1258,14 +1660,19 @@ export class HearthStore {
             String(spec.tier)
           );
         }
+        const nextMaxStamina =
+          spec.tier >= HOUSE_WELL_RESTED_TIER
+            ? Math.max(Number(farm.max_stamina || 100), HOUSE_WELL_RESTED_MAX_STAMINA)
+            : Number(farm.max_stamina || 100);
         this.db
-          .prepare("UPDATE farms SET house_tier = ?, wood = wood - ?, stone = stone - ? WHERE id = ?")
-          .run(spec.tier, spec.wood, spec.stone, farmId);
+          .prepare("UPDATE farms SET house_tier = ?, max_stamina = ?, wood = wood - ?, stone = stone - ? WHERE id = ?")
+          .run(spec.tier, nextMaxStamina, spec.wood, spec.stone, farmId);
         return {
           accepted: true,
           houseTier: spec.tier,
           houseName: spec.name,
           unlocks: spec.unlocks,
+          maxStamina: nextMaxStamina,
           balances: this.getBalances(accountId),
         };
       }
@@ -1289,18 +1696,24 @@ export class HearthStore {
         if (requestedFloor > effectiveMaxFloor) {
           throw new HttpError(403, "MINE_FLOOR_LOCKED", `Reach floor ${requestedFloor} via ladders first (unlocked up to B${effectiveMaxFloor}).`);
         }
-        // Harder rocks on middle & deeper levels require more effort
-        const staminaCost = Math.max(2, Math.min(8, Math.floor(mineRockHp(requestedFloor, "rock") / 2)));
+        if (input.variant !== undefined && !["rock", "dense", "crystal"].includes(String(input.variant))) {
+          throw new HttpError(400, "INVALID_VARIANT", "Invalid mine node variant.");
+        }
+        const variant: MineNodeVariant =
+          input.variant === "dense" || input.variant === "crystal" ? input.variant : "rock";
+        const tools = this.parseToolsJson(farm.tools_json);
+        const hammerTier = Math.max(0, Math.min(5, Math.floor(Number(tools.hammer || 0))));
+        const staminaCost = mineSwingStaminaCost(requestedFloor, hammerTier, variant);
         const stamina = this.spendFarmStaminaRaw(farm, staminaCost, now);
         const roll = crypto.randomInt(0, 1_000_000) / 1_000_000;
-        const { stoneQty, bonusItemId } = rollMineBreakDrops(requestedFloor, roll);
+        const { stoneQty, bonusItemId } = rollMineBreakDrops(requestedFloor, roll, variant);
         // Breaking cave rocks always yields stone; rare / very-rare ores are scarce bonus drops
         this.db.prepare("UPDATE farms SET stone = stone + ? WHERE id = ?").run(stoneQty, farmId);
         if (bonusItemId) {
           this.addItemRaw(accountId, bonusItemId, 1);
         }
         const nextBroken = prog.rocks_broken + 1;
-        const ladderFound = nextBroken % 4 === 0 || crypto.randomInt(0, 100) < 22;
+        const ladderFound = requestedFloor < MINE_MAX_FLOOR && (nextBroken % 4 === 0 || crypto.randomInt(0, 100) < 22);
         const nextMaxFloor = ladderFound ? Math.min(MINE_MAX_FLOOR, Math.max(effectiveMaxFloor, requestedFloor + 1)) : effectiveMaxFloor;
         const nextDeepestFloor = Math.max(deepestFloor, requestedFloor, nextMaxFloor);
         this.db
@@ -1315,6 +1728,8 @@ export class HearthStore {
         return {
           accepted: true,
           stamina,
+          staminaCost,
+          variant,
           dropId: bonusItemId ?? "stone",
           bonusItemId,
           stoneQty,
@@ -1390,7 +1805,12 @@ export class HearthStore {
           this.fishingCasts.delete(accountId);
           return { accepted: true, result: now < cast.biteAtMs ? "too_early" : "got_away", balances: this.getBalances(accountId) };
         }
-        const fishId = fishCatch(crypto.randomInt(0, 1_000_000) / 1_000_000);
+        const tools = this.parseToolsJson(farm.tools_json);
+        const bonus =
+          (ROD_BONUS[Math.max(0, Math.min(ROD_BONUS.length - 1, Number(tools.rod || 0)))] || 0) +
+          weeklyEvent.fishRareBonus;
+        const roll = crypto.randomInt(0, 1_000_000) / 1_000_000;
+        const fishId = fishCatch(Math.min(0.999999, roll + bonus));
         cast.hooked = { fishId, atMs: now };
         this.db
           .prepare(
@@ -1411,7 +1831,567 @@ export class HearthStore {
         if (now - atMs < minMs) return { accepted: true, result: "too_early", balances: this.getBalances(accountId) };
         if (now - atMs > maxMs + FISH_REEL_LATENCY_GRACE_MS) return { accepted: true, result: "got_away", balances: this.getBalances(accountId) };
         this.addItemRaw(accountId, fishId, 1);
-        return { accepted: true, result: "caught", fishId, balances: this.getBalances(accountId) };
+        const seasonPointsEarned =
+          Math.max(5, Math.round((ITEMS[fishId]?.price || 50) / 5)) + weeklyEvent.seasonPointsBonus;
+        this.awardSeasonPointsRaw(accountId, farm.land_nft_mint, "harvest", seasonPointsEarned, access.lease);
+        return {
+          accepted: true,
+          result: "caught",
+          fishId,
+          seasonPointsEarned,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "cook") {
+        if (Number(farm.house_tier || 1) < 2) {
+          throw new HttpError(403, "KITCHEN_LOCKED", "Upgrade your farmhouse to Tier 2 (Cozy Cottage) to unlock the Home Kitchen.");
+        }
+        const outId = String(input.itemId || "");
+        const recipe = COOKING_RECIPES.find((r) => r.out === outId);
+        if (!recipe) {
+          throw new HttpError(400, "UNKNOWN_RECIPE", "Unknown cooking recipe.");
+        }
+        const curInv = this.getInventory(accountId);
+        for (const [id, n] of Object.entries(recipe.needs)) {
+          if ((curInv[id] || 0) < n) {
+            throw new HttpError(422, "INSUFFICIENT_ITEMS", `Need ${n}x ${id}.`);
+          }
+        }
+        const bag: BagState = { tier: Number(farm.bag_tier || 0), slots: [] };
+        for (const [id, qty] of Object.entries(curInv)) {
+          if (qty > 0) bagAdd(bag, id, qty);
+        }
+        for (const [id, n] of Object.entries(recipe.needs)) {
+          bagRemove(bag, id, n);
+        }
+        if (bagRoom(bag, recipe.out) < 1) {
+          throw new HttpError(422, "BAG_FULL", "Bag is full! Make space before cooking.");
+        }
+        for (const [id, n] of Object.entries(recipe.needs)) {
+          this.removeItemRaw(accountId, id, n);
+        }
+        this.addItemRaw(accountId, recipe.out, 1);
+        return {
+          accepted: true,
+          cooked: recipe.out,
+          inventory: this.getInventory(accountId),
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "inn_rest") {
+        this.adjustBalanceRaw(
+          crypto.randomUUID(),
+          accountId,
+          "COINS",
+          -40n,
+          "inn_rest",
+          `inn:${accountId}:${now}:${crypto.randomUUID()}`,
+          farmId
+        );
+        const maxSta = Math.max(
+          Number(farm.max_stamina || 100),
+          Number(farm.house_tier || 1) >= HOUSE_WELL_RESTED_TIER ? HOUSE_WELL_RESTED_MAX_STAMINA : 100
+        );
+        this.db
+          .prepare("UPDATE farms SET stamina = ?, max_stamina = ?, stamina_updated_at_ms = ? WHERE id = ?")
+          .run(maxSta, maxSta, now, farmId);
+        return {
+          accepted: true,
+          stamina: maxSta,
+          maxStamina: maxSta,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "cut_grass") {
+        if (ws.season === 3) {
+          throw new HttpError(
+            400,
+            "WINTER_FROZEN_GRASS",
+            "Grass is frozen under Winter snow — buy Fodder at Meadowbrook Poultry."
+          );
+        }
+        const zone = String(input.zone || "farm");
+        if (zone !== "farm" && zone !== "forest") {
+          throw new HttpError(400, "INVALID_ZONE", "Grass can only be cut on the farm or in the forest.");
+        }
+        const rawGx = input.gridX ?? 0;
+        const rawGy = input.gridY ?? 0;
+        if (!Number.isInteger(rawGx) || !Number.isInteger(rawGy) || rawGx < 0 || rawGx > 60 || rawGy < 0 || rawGy > 40) {
+          throw new HttpError(400, "OUT_OF_BOUNDS", "Grass coordinates are out of bounds.");
+        }
+        if (zone === "farm") {
+          const tile = this.db
+            .prepare("SELECT tilled, crop_json FROM farm_tiles WHERE farm_id = ? AND grid_x = ? AND grid_y = ?")
+            .get(farmId, rawGx, rawGy) as { tilled: number; crop_json: string | null } | undefined;
+          if (tile && (tile.tilled || tile.crop_json)) {
+            throw new HttpError(400, "INVALID_TILE", "Cannot cut wild grass on a tilled crop tile.");
+          }
+        }
+        const grassKey = `grass:${zone}:${rawGx},${rawGy}`;
+        const existingCut = this.db
+          .prepare("SELECT 1 FROM farm_pickups_daily WHERE farm_id = ? AND pickup_key = ? AND utc_day = ?")
+          .get(farmId, grassKey, ws.utcDay);
+        if (existingCut) {
+          throw new HttpError(409, "ALREADY_CUT", "This grass tile was already cut today (UTC).");
+        }
+        const cutCountRow = this.db
+          .prepare("SELECT COUNT(*) AS n FROM farm_pickups_daily WHERE farm_id = ? AND utc_day = ? AND pickup_key LIKE 'grass:%'")
+          .get(farmId, ws.utcDay) as { n: number };
+        if (Number(cutCountRow?.n || 0) >= 40) {
+          throw new HttpError(429, "GRASS_DAILY_CAP", "Daily grass cutting limit (40 tiles) reached for today (UTC).");
+        }
+        const stamina = this.spendFarmStaminaRaw(farm, 1, now);
+        const tools = this.parseToolsJson(farm.tools_json);
+        const fodderAdded = sickleFodderYield(tools.sickle || 0);
+        this.db
+          .prepare("INSERT INTO farm_pickups_daily (farm_id, pickup_key, utc_day) VALUES (?, ?, ?)")
+          .run(farmId, grassKey, ws.utcDay);
+        this.db.prepare("UPDATE farms SET fodder = fodder + ? WHERE id = ?").run(fodderAdded, farmId);
+        return {
+          accepted: true,
+          stamina,
+          fodderAdded,
+          fodder: Number(farm.fodder || 0) + fodderAdded,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "forage_pickup") {
+        const itemId = String(input.itemId || "");
+        const maxQty = FORAGE_PICKUP_ALLOWLIST[itemId];
+        if (!maxQty) {
+          throw new HttpError(400, "INVALID_FORAGE_ITEM", "Item is not an allowlisted forage pickup.");
+        }
+        const pickupKey = String(input.pickupKey || "").trim();
+        if (!pickupKey || pickupKey.length > 80 || pickupKey.startsWith("grass:")) {
+          throw new HttpError(400, "INVALID_PICKUP_KEY", "Valid pickupKey is required.");
+        }
+        const seen = this.db
+          .prepare("SELECT 1 FROM farm_pickups_daily WHERE farm_id = ? AND pickup_key = ? AND utc_day = ?")
+          .get(farmId, pickupKey, ws.utcDay);
+        if (seen) {
+          throw new HttpError(409, "ALREADY_PICKED_UP", "Forage node already collected today (UTC).");
+        }
+        const forageCountRow = this.db
+          .prepare("SELECT COUNT(*) AS n FROM farm_pickups_daily WHERE farm_id = ? AND utc_day = ? AND pickup_key NOT LIKE 'grass:%'")
+          .get(farmId, ws.utcDay) as { n: number };
+        if (Number(forageCountRow?.n || 0) >= 25) {
+          throw new HttpError(429, "FORAGE_DAILY_CAP", "Daily forage limit reached for today (UTC).");
+        }
+        const qty = Math.max(1, Math.min(maxQty, Math.floor(Number(input.qty || 1))));
+        this.db
+          .prepare("INSERT INTO farm_pickups_daily (farm_id, pickup_key, utc_day) VALUES (?, ?, ?)")
+          .run(farmId, pickupKey, ws.utcDay);
+        if (itemId === "wood") {
+          this.db.prepare("UPDATE farms SET wood = wood + ? WHERE id = ?").run(qty, farmId);
+        } else if (itemId === "stone") {
+          this.db.prepare("UPDATE farms SET stone = stone + ? WHERE id = ?").run(qty, farmId);
+        } else {
+          this.addItemRaw(accountId, itemId, qty);
+        }
+        return {
+          accepted: true,
+          pickupKey,
+          itemId,
+          qty,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "buy_animal") {
+        const rawKind = String(input.kind || "");
+        if (rawKind !== "chicken" && rawKind !== "cow" && rawKind !== "pig" && rawKind !== "horse") {
+          throw new HttpError(400, "INVALID_ANIMAL_KIND", "Unsupported animal kind.");
+        }
+        const kind = rawKind as AnimalKind;
+        const spec = ANIMAL_CATALOG[kind];
+        if (input.zone !== undefined) {
+          const reqZone = normalizeFeederZone(String(input.zone));
+          if (reqZone !== spec.zone) {
+            throw new HttpError(400, "INVALID_BUILDING", `${kind} belongs in ${spec.zone}, not ${input.zone}.`);
+          }
+        }
+        const countRow = this.db
+          .prepare("SELECT COUNT(*) AS n FROM farm_animals WHERE farm_id = ? AND zone = ?")
+          .get(farmId, spec.zone) as { n: number };
+        const curCount = Number(countRow?.n || 0);
+        const cap = LIVESTOCK_CAPS[spec.zone];
+        if (curCount >= cap) {
+          throw new HttpError(409, "LIVESTOCK_CAP_REACHED", `${spec.zone} is at full capacity (${cap}/${cap}).`);
+        }
+        const variantId = String(input.itemId || "");
+        const price = (variantId && spec.variants?.[variantId]) || spec.defaultPrice;
+        this.adjustBalanceRaw(
+          crypto.randomUUID(),
+          accountId,
+          "COINS",
+          -BigInt(price),
+          "buy_animal",
+          `animal:${farmId}:${now}:${crypto.randomUUID()}`,
+          kind
+        );
+        const totalRow = this.db
+          .prepare("SELECT COUNT(*) AS n FROM farm_animals WHERE farm_id = ?")
+          .get(farmId) as { n: number };
+        const idx = Number(totalRow?.n || 0) + 1;
+        const rawName = String(input.name || "").trim().slice(0, 32);
+        const name = rawName || `${ANIMAL_DEFAULT_NAMES[idx % ANIMAL_DEFAULT_NAMES.length]}${idx >= ANIMAL_DEFAULT_NAMES.length ? ` ${idx}` : ""}`;
+        const home = animalHomeCoords(kind, curCount);
+        const animalId = crypto.randomUUID();
+        const nowIso = new Date(now).toISOString();
+        this.db
+          .prepare(
+            `INSERT INTO farm_animals (
+              id, farm_id, kind, name, zone, home_x, home_y,
+              affection, fed_today, days_unfed, produce_ready, last_pet_day, last_day, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, 0, ?, -1, ?, ?)`
+          )
+          .run(animalId, farmId, kind, name, spec.zone, home.x, home.y, kind === "horse" ? 0 : 1, ws.utcDay, nowIso);
+        return {
+          accepted: true,
+          animal: {
+            id: animalId,
+            farmId,
+            kind,
+            name,
+            zone: spec.zone,
+            homeX: home.x,
+            homeY: home.y,
+            affection: 1,
+            fedToday: true,
+            daysUnfed: 0,
+            produceReady: kind !== "horse",
+            lastPetDay: -1,
+            lastBrushDay: -1,
+            lastDay: ws.utcDay,
+            petted: false,
+            brushed: false,
+          },
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "feed_trough") {
+        const zone = normalizeFeederZone(String(input.zone || input.penId || ""));
+        if (!zone) {
+          throw new HttpError(400, "INVALID_ZONE", "Valid feeder zone (barn, coop, pigpen, ranch) is required.");
+        }
+        const qty = Math.max(1, Math.min(FEEDER_MAX_STOCK, Math.floor(Number(input.qty ?? 1))));
+        const row = this.db
+          .prepare("SELECT qty FROM farm_feeders WHERE farm_id = ? AND zone = ?")
+          .get(farmId, zone) as { qty: number } | undefined;
+        const curQty = Number(row?.qty || 0);
+        if (curQty >= FEEDER_MAX_STOCK) {
+          throw new HttpError(400, "FEEDER_FULL", `${zone} feeder trough is already full (${FEEDER_MAX_STOCK}/${FEEDER_MAX_STOCK}).`);
+        }
+        const addQty = Math.min(qty, FEEDER_MAX_STOCK - curQty);
+        const farmFodder = Number(farm.fodder || 0);
+        if (farmFodder >= addQty) {
+          this.db.prepare("UPDATE farms SET fodder = fodder - ? WHERE id = ?").run(addQty, farmId);
+        } else {
+          this.removeItemRaw(accountId, "fodder", addQty);
+        }
+        const nextQty = curQty + addQty;
+        this.db
+          .prepare(
+            "INSERT INTO farm_feeders (farm_id, zone, qty) VALUES (?, ?, ?) ON CONFLICT(farm_id, zone) DO UPDATE SET qty = ?"
+          )
+          .run(farmId, zone, nextQty, nextQty);
+        return {
+          accepted: true,
+          zone,
+          added: addQty,
+          feederQty: nextQty,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "pet_collect_animal") {
+        const animalId = String(input.animalId || input.itemId || "");
+        const animal = this.db
+          .prepare("SELECT * FROM farm_animals WHERE id = ? AND farm_id = ?")
+          .get(animalId, farmId) as any;
+        if (!animal) {
+          throw new HttpError(404, "ANIMAL_NOT_FOUND", "Animal not found on this farm.");
+        }
+        const pettedToday = Number(animal.last_pet_day) === ws.utcDay;
+        let affection = Number(animal.affection || 0);
+        let lastPetDay = Number(animal.last_pet_day ?? -1);
+        let pettedNow = false;
+        if (!pettedToday) {
+          affection = Math.min(10, affection + 1);
+          lastPetDay = ws.utcDay;
+          pettedNow = true;
+        }
+        let produceReady = Boolean(animal.produce_ready);
+        let collectedItem: string | null = null;
+        if (produceReady && animal.kind !== "horse") {
+          collectedItem =
+            animal.kind === "cow"
+              ? affection >= 3
+                ? "gold-milk"
+                : "fresh-milk"
+              : animal.kind === "pig"
+              ? "truffle"
+              : "egg";
+          this.addItemRaw(accountId, collectedItem, 1);
+          produceReady = false;
+        }
+        const nowIso = new Date(now).toISOString();
+        this.db
+          .prepare(
+            "UPDATE farm_animals SET affection = ?, last_pet_day = ?, produce_ready = ?, updated_at = ? WHERE id = ?"
+          )
+          .run(affection, lastPetDay, produceReady ? 1 : 0, nowIso, animal.id);
+        return {
+          accepted: true,
+          animalId: animal.id,
+          pettedNow,
+          collectedItem,
+          affection,
+          produceReady,
+          lastPetDay,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "brush_animal") {
+        const animalId = String(input.animalId || input.itemId || "");
+        const animal = this.db
+          .prepare("SELECT * FROM farm_animals WHERE id = ? AND farm_id = ?")
+          .get(animalId, farmId) as any;
+        if (!animal) {
+          throw new HttpError(404, "ANIMAL_NOT_FOUND", "Animal not found on this farm.");
+        }
+        const brushedToday = Number(animal.last_brush_day ?? -1) === ws.utcDay;
+        let affection = Number(animal.affection || 0);
+        if (brushedToday) {
+          return {
+            accepted: true,
+            animalId: animal.id,
+            brushedNow: false,
+            brushed: true,
+            affection,
+            balances: this.getBalances(accountId),
+          };
+        }
+        affection = Math.min(10, affection + 1);
+        const nowIso = new Date(now).toISOString();
+        this.db
+          .prepare("UPDATE farm_animals SET affection = ?, last_brush_day = ?, updated_at = ? WHERE id = ?")
+          .run(affection, ws.utcDay, nowIso, animal.id);
+        return {
+          accepted: true,
+          animalId: animal.id,
+          brushedNow: true,
+          brushed: true,
+          affection,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "treat_animal") {
+        const animalId = String(input.animalId || input.itemId || "");
+        const animal = this.db
+          .prepare("SELECT * FROM farm_animals WHERE id = ? AND farm_id = ?")
+          .get(animalId, farmId) as any;
+        if (!animal) {
+          throw new HttpError(404, "ANIMAL_NOT_FOUND", "Animal not found on this farm.");
+        }
+        this.removeItemRaw(accountId, "animal-medicine", 1);
+        const affection = Math.min(10, Number(animal.affection || 0) + 1);
+        const nowIso = new Date(now).toISOString();
+        this.db
+          .prepare("UPDATE farm_animals SET fed_today = 1, days_unfed = 0, affection = ?, updated_at = ? WHERE id = ?")
+          .run(affection, nowIso, animal.id);
+        return {
+          accepted: true,
+          animalId: animal.id,
+          fedToday: true,
+          daysUnfed: 0,
+          affection,
+          inventory: this.getInventory(accountId),
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "rename_animal") {
+        const animalId = String(input.animalId || input.itemId || "");
+        const trimmed = String(input.name || "").trim().slice(0, 24);
+        if (!trimmed) {
+          throw new HttpError(400, "INVALID_NAME", "Animal name cannot be empty.");
+        }
+        const animal = this.db
+          .prepare("SELECT id FROM farm_animals WHERE id = ? AND farm_id = ?")
+          .get(animalId, farmId) as { id: string } | undefined;
+        if (!animal) {
+          throw new HttpError(404, "ANIMAL_NOT_FOUND", "Animal not found on this farm.");
+        }
+        const nowIso = new Date(now).toISOString();
+        this.db
+          .prepare("UPDATE farm_animals SET name = ?, updated_at = ? WHERE id = ? AND farm_id = ?")
+          .run(trimmed, nowIso, animalId, farmId);
+        return {
+          accepted: true,
+          animalId,
+          name: trimmed,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "rehome_animal") {
+        const animalId = String(input.animalId || input.itemId || "");
+        const animal = this.db
+          .prepare("SELECT id FROM farm_animals WHERE id = ? AND farm_id = ?")
+          .get(animalId, farmId) as { id: string } | undefined;
+        if (!animal) {
+          throw new HttpError(404, "ANIMAL_NOT_FOUND", "Animal not found on this farm.");
+        }
+        this.db.prepare("DELETE FROM farm_animals WHERE id = ? AND farm_id = ?").run(animalId, farmId);
+        return {
+          accepted: true,
+          animalId,
+          rehomed: true,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "gift_npc") {
+        const npcId = String(input.npcId || "");
+        if (!VALID_NPC_IDS.has(npcId)) {
+          throw new HttpError(400, "UNKNOWN_NPC", "Unknown villager.");
+        }
+        const itemId = String(input.itemId || "");
+        const def = ITEMS[itemId];
+        if (!itemId || itemId.startsWith("seed:") || !def) {
+          throw new HttpError(400, "INVALID_GIFT", "Item cannot be gifted.");
+        }
+        const bond = this.db
+          .prepare("SELECT * FROM npc_bonds WHERE farm_id = ? AND npc_id = ?")
+          .get(farmId, npcId) as any;
+        const giftsToday = bond && Number(bond.last_gift_day) === ws.utcDay ? Number(bond.gifts_today || 0) : 0;
+        if (giftsToday >= 2) {
+          throw new HttpError(429, "GIFT_DAILY_CAP", "You can give at most 2 gifts per villager each UTC day.");
+        }
+        this.removeItemRaw(accountId, itemId, 1);
+        const baseGain = 40 * (def.gift || 1);
+        const applied = giftsToday >= 1 ? Math.round(baseGain * 0.25) : baseGain;
+        const finalGain = applied > 0 ? Math.round(applied * weeklyEvent.giftBonusMult) : applied;
+        const nextHearts = Math.max(0, Math.min(1000, Number(bond?.hearts || 0) + finalGain));
+        const nextGiftsToday = giftsToday + 1;
+        this.db
+          .prepare(
+            `INSERT INTO npc_bonds (farm_id, npc_id, hearts, gifts_today, last_gift_day, talked_today, last_talk_day)
+             VALUES (?, ?, ?, ?, ?, 0, -1)
+             ON CONFLICT(farm_id, npc_id) DO UPDATE SET hearts = ?, gifts_today = ?, last_gift_day = ?`
+          )
+          .run(farmId, npcId, nextHearts, nextGiftsToday, ws.utcDay, nextHearts, nextGiftsToday, ws.utcDay);
+        return {
+          accepted: true,
+          npcId,
+          itemId,
+          hearts: nextHearts,
+          heartLevel: Math.floor(nextHearts / 100),
+          giftsToday: nextGiftsToday,
+          balances: this.getBalances(accountId),
+        };
+      }
+
+      if (input.action === "set_relationship") {
+        const npcId = String(input.npcId || "");
+        if (!VALID_NPC_IDS.has(npcId)) {
+          throw new HttpError(400, "UNKNOWN_NPC", "Unknown villager.");
+        }
+        const relationship = String(input.relationship || "");
+        if (relationship !== "dating" && relationship !== "married") {
+          throw new HttpError(400, "INVALID_RELATIONSHIP", "Relationship must be 'dating' or 'married'.");
+        }
+        const bond = this.db
+          .prepare("SELECT * FROM npc_bonds WHERE farm_id = ? AND npc_id = ?")
+          .get(farmId, npcId) as any;
+        const curHearts = Number(bond?.hearts || 0);
+        const curRelationship = (
+          bond?.relationship === "dating" || bond?.relationship === "married" ? bond.relationship : "friend"
+        ) as "friend" | "dating" | "married";
+
+        if (relationship === "dating") {
+          if (curRelationship === "married") {
+            throw new HttpError(409, "ALREADY_MARRIED", "Cannot downgrade from married to dating.");
+          }
+          if (curHearts < 600) {
+            throw new HttpError(422, "INSUFFICIENT_HEARTS", "Need at least 600 hearts (6♥) to start dating.");
+          }
+          this.db
+            .prepare(
+              `INSERT INTO npc_bonds (farm_id, npc_id, hearts, relationship, gifts_today, last_gift_day, talked_today, last_talk_day)
+               VALUES (?, ?, ?, 'dating', 0, -1, 0, -1)
+               ON CONFLICT(farm_id, npc_id) DO UPDATE SET relationship = 'dating'`
+            )
+            .run(farmId, npcId, curHearts);
+          return {
+            accepted: true,
+            npcId,
+            hearts: curHearts,
+            heartLevel: Math.floor(curHearts / 100),
+            relationship: "dating",
+            balances: this.getBalances(accountId),
+          };
+        }
+
+        // relationship === "married"
+        if (curHearts < 800) {
+          throw new HttpError(422, "INSUFFICIENT_HEARTS", "Need at least 800 hearts (8♥) to propose marriage.");
+        }
+        if (Number(farm.house_tier || 1) < 2) {
+          throw new HttpError(
+            403,
+            "COZY_COTTAGE_REQUIRED",
+            "Upgrade your farmhouse to Tier 2 (Cozy Cottage) before proposing marriage."
+          );
+        }
+        const existingSpouse = this.db
+          .prepare("SELECT npc_id FROM npc_bonds WHERE farm_id = ? AND relationship = 'married' AND npc_id != ?")
+          .get(farmId, npcId) as { npc_id: string } | undefined;
+        if (existingSpouse || curRelationship === "married") {
+          throw new HttpError(409, "ALREADY_MARRIED", "You are already married on this farm.");
+        }
+
+        const inv = this.getInventory(accountId);
+        const requestedRing =
+          input.itemId === "jewel-diamond" || input.itemId === "jewel-silver" ? input.itemId : null;
+        const ringId = requestedRing
+          ? (inv[requestedRing] || 0) > 0
+            ? requestedRing
+            : null
+          : (inv["jewel-diamond"] || 0) > 0
+          ? "jewel-diamond"
+          : (inv["jewel-silver"] || 0) > 0
+          ? "jewel-silver"
+          : null;
+        if (!ringId) {
+          throw new HttpError(422, "RING_REQUIRED", "A Diamond Ring or Silver Ring is required to propose marriage.");
+        }
+        this.removeItemRaw(accountId, ringId, 1);
+
+        this.db
+          .prepare(
+            `INSERT INTO npc_bonds (farm_id, npc_id, hearts, relationship, gifts_today, last_gift_day, talked_today, last_talk_day)
+             VALUES (?, ?, 1000, 'married', 0, -1, 0, -1)
+             ON CONFLICT(farm_id, npc_id) DO UPDATE SET hearts = 1000, relationship = 'married'`
+          )
+          .run(farmId, npcId);
+        return {
+          accepted: true,
+          npcId,
+          hearts: 1000,
+          heartLevel: 10,
+          relationship: "married",
+          ringUsed: ringId,
+          balances: this.getBalances(accountId),
+        };
       }
 
       throw new HttpError(400, "UNKNOWN_ACTION", `Unsupported action: ${input.action}`);
@@ -1514,7 +2494,13 @@ export class HearthStore {
 
   createSellOrder(accountId: string, itemId: string, qty: number, unitPriceHearth: bigint, quality = 0) {
     return this.runTx(() => {
-      if (qty <= 0 || unitPriceHearth <= 0n) {
+      if (!Number.isInteger(qty) || qty < 1) {
+        throw new HttpError(400, "INVALID_QTY", "Quantity must be a positive integer.");
+      }
+      if (!itemId || itemId.startsWith("seed:")) {
+        throw new HttpError(400, "INVALID_ITEM", "Seeds cannot be listed on the P2P market.");
+      }
+      if (unitPriceHearth <= 0n) {
         throw new HttpError(400, "INVALID_ORDER", "Quantity and unit price must be positive.");
       }
       const ref = REFERENCE_PRICES_HEARTH[itemId] ?? 2_000_000n;
@@ -1540,7 +2526,10 @@ export class HearthStore {
 
   buyMarketFifo(buyerAccountId: string, itemId: string, qtyWanted: number, maxUnitPriceHearth: bigint, idempotencyKey: string) {
     return this.runTx(() => {
-      if (qtyWanted <= 0 || maxUnitPriceHearth <= 0n) {
+      if (!Number.isInteger(qtyWanted) || qtyWanted < 1) {
+        throw new HttpError(400, "INVALID_QTY", "Quantity must be a positive integer.");
+      }
+      if (maxUnitPriceHearth <= 0n) {
         throw new HttpError(400, "INVALID_BUY", "Invalid quantity or max price.");
       }
       const orders = this.db
@@ -1887,7 +2876,7 @@ export class HearthStore {
         const crop: CropRuntime = JSON.parse(t.crop_json);
         const def = CROPS[crop.type];
         if (def) {
-          advanceCrop(crop, def, now);
+          advanceCrop(crop, def, now, { epochMs: this.config.worldEpochUtcMs });
           if (crop.stage >= 3) {
             const renterShare = Math.round((def.sellPrice * lease.renter_share_bps) / 10_000);
             const ownerShare = def.sellPrice - renterShare;
@@ -2113,6 +3102,23 @@ export class HearthStore {
     });
   }
 
+  private serializeVoucher(accountId: string, r: any) {
+    return {
+      nonce: Number(r.nonce),
+      recipientPubkey: r.recipient_pubkey,
+      amountBaseUnits: r.amount_hearth,
+      messageHex: r.message_hex,
+      ed25519SignatureHex: r.signature_hex,
+      signerPubkey: bs58.encode(this.config.kmsSignerPubkeyBytes),
+      accountIdHashHex: crypto.createHash("sha256").update(accountId).digest("hex"),
+      expiryUnix: Number(r.expiry_unix),
+      refundEligibleAfterUnix: Number(r.refund_eligible_after_unix),
+      status: r.status,
+      claimTxSignature: r.claim_tx_signature || null,
+      createdAtUtc: r.created_at_utc,
+    };
+  }
+
   // --- Solana Bridge: Deposit, Ed25519 Voucher & Safe Refund ---
   listUserVouchers(accountId: string) {
     const rows = this.db
@@ -2121,18 +3127,7 @@ export class HearthStore {
          FROM withdrawal_vouchers WHERE account_id = ? ORDER BY nonce DESC LIMIT 25`
       )
       .all(accountId) as any[];
-    return rows.map((r) => ({
-      nonce: Number(r.nonce),
-      recipientPubkey: r.recipient_pubkey,
-      amountBaseUnits: r.amount_hearth,
-      messageHex: r.message_hex,
-      ed25519SignatureHex: r.signature_hex,
-      expiryUnix: Number(r.expiry_unix),
-      refundEligibleAfterUnix: Number(r.refund_eligible_after_unix),
-      status: r.status,
-      claimTxSignature: r.claim_tx_signature || null,
-      createdAtUtc: r.created_at_utc,
-    }));
+    return rows.map((r) => this.serializeVoucher(accountId, r));
   }
 
   issueWithdrawVoucher(accountId: string, recipientPubkey: string, amountBaseUnits: bigint, idempotencyKey: string) {
@@ -2149,7 +3144,7 @@ export class HearthStore {
         const voucher = this.db
           .prepare("SELECT * FROM withdrawal_vouchers WHERE nonce = ?")
           .get(Number(existing.reference_id)) as any;
-        return voucher;
+        return this.serializeVoucher(accountId, voucher);
       }
 
       const acc = this.db.prepare("SELECT withdraw_eligible FROM accounts WHERE id = ?").get(accountId) as any;

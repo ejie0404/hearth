@@ -57,7 +57,9 @@ export class AudioEngine {
   private sfxBus: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private bgmAudio: HTMLAudioElement | null = null;
+  private fadingOutAudio: HTMLAudioElement | null = null;
   private currentTrackUrl: string | null = null;
+  private loadedTrackUrl: string | null = null;
   private fadeTimer: number | null = null;
   private pendingUnlock = false;
   sfxMuted = false;
@@ -305,7 +307,7 @@ export class AudioEngine {
 
       env.gain.setValueAtTime(0.0005, t0);
       env.gain.linearRampToValueAtTime(0.34, t0 + 0.065);
-      env.gain.setValueAtTime(0.32, t0 + 0.36);
+      env.gain.linearRampToValueAtTime(0.32, t0 + 0.36);
       env.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
 
       osc.connect(f1);
@@ -436,7 +438,7 @@ export class AudioEngine {
       const env = ac.createGain();
       env.gain.setValueAtTime(0.0005, t0 + 0.02);
       env.gain.linearRampToValueAtTime(0.32, t0 + 0.085);
-      env.gain.setValueAtTime(0.28, t0 + 0.26);
+      env.gain.linearRampToValueAtTime(0.28, t0 + 0.26);
       env.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
 
       const harmGain = ac.createGain();
@@ -842,9 +844,19 @@ export class AudioEngine {
     }, 30);
   }
 
+  private stopFadingOutAudio(): void {
+    if (this.fadingOutAudio) {
+      this.clearFade();
+      try {
+        this.fadingOutAudio.pause();
+      } catch {}
+      this.fadingOutAudio = null;
+    }
+  }
+
   private ensureBgm(url: string): HTMLAudioElement | null {
     if (typeof window === "undefined" || typeof Audio === "undefined") return null;
-    if (this.bgmAudio && this.currentTrackUrl === url) {
+    if (this.bgmAudio && this.loadedTrackUrl === url) {
       return this.bgmAudio;
     }
     if (this.bgmAudio) {
@@ -858,12 +870,14 @@ export class AudioEngine {
     audio.preload = "auto";
     audio.volume = 0;
     this.bgmAudio = audio;
+    this.loadedTrackUrl = url;
     this.currentTrackUrl = url;
     return audio;
   }
 
   private tryStartPlayback(): void {
     if (this.musicMuted) return;
+    this.stopFadingOutAudio();
     const url = this.currentTrackUrl || BGM_TRACKS.main;
     const audio = this.ensureBgm(url);
     if (!audio) return;
@@ -885,16 +899,18 @@ export class AudioEngine {
               audio.pause();
             }
           })
-          .catch(() => {
-            // Browser autoplay policy blocked playback before first user gesture.
-            this.pendingUnlock = true;
+          .catch((err: unknown) => {
+            // Only retry on gesture when browser autoplay policy blocked playback.
+            const name = (err as { name?: string } | null)?.name;
+            this.pendingUnlock = name === "NotAllowedError";
           });
       } else {
         this.pendingUnlock = false;
         this.fadeVolume(audio, this.musicVolume, 550);
       }
-    } catch {
-      this.pendingUnlock = true;
+    } catch (err: unknown) {
+      const name = (err as { name?: string } | null)?.name;
+      this.pendingUnlock = name === "NotAllowedError";
     }
   }
 
@@ -904,6 +920,7 @@ export class AudioEngine {
       this.tryStartPlayback();
     } else {
       this.pendingUnlock = false;
+      this.stopFadingOutAudio();
       const audio = this.bgmAudio;
       if (audio && !audio.paused) {
         this.fadeVolume(audio, 0, 260, () => {
@@ -929,18 +946,42 @@ export class AudioEngine {
 
   setTrack(key: BgmTrackKey): void {
     const nextUrl = BGM_TRACKS[key] || BGM_TRACKS.main;
-    if (this.currentTrackUrl === nextUrl) return;
+    const wasFadingOut = this.fadingOutAudio !== null;
+    this.stopFadingOutAudio();
+
+    if (this.currentTrackUrl === nextUrl && !wasFadingOut) return;
+    this.currentTrackUrl = nextUrl;
+
     const prev = this.bgmAudio;
-    if (prev && !prev.paused && !this.musicMuted) {
+    if (!prev) {
+      if (wasFadingOut && !this.musicMuted) {
+        this.tryStartPlayback();
+      }
+      return;
+    }
+
+    if (this.loadedTrackUrl === nextUrl && !wasFadingOut) return;
+
+    this.clearFade();
+    this.bgmAudio = null;
+    this.loadedTrackUrl = null;
+    if (!prev.paused && !this.musicMuted) {
+      this.fadingOutAudio = prev;
       this.fadeVolume(prev, 0, 320, () => {
         try {
           prev.pause();
         } catch {}
-        this.ensureBgm(nextUrl);
-        if (!this.musicMuted) this.tryStartPlayback();
+        if (this.fadingOutAudio === prev) {
+          this.fadingOutAudio = null;
+        }
+        if (!this.musicMuted && this.currentTrackUrl === nextUrl) {
+          this.tryStartPlayback();
+        }
       });
     } else {
-      this.ensureBgm(nextUrl);
+      try {
+        prev.pause();
+      } catch {}
       if (!this.musicMuted) this.tryStartPlayback();
     }
   }
@@ -952,7 +993,7 @@ export class AudioEngine {
     } else if (this.ctx && this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
     }
-    if (!this.musicMuted && (this.pendingUnlock || !this.bgmAudio || this.bgmAudio.paused)) {
+    if (!this.musicMuted && (this.pendingUnlock || !this.bgmAudio)) {
       this.tryStartPlayback();
     }
   }
@@ -960,6 +1001,7 @@ export class AudioEngine {
   destroy(): void {
     this.clearFade();
     this.pendingUnlock = false;
+    this.stopFadingOutAudio();
     if (this.bgmAudio) {
       try {
         this.bgmAudio.pause();
@@ -967,6 +1009,7 @@ export class AudioEngine {
       } catch {}
       this.bgmAudio = null;
       this.currentTrackUrl = null;
+      this.loadedTrackUrl = null;
     }
     if (this.ctx) {
       try {

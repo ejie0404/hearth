@@ -122,7 +122,7 @@ export function describeBagItem(itemId: string): {
       name,
       categoryLabel,
       summary: `Raw mineral ore mined from Old Mine strata (${item?.price || 20} G base value).`,
-      usageHint: "Smelt 3 ore + 1 Wood into a metal Bar at Bram's Smithy Forge.",
+      usageHint: "Smelt 3 ore + 1 Wood into a metal Bar at Bram's Smithy Forge, or sell directly to Bram.",
     };
   }
   if (itemId.startsWith("bar-") || itemId === "diamond") {
@@ -130,7 +130,7 @@ export function describeBagItem(itemId: string): {
       name,
       categoryLabel,
       summary: `Refined precious crafting material (${item?.price || 80} G value).`,
-      usageHint: "Used to upgrade tools at Bram's Smithy, expand your Farmhouse, or craft at Workbench.",
+      usageHint: "Used to upgrade tools at Bram's Smithy, expand your Farmhouse, craft at Workbench, or sell to Bram.",
     };
   }
   if (itemId.startsWith("fish-")) {
@@ -138,7 +138,15 @@ export function describeBagItem(itemId: string): {
       name,
       categoryLabel,
       summary: `Fresh catch worth ${item?.price || 50} G (+20 G bonus with Captain Finn at the Harbor).`,
-      usageHint: "Hold near Captain Finn at the South Beach/Harbor for a +20 G dock bonus, or trade on Market!",
+      usageHint: "Sell to Captain Finn at the South Beach/Harbor for a +20 G dock bonus, or trade on the P2P Market!",
+    };
+  }
+  if (itemId === "egg" || itemId === "fresh-milk" || itemId === "gold-milk" || itemId === "truffle") {
+    return {
+      name,
+      categoryLabel,
+      summary: `Fresh ranch produce valued at ${item?.price || 50} G.`,
+      usageHint: "Sell to Henrietta at the Poultry & Barn shop, trade on the P2P Market, or gift to villagers with E.",
     };
   }
   if (CROPS[itemId]) {
@@ -146,14 +154,14 @@ export function describeBagItem(itemId: string): {
       name,
       categoryLabel,
       summary: `Fresh farm harvest valued at ${item?.price || CROPS[itemId].sellPrice} G.`,
-      usageHint: "Sell on the P2P Market, eat for Stamina, or gift to neighbors.",
+      usageHint: "Sell to Mei at her Seed Stall in Brindlewick, trade on the P2P Market, or gift to neighbors.",
     };
   }
   return {
     name,
     categoryLabel,
     summary: item?.price ? `Town / wild resource valued at ${item.price} G.` : "Useful homestead item.",
-    usageHint: "Hold to carry, trade on the P2P Market, or gift to villagers with E.",
+    usageHint: "Hold to carry, sell to town shopkeepers, trade on the P2P Market, or gift to villagers with E.",
   };
 }
 

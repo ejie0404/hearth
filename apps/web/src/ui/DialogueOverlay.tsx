@@ -18,9 +18,30 @@ function PortraitView({
     const canvas = ref.current;
     if (!canvas) return;
     const legacy = getLegacy();
-    if (legacy.renderCharacterPortrait) {
-      legacy.renderCharacterPortrait(canvas, spec, expression || "neutral", { talking });
-    }
+    const render = legacy.renderCharacterPortrait;
+    if (!render) return;
+
+    const expr = expression || "neutral";
+    render(canvas, spec, expr, { talking, now: performance.now() });
+
+    if (!talking && expr === "neutral") return;
+
+    let rafId = 0;
+    let lastFrame = performance.now();
+    const frameInterval = 1000 / 24;
+
+    const tick = (now: number) => {
+      if (now - lastFrame >= frameInterval) {
+        lastFrame = now;
+        render(canvas, spec, expr, { talking, now });
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, [spec, expression, talking]);
 
   return <canvas ref={ref} width={256} height={256} className="portrait-canvas" />;
@@ -31,6 +52,9 @@ export function DialogueOverlay({ snap }: { snap: HudSnapshot }) {
   const legacy = getLegacy();
   const currentLine = d ? d.lines[d.index] : null;
   const fullText = currentLine?.text || "";
+  const npcChar = d?.npcId ? legacy.CHARACTERS.find((c) => c.id === d.npcId) || null : null;
+  const activeSpeaker = currentLine?.speaker || d?.speaker;
+  const npcVoicePitch = npcChar?.voicePitch ?? 0.98;
   const [shown, setShown] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState(0);
 
@@ -42,12 +66,12 @@ export function DialogueOverlay({ snap }: { snap: HudSnapshot }) {
       count = Math.min(fullText.length, count + 2);
       setShown(count);
       if (count % 4 === 0 && fullText[count - 1]?.trim()) {
-        gameRuntime.playTalkBlip(d?.speaker === "player" ? 1.15 : 0.98);
+        gameRuntime.playTalkBlip(activeSpeaker === "player" ? 1.15 : npcVoicePitch);
       }
       if (count >= fullText.length) window.clearInterval(id);
     }, 26);
     return () => window.clearInterval(id);
-  }, [fullText, d?.index, d?.npcId, d?.speaker]);
+  }, [fullText, d?.index, d?.npcId, d?.speaker, activeSpeaker, npcVoicePitch]);
 
   useEffect(() => {
     setSelectedChoice(0);
@@ -72,6 +96,7 @@ export function DialogueOverlay({ snap }: { snap: HudSnapshot }) {
 
       if (k === " " || k === "e" || k === "enter") {
         e.preventDefault();
+        if (e.repeat) return;
         if (isTyping) {
           setShown(fullText.length);
         } else if (hasChoices && d.choices) {
@@ -118,14 +143,12 @@ export function DialogueOverlay({ snap }: { snap: HudSnapshot }) {
 
   if (!d || !currentLine) return null;
 
-  const npcChar = d.npcId ? legacy.CHARACTERS.find((c) => c.id === d.npcId) || null : null;
-  const activeSpeaker = currentLine.speaker || d.speaker;
   const isPlayerSpeaking = activeSpeaker === "player";
   const isNpcSpeaking = activeSpeaker === "npc" && Boolean(npcChar);
   const npcExpr = currentLine.expression || "neutral";
   const playerExpr = currentLine.playerExpression || (isPlayerSpeaking ? "happy" : "neutral");
   const relBadge = d.relationship === "married" ? " 💍" : d.relationship === "dating" ? " ✦" : "";
-  const filledPips = Math.min(5, Math.round((d.hearts / Math.max(1, d.maxHearts)) * 5));
+  const filledHearts = Math.max(0, Math.min(d.maxHearts, d.hearts));
 
   const handleAdvanceClick = () => {
     if (isTyping) {
@@ -166,8 +189,8 @@ export function DialogueOverlay({ snap }: { snap: HudSnapshot }) {
                   {d.npcRole && <span className="name-role">{d.npcRole}</span>}
                   {d.maxHearts > 0 && (
                     <span className="name-hearts" title={`${d.hearts}/${d.maxHearts} Hearts`}>
-                      {"♥".repeat(filledPips)}
-                      <span className="hearts-dim">{"♡".repeat(Math.max(0, 5 - filledPips))}</span>
+                      {"♥".repeat(filledHearts)}
+                      <span className="hearts-dim">{"♡".repeat(Math.max(0, d.maxHearts - filledHearts))}</span>
                       {relBadge}
                     </span>
                   )}

@@ -1,3 +1,5 @@
+import { LIVESTOCK_CAPS } from "@hearthroot/shared";
+
 export type FeederPenId = "barn" | "coop" | "pigpen" | "ranch";
 
 export type FeederStocks = Record<FeederPenId, number>;
@@ -63,6 +65,33 @@ export function penForAnimalKind(kind: AnimalKind): FeederPenId {
   return "barn";
 }
 
+export interface PenCapacityCheck {
+  ok: boolean;
+  count: number;
+  cap: number;
+}
+
+/** Checks whether another animal of `kind` fits inside its building's livestock cap. */
+export function canAddAnimalToPen(
+  animals: ReadonlyArray<{ kind: string }>,
+  kind: AnimalKind,
+  caps: Record<FeederPenId, number> = LIVESTOCK_CAPS
+): PenCapacityCheck {
+  const pen = penForAnimalKind(kind);
+  const count = animals.filter((a) => {
+    if (a.kind === "cow" || a.kind === "chicken" || a.kind === "pig" || a.kind === "horse") {
+      return penForAnimalKind(a.kind) === pen;
+    }
+    return false;
+  }).length;
+  const cap = Math.max(0, Math.floor(caps[pen] ?? 0));
+  return {
+    ok: count < cap,
+    count,
+    cap,
+  };
+}
+
 /** Maps a barn/coop/pigsty/stable interior zone ID to its feeder key. */
 export function penForInteriorZone(zoneId: string): FeederPenId | null {
   if (zoneId === "int_barn") return "barn";
@@ -81,12 +110,12 @@ export function indoorHabitatForAnimal(kind: AnimalKind, index = 0): IndoorHabit
   if (kind === "cow") {
     return {
       zone: "int_barn",
-      x: 78 + (slot % 4) * 28,
+      x: 82 + (slot % 4) * 28,
       y: 92 + (Math.floor(slot / 4) % 2) * 34,
-      minX: 64,
-      maxX: 184,
-      minY: 76,
-      maxY: 148,
+      minX: 74,
+      maxX: 174,
+      minY: 78,
+      maxY: 138,
     };
   }
   if (kind === "chicken") {
@@ -94,10 +123,10 @@ export function indoorHabitatForAnimal(kind: AnimalKind, index = 0): IndoorHabit
       zone: "int_coop",
       x: 92 + (slot % 3) * 24,
       y: 78 + (Math.floor(slot / 3) % 3) * 18,
-      minX: 84,
-      maxX: 154,
-      minY: 68,
-      maxY: 136,
+      minX: 90,
+      maxX: 148,
+      minY: 72,
+      maxY: 132,
     };
   }
   if (kind === "pig") {
@@ -116,21 +145,21 @@ export function indoorHabitatForAnimal(kind: AnimalKind, index = 0): IndoorHabit
   return eastStall
     ? {
         zone: "int_stable",
-        x: 204,
+        x: 208,
         y: 78 + (Math.floor(slot / 2) % 2) * 14,
-        minX: 182,
-        maxX: 224,
-        minY: 64,
-        maxY: 96,
+        minX: 194,
+        maxX: 222,
+        minY: 68,
+        maxY: 94,
       }
     : {
         zone: "int_stable",
-        x: 52,
+        x: 48,
         y: 78 + (Math.floor(slot / 2) % 2) * 14,
         minX: 34,
-        maxX: 74,
-        minY: 64,
-        maxY: 96,
+        maxX: 62,
+        minY: 68,
+        maxY: 94,
       };
 }
 

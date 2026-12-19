@@ -16,10 +16,23 @@ export function drawInteriorAmbience(
   const pulse = 0.94 + Math.sin(nowMs * 0.005) * 0.06;
 
   // Soft sunlit window shafts during daytime, warm cozy amber pools at night (skip in basements/windowless barns)
-  const winXs =
+  const northExits = (z.exits || []).filter((ex) => ex && ex.y0 === 1);
+  const rawWinXs =
     z.width >= 18
-      ? [Math.floor(z.width * 0.22) * tile, Math.floor(z.width * 0.5) * tile, Math.floor(z.width * 0.78) * tile]
-      : [Math.floor(z.width * 0.28) * tile, Math.floor(z.width * 0.72) * tile];
+      ? [
+          Math.floor(z.width * 0.22) * tile,
+          Math.floor(z.width * 0.5) * tile - tile / 2,
+          Math.floor(z.width * 0.78) * tile - tile,
+        ]
+      : [Math.floor(z.width * 0.28) * tile, Math.floor(z.width * 0.72) * tile - tile];
+  const winXs = rawWinXs.filter(
+    (wx) =>
+      !northExits.some((ex) => {
+        const ex0 = ex.x0 * tile;
+        const ex1 = ((ex.x1 ?? ex.x0) + 1) * tile;
+        return wx <= ex1 && wx + tile >= ex0;
+      })
+  );
 
   if (!z.isBasement && !z.noWindows) {
     for (const wx of winXs) {
@@ -51,18 +64,8 @@ export function drawInteriorAmbience(
       }
     }
   } else if (z.noWindows) {
-    const lanternCenters =
-      z.width >= 18
-        ? [
-            Math.floor(z.width * 0.22) * tile + tile * 0.5,
-            Math.floor(z.width * 0.5) * tile,
-            Math.floor(z.width * 0.78) * tile - tile * 0.5,
-          ]
-        : [
-            Math.floor(z.width * 0.28) * tile + tile * 0.5,
-            Math.floor(z.width * 0.72) * tile - tile * 0.5,
-          ];
-    for (const lx of lanternCenters) {
+    for (const wx of winXs) {
+      const lx = wx + tile * 0.5;
       const ly = 26 * s;
       const radius = 44 * s * pulse;
       const g = ctx.createRadialGradient(lx, ly, 3 * s, lx, ly, radius);
@@ -75,13 +78,23 @@ export function drawInteriorAmbience(
     }
   }
 
-  // Warm radial glow around fireplaces, stoves, and floor lamps
+  // Warm radial glow around fireplaces, stoves, ovens, blast furnaces, brooder lamps, and floor lamps
   for (const f of z.furniture || []) {
     const k = f.kind || f.type;
-    if (k === "hearth" || k === "fireplace" || k === "lamp" || k === "stove" || k === "forge") {
+    if (
+      k === "hearth" ||
+      k === "fireplace" ||
+      k === "lamp" ||
+      k === "stove" ||
+      k === "forge" ||
+      k === "oven" ||
+      k === "blast-furnace" ||
+      k === "brooder-lamp"
+    ) {
       const gx = (f.tx + ((f.w || 1) * 0.5)) * tile;
       const gy = (f.ty + ((f.h || 1) * 0.5)) * tile;
-      const radius = (k === "fireplace" || k === "forge" ? 64 : 46) * s * pulse;
+      const radius =
+        (k === "fireplace" || k === "forge" || k === "blast-furnace" || k === "oven" ? 64 : 46) * s * pulse;
       const g = ctx.createRadialGradient(gx, gy, 4 * s, gx, gy, radius);
       g.addColorStop(0, isNight ? "rgba(255, 178, 78, 0.34)" : "rgba(255, 188, 96, 0.18)");
       g.addColorStop(1, "rgba(255, 178, 78, 0)");

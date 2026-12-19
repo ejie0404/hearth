@@ -1,4 +1,4 @@
-/* Hearthroot 2D — Transparent AI Character Cutout Portraits, Dynamic Expressions & Bond Blooms.
+/* Hearthcroft 2D — Transparent AI Character Cutout Portraits, Dynamic Expressions & Bond Blooms.
    Loads 256x256 transparent RGBA portraits from assets/portraits/<id>.png alongside
    face_anchors.json, and renders animated code-driven facial emotions (happy, laughing,
    blush, surprised, sad, angry, worried, thinking) + 16x16 Sunbloom bond icons. */

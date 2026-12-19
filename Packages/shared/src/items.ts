@@ -2,12 +2,57 @@ import { CROPS } from "./crops.js";
 
 export const TIER_NAMES = ["Basic", "Bronze", "Silver", "Gold", "Platinum", "Diamond"] as const;
 export const TIER_COLORS = ["#9a8f80", "#c07a3a", "#c8d0dc", "#f2c44e", "#9fe0e0", "#8ff0ff"] as const;
-export const UPGRADABLE_TOOLS = ["hoe", "water", "axe", "hammer", "rod"] as const;
+export const UPGRADABLE_TOOLS = ["hoe", "water", "sickle", "axe", "hammer", "rod"] as const;
 export const TOOL_POWER = [1, 2, 3, 4, 6, 10] as const;
-export const TILL_WORK = 5;
+export const TILL_WORK = 2;
+export const HOUSE_WELL_RESTED_TIER = 3;
+export const HOUSE_WELL_RESTED_MAX_STAMINA = 125;
+export const HOUSE_GRAND_ESTATE_TIER = 4;
+export const HOUSE_ECHO_HARVEST_CHANCE = 0.25;
+
+export function sickleFodderYield(sickleTier: number): number {
+  return 1 + Math.floor(Math.max(0, Math.min(5, Math.floor(sickleTier || 0))) / 2);
+}
+export const LIVESTOCK_CAPS: Record<"barn" | "coop" | "pigpen" | "ranch", number> = {
+  barn: 8,
+  coop: 8,
+  pigpen: 6,
+  ranch: 4,
+};
+export const TOOL_AOE_LABELS = ["1×1", "1×2", "1×3", "3×2", "3×3", "3×4"] as const;
+
+export function getToolTargetTiles(
+  tool: string,
+  tier: number,
+  tx: number,
+  ty: number,
+  dir: "up" | "down" | "left" | "right"
+): Array<{ tx: number; ty: number }> {
+  if (tool !== "hoe" && tool !== "water") {
+    return [{ tx, ty }];
+  }
+  const t = Math.max(0, Math.min(5, Math.floor(Number.isFinite(tier) ? tier : 0)));
+  if (t === 0) return [{ tx, ty }];
+
+  const [fx, fy] =
+    dir === "up" ? [0, -1] : dir === "down" ? [0, 1] : dir === "left" ? [-1, 0] : [1, 0];
+  const [px, py] = dir === "up" || dir === "down" ? [1, 0] : [0, 1];
+
+  const depth = t <= 2 ? t + 1 : t - 1; // T1->2, T2->3, T3->2, T4->3, T5->4
+  const lateralOffsets = t >= 3 ? [0, -1, 1] : [0];
+
+  const out: Array<{ tx: number; ty: number }> = [];
+  for (let d = 0; d < depth; d++) {
+    for (const w of lateralOffsets) {
+      out.push({ tx: tx + fx * d + px * w, ty: ty + fy * d + py * w });
+    }
+  }
+  return out;
+}
 export const WATER_CAP = [10, 20, 30, 45, 60, 99] as const;
 export const ROD_BONUS = [0, 0.05, 0.1, 0.18, 0.26, 0.35] as const;
 export const PROP_HP: Record<string, number> = { branch: 2, "rock-small": 2, stump: 6, "rock-big": 6 };
+export const FARM_FIELD_BOUNDS = { x0: 4, y0: 12, x1: 16, y1: 16 } as const;
 
 export interface ToolUpgradeCost {
   needs: Record<string, number>;
@@ -120,6 +165,7 @@ export const ITEMS: Record<string, ItemDef> = {
   "sprinkler-gold": { label: "Gold Sprinkler", price: 1200, sheet: "mats", frame: "sprinkler-gold", place: "sprinkler" },
   compost: { label: "Compost", price: 10, sheet: "mats", frame: "compost", place: "compost" },
   tonic: { label: "Herbal Tonic", price: 60, sheet: "mats", frame: "tonic", use: { stamina: 40 } },
+  "animal-medicine": { label: "Animal Tonic", price: 150, sheet: "mats", frame: "animal-medicine" },
   "jewel-silver": { label: "Silver Ring", price: 400, sheet: "mats", frame: "jewel-silver", gift: 1 },
   "jewel-diamond": { label: "Diamond Ring", price: 1200, sheet: "mats", frame: "jewel-diamond", gift: 2 },
   "bodigizer-xl": { label: "Bodigizer XL", price: 140, sheet: "mats", frame: "bodigizer-xl", use: { stamina: 100 } },
@@ -129,6 +175,9 @@ export const ITEMS: Record<string, ItemDef> = {
   "country-bread": { label: "Country Bread", price: 35, sheet: "mats", frame: "country-bread", use: { stamina: 30 } },
   "honey-muffin": { label: "Honey Muffin", price: 60, sheet: "mats", frame: "honey-muffin", use: { stamina: 50 } },
   "berry-tart": { label: "Strawberry Tart", price: 110, sheet: "mats", frame: "berry-tart", use: { stamina: 90 } },
+  "farm-omelette": { label: "Farm Omelette", price: 140, sheet: "mats", frame: "farm-omelette", use: { stamina: 55 } },
+  "mushroom-stew": { label: "Mountain Stew", price: 185, sheet: "mats", frame: "mushroom-stew", use: { stamina: 70 } },
+  "herb-baked-fish": { label: "Herb Baked Fish", price: 210, sheet: "mats", frame: "herb-baked-fish", use: { stamina: 80 } },
 };
 
 Object.keys(METALS).forEach((m, i) => {
@@ -139,6 +188,123 @@ Object.keys(METALS).forEach((m, i) => {
 for (const [k, c] of Object.entries(CROPS)) {
   ITEMS[k] = { label: c.name, price: c.sellPrice, sheet: "crops", frame: `${k}-3` };
 }
+
+export const SHOP_BUYABLE_ITEMS = [
+  "fodder",
+  "wood_bundle",
+  "stone_bundle",
+  "compost",
+  "tonic",
+  "bodigizer-xl",
+  "animal-medicine",
+  "grape-juice",
+  "vintage-wine",
+  "apple-cider",
+  "country-bread",
+  "honey-muffin",
+  "berry-tart",
+] as const;
+
+export const SHOP_STOCK_BY_MODE: Record<string, readonly string[]> = {
+  bakery: ["country-bread", "honey-muffin", "berry-tart"],
+  winery: ["grape-juice", "apple-cider", "vintage-wine"],
+  clinic: ["tonic", "bodigizer-xl", "animal-medicine"],
+  inn: ["country-bread", "apple-cider", "berry-tart"],
+};
+
+const FORAGE_SELLABLE = new Set(["flower-pink", "flower-blue", "wild-mushroom", "seashell", "driftwood"]);
+const PRODUCE_SELLABLE = new Set(["egg", "fresh-milk", "gold-milk", "truffle"]);
+const COOKED_SELLABLE = new Set([
+  "farm-omelette",
+  "mushroom-stew",
+  "herb-baked-fish",
+  "country-bread",
+  "honey-muffin",
+  "berry-tart",
+  "apple-cider",
+]);
+
+export function isItemSellableAtShop(itemId: string, shopMode: string): boolean {
+  if (!itemId || itemId.startsWith("seed:")) return false;
+  const def = ITEMS[itemId];
+  if (!def || !(def.price > 0)) return false;
+  if (shopMode === "seeds") {
+    return (
+      Boolean(CROPS[itemId]) ||
+      FORAGE_SELLABLE.has(itemId) ||
+      PRODUCE_SELLABLE.has(itemId) ||
+      COOKED_SELLABLE.has(itemId)
+    );
+  }
+  if (shopMode === "bakery" || shopMode === "inn") {
+    return COOKED_SELLABLE.has(itemId);
+  }
+  if (shopMode === "poultry") {
+    return PRODUCE_SELLABLE.has(itemId);
+  }
+  if (shopMode === "smithy") {
+    return (
+      itemId.startsWith("ore-") ||
+      itemId.startsWith("bar-") ||
+      itemId === "diamond" ||
+      itemId === "jewel-silver" ||
+      itemId === "jewel-diamond"
+    );
+  }
+  return false;
+}
+
+export interface CookingRecipe {
+  out: string;
+  needs: Record<string, number>;
+  stamina: number;
+  desc: string;
+}
+
+export const COOKING_RECIPES: CookingRecipe[] = [
+  {
+    out: "farm-omelette",
+    needs: { egg: 1, "fresh-milk": 1 },
+    stamina: 55,
+    desc: "Fluffy golden omelette whisked with fresh milk (+55 Stamina).",
+  },
+  {
+    out: "mushroom-stew",
+    needs: { "wild-mushroom": 1, potato: 1 },
+    stamina: 70,
+    desc: "Hearty mountain morel and potato stew (+70 Stamina).",
+  },
+  {
+    out: "herb-baked-fish",
+    needs: { "fish-small": 1, turnip: 1 },
+    stamina: 80,
+    desc: "Crisp pan-baked creek fish with tender turnips (+80 Stamina).",
+  },
+  {
+    out: "country-bread",
+    needs: { carrot: 1, egg: 1 },
+    stamina: 30,
+    desc: "Warm rustic loaf baked with sweet carrots (+30 Stamina).",
+  },
+  {
+    out: "honey-muffin",
+    needs: { corn: 1, egg: 1 },
+    stamina: 50,
+    desc: "Sweet golden cornmeal muffin (+50 Stamina).",
+  },
+  {
+    out: "berry-tart",
+    needs: { strawberry: 2, egg: 1 },
+    stamina: 90,
+    desc: "Glazed strawberry tart on crisp pastry (+90 Stamina).",
+  },
+  {
+    out: "apple-cider",
+    needs: { radish: 2, "flower-pink": 1 },
+    stamina: 45,
+    desc: "Spiced valley brew infused with blossoms (+45 Stamina).",
+  },
+];
 
 export interface CraftRecipe {
   out: string;
@@ -333,6 +499,13 @@ export function mineRockHp(floor: number, variant: MineNodeVariant = "rock"): nu
   return base;
 }
 
+export function mineSwingStaminaCost(floor: number, hammerTier: number, variant: MineNodeVariant = "rock"): number {
+  return Math.max(
+    1,
+    Math.min(8, Math.ceil(mineRockHp(floor, variant) / (TOOL_POWER[Math.max(0, Math.min(TOOL_POWER.length - 1, hammerTier))] || 1)))
+  );
+}
+
 export function mineStoneYield(floor: number): number {
   return floor >= 15 ? 2 : 1;
 }
@@ -345,6 +518,8 @@ export const MINE_TABLES: Array<[number, Record<string, number>]> = [
   [10, { stone: 78, "ore-bronze": 6, "ore-silver": 9, "ore-gold": 5.5, "ore-platinum": 1.5 }],
   [15, { stone: 76, "ore-silver": 8, "ore-gold": 9, "ore-platinum": 5.5, diamond: 1.5 }],
   [20, { stone: 74, "ore-silver": 5, "ore-gold": 9, "ore-platinum": 9, diamond: 3 }],
+  [25, { stone: 70, "ore-silver": 4, "ore-gold": 10, "ore-platinum": 11, diamond: 5 }],
+  [30, { stone: 65, "ore-gold": 11, "ore-platinum": 15, diamond: 9 }],
 ];
 
 function pickWeighted(table: Record<string, number>, roll: number, fallback: string): string {
@@ -361,11 +536,22 @@ export function mineDrop(floor: number, roll: number): string {
   return pickWeighted(MINE_TABLES.filter(([min]) => floor >= min).pop()![1], roll, "stone");
 }
 
-export function rollMineBreakDrops(floor: number, roll: number): { stoneQty: number; bonusItemId: string | null } {
+export function rollMineBreakDrops(
+  floor: number,
+  roll: number,
+  variant: MineNodeVariant = "rock"
+): { stoneQty: number; bonusItemId: string | null } {
   const f = Math.max(1, Math.min(MINE_MAX_FLOOR, Math.floor(floor || 1)));
-  const picked = mineDrop(f, roll);
+  const clampedRoll = Math.max(0, Math.min(0.999999, roll));
+  const boostedRoll =
+    variant === "crystal"
+      ? Math.min(0.999999, clampedRoll + 0.28)
+      : variant === "dense"
+      ? Math.min(0.999999, clampedRoll + 0.14)
+      : clampedRoll;
+  const picked = mineDrop(f, boostedRoll);
   return {
-    stoneQty: mineStoneYield(f),
+    stoneQty: mineStoneYield(f) + (variant === "crystal" ? 1 : 0),
     bonusItemId: picked === "stone" ? null : picked,
   };
 }

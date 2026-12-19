@@ -1,18 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import {
   BAG_TIERS,
+  COOKING_RECIPES,
   CRAFTS,
   CROPS,
   ITEMS,
+  LIVESTOCK_CAPS,
   MINE_ELEVATOR_FLOORS,
   MINE_MAX_FLOOR,
+  SEASON_NAMES,
   SEED_ORDER,
+  WEEKDAYS,
   bagCount,
   craftReady,
+  legacyBirthdayToSeasonal,
   mineDepthInfo,
   mineNextCheckpoint,
   mineRockHp,
 } from "@hearthroot/shared";
+import {
+  FEEDER_META,
+  getAnimalHungerStage,
+  penForAnimalKind,
+  type FeederPenId,
+} from "../../engine/animalFeeding.js";
 import {
   categorizeBagItem,
   describeBagItem,
@@ -144,10 +155,10 @@ export function SettingsModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Settings and Field Guide" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>⚙ Settings &amp; Field Guide</span>
-          <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
             ✕
           </button>
         </div>
@@ -270,7 +281,12 @@ export function BagModal({ snap }: { snap: HudSnapshot }) {
   const [category, setCategory] = useState<BagCategory>("all");
   const [selectedSlotIdx, setSelectedSlotIdx] = useState(0);
 
-  if (snap.activeModal !== "bag") return null;
+  useEffect(() => {
+    if (snap.activeModal === "workbench") setTab("workbench");
+    else if (snap.activeModal === "bag") setTab("bag");
+  }, [snap.activeModal]);
+
+  if (snap.activeModal !== "bag" && snap.activeModal !== "workbench") return null;
 
   const bagState = { tier: snap.bagTier, slots: snap.bagSlots };
   const counters = { wood: snap.wood, stone: snap.stone, fodder: snap.fodder };
@@ -292,12 +308,12 @@ export function BagModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
-      <div className="modal-panel" style={{ width: "min(820px, 95vw)" }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Rucksack and Workbench" style={{ width: "min(820px, 95vw)" }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>
             🎒 Rucksack ({snap.bagSlots.length}/{snap.bagCap}) — {BAG_TIERS[snap.bagTier]?.name}
           </span>
-          <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
             ✕
           </button>
         </div>
@@ -510,6 +526,8 @@ export function FriendsModal({ snap }: { snap: HudSnapshot }) {
   if (snap.activeModal !== "friends") return null;
   const legacy = getLegacy();
 
+  const locById = new Map((snap.npcLocations ?? []).map((n) => [n.id, n]));
+
   const list = legacy.CHARACTERS.filter((c) => {
     if (filter === "love") return Boolean(c.romanceable);
     if (filter === "town") return !c.romanceable;
@@ -518,10 +536,10 @@ export function FriendsModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Brindlewick Villagers" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>💛 Brindlewick Villagers ({list.length})</span>
-          <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
             ✕
           </button>
         </div>
@@ -542,19 +560,44 @@ export function FriendsModal({ snap }: { snap: HudSnapshot }) {
               const pts = snap.hearts[c.id] || 0;
               const hearts = legacy.heartsOf ? legacy.heartsOf(pts) : Math.floor(pts / 100);
               const rel = snap.relationships[c.id];
+              const loc = locById.get(c.id);
+              const bday = loc
+                ? { season: loc.birthdaySeason, seasonDay: loc.birthdayDay }
+                : legacyBirthdayToSeasonal(c.birthday[0], c.birthday[1]);
+              const isSpouse = rel === "married" || snap.spouseId === c.id;
+              const isTodayBday = bday.season === snap.seasonIndex && bday.seasonDay === snap.seasonDay;
               return (
                 <div key={c.id} className="item-card" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                   <VillagerSpritePreview char={c} ready={snap.ready} scale={2} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 4 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
                       <strong>
                         {c.name}
-                        {rel === "married" ? " 💍" : rel === "dating" ? " ✦" : c.romanceable ? " ♡" : ""}
+                        {isSpouse ? " 💍" : rel === "dating" ? " ✦" : c.romanceable ? " ♡" : ""}
                       </strong>
                       <span style={{ color: "#c93b4b", fontWeight: 800, fontSize: 12 }}>♥ {hearts}/10</span>
                     </div>
-                    <div style={{ fontSize: 11.5, fontWeight: 700, color: "#6a4e39" }}>{c.role}</div>
-                    <div style={{ fontSize: 11, color: "#523a29", marginTop: 2 }}>{c.hint}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 1 }}>
+                      <span style={{ fontSize: 11.5, fontWeight: 700, color: "#6a4e39" }}>{c.role}</span>
+                      {isSpouse && <span className="friend-spouse-badge">💍 Spouse</span>}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 5, flexWrap: "wrap", marginTop: 4 }}>
+                      <span className={`friend-bday-pill ${isTodayBday ? "today" : ""}`}>
+                        🎂 {SEASON_NAMES[bday.season]} Day {bday.seasonDay}
+                        {isTodayBday ? " · Today!" : ""}
+                      </span>
+                      {loc && (
+                        <button
+                          type="button"
+                          className="friend-loc-pill"
+                          onClick={() => gameRuntime.setModal("worldmap")}
+                          title={`Currently in ${loc.zoneLabel} — click to open World Map`}
+                        >
+                          📍 {loc.zoneLabel}
+                        </button>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 11, color: "#523a29", marginTop: 3 }}>{c.hint}</div>
                   </div>
                 </div>
               );
@@ -579,11 +622,11 @@ export function CharCreatorModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop">
-      <div className="modal-panel" style={{ width: "min(500px, 94vw)" }}>
+      <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Farmer Appearance and Name" style={{ width: "min(500px, 94vw)" }}>
         <div className="modal-header">
           <span>🌾 Welcome to Wickstead Hollow</span>
           {!snap.needsCharCreator && (
-            <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+            <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
               ✕
             </button>
           )}
@@ -647,7 +690,7 @@ export function CharCreatorModal({ snap }: { snap: HudSnapshot }) {
           <div>
             <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 6 }}>Outfit Palette</div>
             <div className="tab-row">
-              {["Hearthcroft Classic", "Autumn Flannel", "Mineral Town"].map((label, idx) => (
+              {["Hearthcroft Classic", "Autumn Flannel", "Classic Meadow"].map((label, idx) => (
                 <button
                   key={label}
                   className={`tab-btn ${snap.outfitIdx === idx ? "active" : ""}`}
@@ -684,10 +727,10 @@ export function SleepModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
-      <div className="modal-panel" style={{ width: "min(400px, 92vw)" }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Rest in Your Bed" style={{ width: "min(400px, 92vw)" }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>🛏 Rest in Your Bed</span>
-          <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
             ✕
           </button>
         </div>
@@ -715,10 +758,10 @@ export function MineElevatorModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
-      <div className="modal-panel" style={{ width: "min(520px, 94vw)" }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel" role="dialog" aria-modal="true" aria-label="Old Mine Elevator" style={{ width: "min(520px, 94vw)" }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>🛗 Old Mine Elevator</span>
-          <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
             ✕
           </button>
         </div>
@@ -762,6 +805,716 @@ export function MineElevatorModal({ snap }: { snap: HudSnapshot }) {
 
           <div style={{ fontSize: 12, color: "#6a4e39" }}>
             Reach deeper floors via cave ladders to permanently unlock elevator checkpoints every 5 floors (B5, B10, B15, B20, B25).
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const ANIMAL_KIND_META: Record<
+  "cow" | "chicken" | "pig" | "horse",
+  { icon: string; label: string; produceLabel: string }
+> = {
+  cow: { icon: "🐄", label: "Dairy Cow", produceLabel: "Milk Ready" },
+  chicken: { icon: "🐔", label: "Laying Hen", produceLabel: "Egg Ready" },
+  pig: { icon: "🐖", label: "Truffle Pig", produceLabel: "Truffle Ready" },
+  horse: { icon: "🐴", label: "Ranch Horse", produceLabel: "Mount Ready" },
+};
+
+const LIVESTOCK_PEN_ORDER: readonly FeederPenId[] = ["barn", "coop", "pigpen", "ranch"];
+
+export function CookingModal({ snap }: { snap: HudSnapshot }) {
+  if (snap.activeModal !== "cooking") return null;
+
+  const bagState = { tier: snap.bagTier, slots: snap.bagSlots };
+  const teaReady =
+    "kitchenTeaReady" in snap
+      ? Boolean((snap as HudSnapshot & { kitchenTeaReady?: boolean }).kitchenTeaReady)
+      : true;
+
+  return (
+    <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
+      <div
+        className="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Farmhouse Kitchen"
+        style={{ width: "min(760px, 95vw)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <span>🍳 Farmhouse Kitchen</span>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
+            ✕
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <div className="cooking-tea-banner">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <strong>🍵 Daily Homestead Herbal Tea (+20 STA)</strong>
+              <div style={{ fontSize: 12, color: "#5c4028", marginTop: 2 }}>
+                Simmer a warm kettle of meadow tea once per UTC day without using bag ingredients.
+              </div>
+            </div>
+            <button
+              type="button"
+              className="hud-btn primary"
+              disabled={!teaReady}
+              onClick={() => gameRuntime.drinkCottageTea()}
+            >
+              {teaReady ? "Brew Cottage Tea (+20 STA)" : "Brewed Today ✓"}
+            </button>
+          </div>
+
+          <div className="card-grid">
+            {COOKING_RECIPES.map((recipe) => {
+              const label = ITEMS[recipe.out]?.label || recipe.out;
+              const owned = bagCount(bagState, recipe.out);
+              const canCook = Object.entries(recipe.needs).every(
+                ([id, need]) => bagCount(bagState, id) >= need
+              );
+              return (
+                <div key={recipe.out} className={`item-card cooking-card ${canCook ? "craft-ready" : ""}`}>
+                  <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                    <div className="bag-inspector-icon" style={{ width: 42, height: 42 }}>
+                      <SpriteIcon itemId={recipe.out} size={28} ready={snap.ready} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                        <strong>{label}</strong>
+                        <span className="stamina-pill">+{recipe.stamina} STA</span>
+                      </div>
+                      <div style={{ fontSize: 11.5, color: "#6a4e39", marginTop: 2 }}>{recipe.desc}</div>
+                      {owned > 0 && (
+                        <div style={{ fontSize: 11, fontWeight: 800, color: "#4e3623", marginTop: 2 }}>
+                          In Bag: ×{owned}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="recipe-ings">
+                    {Object.entries(recipe.needs).map(([id, need]) => {
+                      const have = bagCount(bagState, id);
+                      const ok = have >= need;
+                      const ingLabel = ITEMS[id]?.label || CROPS[id]?.name || id;
+                      return (
+                        <span key={id} className={`ing-chip ${ok ? "ok" : "miss"}`}>
+                          <SpriteIcon itemId={id} size={13} ready={snap.ready} />
+                          <span>
+                            {ingLabel}: {have}/{need}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="hud-btn primary"
+                    disabled={!canCook}
+                    onClick={() => void gameRuntime.cookRecipe(recipe.out)}
+                  >
+                    {canCook ? "Cook" : "Missing Ingredients"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function LivestockModal({ snap }: { snap: HudSnapshot }) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState("");
+  const [confirmRehomeId, setConfirmRehomeId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (snap.activeModal !== "livestock") {
+      setEditingId(null);
+      setConfirmRehomeId(null);
+    }
+  }, [snap.activeModal]);
+
+  if (snap.activeModal !== "livestock") return null;
+
+  const countsByPen: Record<FeederPenId, number> = { barn: 0, coop: 0, pigpen: 0, ranch: 0 };
+  for (const a of snap.livestockList) {
+    countsByPen[penForAnimalKind(a.kind)] += 1;
+  }
+  const medicineCount = snap.bagSlots.reduce(
+    (n, s) => n + (s.id === "animal-medicine" ? s.qty : 0),
+    0
+  );
+
+  const submitRename = (animalId: string) => {
+    const trimmed = draftName.trim();
+    if (trimmed) {
+      gameRuntime.renameAnimal(animalId, trimmed);
+    }
+    setEditingId(null);
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
+      <div
+        className="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Homestead Livestock"
+        style={{ width: "min(780px, 95vw)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <span>🐾 Homestead Livestock ({snap.livestockList.length})</span>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
+            ✕
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <div className="livestock-caps-row">
+            {LIVESTOCK_PEN_ORDER.map((pen) => {
+              const count = countsByPen[pen];
+              const cap = LIVESTOCK_CAPS[pen];
+              const full = count >= cap;
+              return (
+                <span key={pen} className={`livestock-cap-pill ${full ? "full" : ""}`}>
+                  <span>{FEEDER_META[pen].buildingName}:</span>
+                  <b>
+                    {count}/{cap}
+                  </b>
+                  <span style={{ opacity: 0.78 }}>· Trough {snap.feeders[pen]}/12</span>
+                </span>
+              );
+            })}
+          </div>
+
+          {snap.livestockList.length === 0 ? (
+            <div className="item-card" style={{ textAlign: "center", padding: 18 }}>
+              <strong>No animals on your homestead yet.</strong>
+              <span style={{ fontSize: 12.5, color: "#6a4e39" }}>
+                Visit Maple&apos;s Poultry &amp; Livestock Shop in Brindlewick to adopt hens, cows, pigs, or a ranch horse.
+              </span>
+            </div>
+          ) : (
+            <div className="livestock-list">
+              {snap.livestockList.map((a) => {
+                const pen = penForAnimalKind(a.kind);
+                const meta = ANIMAL_KIND_META[a.kind];
+                const stage = getAnimalHungerStage(a);
+                const hearts = Math.max(0, Math.min(10, Math.round(a.affection)));
+                const isEditing = editingId === a.id;
+                const isConfirmingRehome = confirmRehomeId === a.id;
+                const needsCare = !a.fedToday || a.daysUnfed > 0;
+
+                const fedBadgeText =
+                  stage === "fed"
+                    ? "Fed Today ✓"
+                    : stage === "starving"
+                    ? `Starving (${a.daysUnfed}d unfed)`
+                    : stage === "sick"
+                    ? `Weak (${a.daysUnfed}d unfed)`
+                    : `Hungry (${a.daysUnfed}d unfed)`;
+
+                return (
+                  <div key={a.id} className={`livestock-row stage-${stage}`}>
+                    <div className="livestock-row-main">
+                      <div className="livestock-kind-badge" aria-hidden="true">
+                        {meta.icon}
+                      </div>
+
+                      <div className="livestock-row-info">
+                        {isEditing ? (
+                          <div className="livestock-rename-form">
+                            <input
+                              className="field-input"
+                              style={{ maxWidth: 190, padding: "4px 8px", fontSize: 12.5 }}
+                              value={draftName}
+                              maxLength={18}
+                              autoFocus
+                              aria-label={`New name for ${a.name}`}
+                              onChange={(e) => setDraftName(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") submitRename(a.id);
+                                if (e.key === "Escape") setEditingId(null);
+                              }}
+                            />
+                            <button type="button" className="hud-btn primary" onClick={() => submitRename(a.id)}>
+                              Save
+                            </button>
+                            <button type="button" className="hud-btn" onClick={() => setEditingId(null)}>
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="livestock-name-line">
+                            <strong>{a.name}</strong>
+                            <span className="livestock-species-tag">{meta.label}</span>
+                            <span className="livestock-zone-tag">{FEEDER_META[pen].buildingName}</span>
+                          </div>
+                        )}
+
+                        <div className="livestock-stats-line">
+                          <span className="livestock-hearts" title={`Affection: ${hearts}/10`}>
+                            {"♥".repeat(hearts)}
+                            <span className="hearts-dim">{"♡".repeat(10 - hearts)}</span>
+                            <span className="livestock-hearts-num"> {hearts}/10</span>
+                          </span>
+
+                          <span className={`livestock-status-badge ${stage}`}>{fedBadgeText}</span>
+
+                          {a.kind !== "horse" && (
+                            <span className={`livestock-produce-badge ${a.produceReady ? "ready" : "done"}`}>
+                              {a.produceReady ? `✨ ${meta.produceLabel}` : "Collected Today"}
+                            </span>
+                          )}
+
+                          {a.brushed && (
+                            <span className="livestock-brushed-badge" title="Brushed today (+affection)">
+                              ✨ Brushed
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="livestock-row-actions">
+                      {!a.brushed && (
+                        <button
+                          type="button"
+                          className="hud-btn livestock-care-btn brush"
+                          onClick={() => gameRuntime.brushAnimal(a.id)}
+                          title="Brush animal to boost affection today"
+                        >
+                          🪥 Brush
+                        </button>
+                      )}
+
+                      {needsCare && (
+                        <button
+                          type="button"
+                          className="hud-btn livestock-care-btn cure"
+                          disabled={medicineCount === 0}
+                          onClick={() => gameRuntime.treatAnimal(a.id)}
+                          title={
+                            medicineCount === 0
+                              ? "Buy Animal Tonic (150 G) at Brindlewick Clinic"
+                              : `Give Animal Tonic to restore ${a.name}'s health`
+                          }
+                        >
+                          💊 Cure / Tonic (×{medicineCount})
+                        </button>
+                      )}
+
+                      {!isEditing && (
+                        <button
+                          type="button"
+                          className="hud-btn"
+                          onClick={() => {
+                            setConfirmRehomeId(null);
+                            setEditingId(a.id);
+                            setDraftName(a.name);
+                          }}
+                        >
+                          Rename
+                        </button>
+                      )}
+
+                      {isConfirmingRehome ? (
+                        <div className="livestock-rehome-confirm">
+                          <span style={{ fontSize: 11.5, fontWeight: 800, color: "#8f2720" }}>Rehome {a.name}?</span>
+                          <button
+                            type="button"
+                            className="hud-btn danger"
+                            onClick={() => {
+                              gameRuntime.rehomeAnimal(a.id);
+                              setConfirmRehomeId(null);
+                            }}
+                          >
+                            Confirm
+                          </button>
+                          <button type="button" className="hud-btn" onClick={() => setConfirmRehomeId(null)}>
+                            Keep
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="hud-btn danger-outline"
+                          onClick={() => {
+                            setEditingId(null);
+                            setConfirmRehomeId(a.id);
+                          }}
+                        >
+                          Rehome
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type WorldRegionId = "farm" | "town" | "forest" | "mountain" | "harbor" | "mine";
+
+interface WorldRegionMeta {
+  id: WorldRegionId;
+  label: string;
+  icon: string;
+  subtitle: string;
+}
+
+const WORLD_REGIONS: readonly WorldRegionMeta[] = [
+  { id: "forest", label: "Pinewood Forest", icon: "🌲", subtitle: "Lumber Woods & Stargazer" },
+  { id: "mountain", label: "Summit Ridge", icon: "⛰️", subtitle: "Hot Spring & Alpine Pass" },
+  { id: "mine", label: "Brindlewick Mine", icon: "⛏️", subtitle: "25-Floor Cavern & Ore" },
+  { id: "farm", label: "Wickstead Farm", icon: "🌾", subtitle: "Homestead, Barn & Fields" },
+  { id: "town", label: "Brindlewick Plaza", icon: "🏘️", subtitle: "Shops, Forge, Inn & Hall" },
+  { id: "harbor", label: "Anchor's Cove Harbor", icon: "⚓", subtitle: "Pier, Boathouse & Sea" },
+];
+
+function regionOfZone(zoneId: string): WorldRegionId {
+  if (
+    zoneId === "farm" ||
+    zoneId === "farmhouse_basement" ||
+    zoneId.startsWith("int_farm") ||
+    zoneId === "int_barn" ||
+    zoneId === "int_coop" ||
+    zoneId === "int_pigpen" ||
+    zoneId === "int_stable" ||
+    zoneId === "int_ranch"
+  ) {
+    return "farm";
+  }
+  if (zoneId === "forest" || zoneId === "int_stargazer") return "forest";
+  if (zoneId === "mountain") return "mountain";
+  if (zoneId === "mine") return "mine";
+  if (zoneId === "harbor" || zoneId === "int_boathouse" || zoneId === "int_garrick") return "harbor";
+  return "town";
+}
+
+export function WorldMapModal({ snap }: { snap: HudSnapshot }) {
+  const [selectedRegion, setSelectedRegion] = useState<WorldRegionId | "all">("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (snap.activeModal !== "worldmap") {
+      setSelectedRegion("all");
+      setSearchQuery("");
+    }
+  }, [snap.activeModal]);
+
+  if (snap.activeModal !== "worldmap") return null;
+
+  const npcs = snap.npcLocations ?? [];
+  const playerRegion = regionOfZone(snap.zoneId);
+  const countsByRegion: Record<WorldRegionId, number> = {
+    farm: 0,
+    town: 0,
+    forest: 0,
+    mountain: 0,
+    harbor: 0,
+    mine: 0,
+  };
+  for (const npc of npcs) {
+    countsByRegion[regionOfZone(npc.zoneId)] += 1;
+  }
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredNpcs = npcs.filter((npc) => {
+    if (selectedRegion !== "all" && regionOfZone(npc.zoneId) !== selectedRegion) return false;
+    if (!normalizedQuery) return true;
+    return (
+      npc.name.toLowerCase().includes(normalizedQuery) ||
+      npc.role.toLowerCase().includes(normalizedQuery) ||
+      npc.zoneLabel.toLowerCase().includes(normalizedQuery) ||
+      npc.zoneId.toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const activeRegionLabel =
+    selectedRegion === "all"
+      ? "All Regions"
+      : WORLD_REGIONS.find((r) => r.id === selectedRegion)?.label ?? selectedRegion;
+
+  return (
+    <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
+      <div
+        className="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Wickstead Hollow World Map"
+        style={{ width: "min(820px, 95vw)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <span>🗺️ Wickstead Hollow — World Map &amp; Villager Locator</span>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
+            ✕
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <div className="worldmap-location-banner">
+            <span>
+              📍 Current Position: <b>{snap.zoneName}</b>
+              {snap.isInterior ? ` (${WORLD_REGIONS.find((r) => r.id === playerRegion)?.label ?? playerRegion})` : ""}
+            </span>
+            <span style={{ fontSize: 12, color: "#6a4e39" }}>
+              Click any region below to filter the Villager Locator
+            </span>
+          </div>
+
+          <div className="worldmap-grid">
+            {WORLD_REGIONS.map((region) => {
+              const isCurrent = region.id === playerRegion;
+              const isSelected = selectedRegion === region.id;
+              const npcCount = countsByRegion[region.id];
+              return (
+                <button
+                  key={region.id}
+                  type="button"
+                  className={`worldmap-node region-${region.id} ${isCurrent ? "current" : ""} ${isSelected ? "selected" : ""}`}
+                  onClick={() => setSelectedRegion((prev) => (prev === region.id ? "all" : region.id))}
+                >
+                  <div className="worldmap-node-top">
+                    <span className="worldmap-node-title">
+                      {region.icon} {region.label}
+                    </span>
+                    <span className="worldmap-npc-count" title={`${npcCount} villager(s) currently here`}>
+                      👥 {npcCount}
+                    </span>
+                  </div>
+                  <div className="worldmap-node-sub">{region.subtitle}</div>
+                  {isCurrent && <span className="worldmap-here-badge">🧭 You are here</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="npc-locator-controls">
+            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className={`tab-btn ${selectedRegion === "all" ? "active" : ""}`}
+                onClick={() => setSelectedRegion("all")}
+              >
+                All Regions ({npcs.length})
+              </button>
+              {selectedRegion !== "all" && (
+                <span className="worldmap-filter-tag">
+                  Showing: <b>{activeRegionLabel}</b> ({filteredNpcs.length})
+                </span>
+              )}
+            </div>
+            <input
+              type="search"
+              className="field-input worldmap-search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search villager by name, role, or zone…"
+              aria-label="Search villagers by name, role, or zone"
+            />
+          </div>
+
+          <div className="npc-locator-list">
+            {filteredNpcs.length === 0 ? (
+              <div className="item-card" style={{ textAlign: "center", padding: 14 }}>
+                <strong>No villagers found in {activeRegionLabel}.</strong>
+                <span style={{ fontSize: 12, color: "#6a4e39" }}>
+                  Try selecting &quot;All Regions&quot; or clearing your search filter.
+                </span>
+              </div>
+            ) : (
+              filteredNpcs.map((npc) => {
+                const inPlayerRegion = regionOfZone(npc.zoneId) === playerRegion;
+                const isTodayBday =
+                  npc.birthdaySeason === snap.seasonIndex && npc.birthdayDay === snap.seasonDay;
+                return (
+                  <div key={npc.id} className={`npc-locator-row ${inPlayerRegion ? "nearby" : ""}`}>
+                    <div className="npc-locator-main">
+                      <div className="npc-locator-name-line">
+                        <strong>{npc.name}</strong>
+                        <span className="npc-locator-role">{npc.role}</span>
+                        {npc.relationship === "married" && (
+                          <span className="npc-rel-badge married">💍 Married</span>
+                        )}
+                        {npc.relationship === "dating" && (
+                          <span className="npc-rel-badge dating">♥ Dating</span>
+                        )}
+                      </div>
+                      <div className="npc-locator-meta">
+                        <span className={`npc-zone-chip ${inPlayerRegion ? "nearby" : ""}`}>
+                          📍 {npc.zoneLabel}
+                        </span>
+                        <span className={`npc-bday-chip ${isTodayBday ? "today" : ""}`}>
+                          🎂 {SEASON_NAMES[npc.birthdaySeason]} Day {npc.birthdayDay}
+                          {isTodayBday ? " · Today!" : ""}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="npc-locator-hearts" title={`Friendship: ${npc.hearts}/10 hearts`}>
+                      ♥ {npc.hearts}/10
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const SEASON_ICONS = ["🌱", "☀️", "🍂", "❄️"] as const;
+
+export function CalendarModal({ snap }: { snap: HudSnapshot }) {
+  const isOpen = snap.activeModal === "calendar";
+  const cal = isOpen ? gameRuntime.getCalendarData() : null;
+  const [tabSeason, setTabSeason] = useState<number>(snap.seasonIndex);
+
+  useEffect(() => {
+    if (isOpen && cal) {
+      setTabSeason(cal.season);
+    }
+  }, [isOpen, cal?.season]);
+
+  if (!isOpen || !cal) return null;
+
+  const isCurrentSeasonTab = tabSeason === cal.season;
+  const seasonBirthdaysCount = cal.villagers.filter((v) => v.birthdaySeason === tabSeason).length;
+
+  return (
+    <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
+      <div
+        className="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Season Calendar and Almanac"
+        style={{ width: "min(860px, 96vw)" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="modal-header">
+          <span>
+            📅 Wickstead Hollow Almanac — Year {cal.year} · {SEASON_NAMES[cal.season]} Day {cal.seasonDay}/7
+          </span>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
+            ✕
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <div className="calendar-tabs">
+            {SEASON_NAMES.map((sName, idx) => {
+              const active = tabSeason === idx;
+              const isNow = cal.season === idx;
+              return (
+                <button
+                  key={sName}
+                  type="button"
+                  className={`tab-btn ${active ? "active" : ""}`}
+                  onClick={() => setTabSeason(idx)}
+                >
+                  {SEASON_ICONS[idx]} {sName}
+                  {isNow ? " (Now)" : ""}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="calendar-almanac-bar">
+            <span>
+              <b>{SEASON_NAMES[tabSeason]}</b> · {seasonBirthdaysCount} Villager Birthday
+              {seasonBirthdaysCount === 1 ? "" : "s"}
+            </span>
+            <span>
+              {isCurrentSeasonTab
+                ? `Next Season in ${snap.seasonCountdown} (Sun 00:00 UTC)`
+                : "Global weekly cycle: Sun (Day 1) → Sat (Day 7)"}
+            </span>
+          </div>
+
+          <div className="calendar-week-grid">
+            {[1, 2, 3, 4, 5, 6, 7].map((day) => {
+              const weekday = WEEKDAYS[day - 1] ?? `D${day}`;
+              const isToday = isCurrentSeasonTab && day === cal.seasonDay;
+              const isRain = isCurrentSeasonTab && cal.rainDays.includes(day);
+              const weatherBadge = isCurrentSeasonTab
+                ? isRain
+                  ? tabSeason === 3
+                    ? "❄️ Snow"
+                    : "🌧️ Rain"
+                  : "☀️ Clear"
+                : null;
+              const dayBirthdays = cal.villagers.filter(
+                (v) => v.birthdaySeason === tabSeason && v.birthdayDay === day
+              );
+
+              return (
+                <div key={day} className={`calendar-day-cell ${isToday ? "cal-today" : ""}`}>
+                  <div className="calendar-day-head">
+                    <span className="calendar-day-num">
+                      {weekday} · D{day}
+                    </span>
+                    {isToday && <span className="cal-today-badge">TODAY</span>}
+                  </div>
+
+                  {weatherBadge && <div className="cal-weather-line">{weatherBadge}</div>}
+
+                  <div className="cal-day-events">
+                    {day === 1 && (
+                      <div
+                        className="cal-event-tag grace"
+                        title="Monday/Sunday 24h Frost Grace Window — finish harvesting last season's crops"
+                      >
+                        🌱 Grace Day
+                      </div>
+                    )}
+                    {day === cal.harvestMoonDay && (
+                      <div className="cal-event-tag moon" title="+25% Crop Growth · Rare Fish">
+                        <span>🌕 Harvest Moon</span>
+                        <span className="cal-event-sub">+25% Crop Growth · Rare Fish</span>
+                      </div>
+                    )}
+                    {day === cal.festivalDay && (
+                      <div className="cal-event-tag festival" title="+25% Friendship · +5 SP">
+                        <span>🎉 Harvest Festival</span>
+                        <span className="cal-event-sub">+25% Friendship · +5 SP</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="cal-day-bdays">
+                    {dayBirthdays.map((v) => (
+                      <div
+                        key={v.id}
+                        className="cal-bday-chip"
+                        title={`${v.name} (${v.role}) — ♥ ${v.hearts}/10`}
+                      >
+                        <span className="cal-bday-name">
+                          🎂 {v.name}
+                          {v.relationship === "married" ? " 💍" : v.relationship === "dating" ? " ♥" : ""}
+                        </span>
+                        <span className="cal-bday-hearts">♥ {v.hearts}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

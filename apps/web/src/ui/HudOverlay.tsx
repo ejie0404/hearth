@@ -1,5 +1,8 @@
+import { memo } from "react";
 import {
   CROPS,
+  HOUSE_WELL_RESTED_MAX_STAMINA,
+  HOUSE_WELL_RESTED_TIER,
   ITEMS,
   MINE_MAX_FLOOR,
   TIER_COLORS,
@@ -28,11 +31,23 @@ function formatHearth(base: string): string {
   return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
 
-export function HudOverlay({ snap }: { snap: HudSnapshot }) {
+function aggregateBagItems(
+  slots: HudSnapshot["bagSlots"],
+  predicate: (id: string) => boolean
+): Array<{ id: string; qty: number }> {
+  const totals = new Map<string, number>();
+  for (const slot of slots) {
+    if (!slot.id || slot.qty <= 0 || !predicate(slot.id)) continue;
+    totals.set(slot.id, (totals.get(slot.id) ?? 0) + slot.qty);
+  }
+  return Array.from(totals, ([id, qty]) => ({ id, qty }));
+}
+
+export const HudOverlay = memo(function HudOverlay({ snap }: { snap: HudSnapshot }) {
   const staminaPct = Math.max(0, Math.min(100, (snap.stamina / snap.maxStamina) * 100));
   const waterPct = Math.max(0, Math.min(100, (snap.water / snap.waterCap) * 100));
-  const ownedSeeds = snap.bagSlots.filter((b) => b.id.startsWith("seed:"));
-  const quickItems = snap.bagSlots.filter((b) => !b.id.startsWith("seed:")).slice(0, 3);
+  const ownedSeeds = aggregateBagItems(snap.bagSlots, (id) => id.startsWith("seed:"));
+  const quickItems = aggregateBagItems(snap.bagSlots, (id) => !id.startsWith("seed:")).slice(0, 3);
   const selectedSeedQty = ownedSeeds.reduce((n, b) => (b.id === `seed:${snap.selectedSeed}` ? n + b.qty : n), 0);
   const heldDef = snap.heldItemId ? ITEMS[snap.heldItemId] : null;
   const heldQty = snap.heldItemId
@@ -74,12 +89,39 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
             </span>
           </div>
           <div className="hud-meta-row">
-            <span>
-              {snap.seasonName} Y{snap.year} · {snap.weekdayName.slice(0, 3)}
-            </span>
+            <button
+              type="button"
+              className="calendar-pill"
+              onClick={() => gameRuntime.setModal("calendar")}
+              title="Open Season Calendar (C)"
+            >
+              📅 {snap.seasonName} D{snap.seasonDay}/7 Y{snap.year} · {snap.weekdayName.slice(0, 3)}
+            </button>
             <span>· {snap.weather}</span>
             <span>· Next Sun: {snap.seasonCountdown}</span>
           </div>
+          {(snap.weeklyEvent?.kind || (snap.todayBirthdays?.length ?? 0) > 0) && (
+            <div className="hud-events-row">
+              {snap.weeklyEvent?.kind && (
+                <span
+                  className={`event-badge kind-${snap.weeklyEvent.kind}`}
+                  title={snap.weeklyEvent.description}
+                >
+                  {snap.weeklyEvent.shortLabel}
+                </span>
+              )}
+              {snap.todayBirthdays && snap.todayBirthdays.length > 0 && (
+                <button
+                  type="button"
+                  className="bday-pill"
+                  onClick={() => gameRuntime.setModal("calendar")}
+                  title="Today's Villager Birthday — Open Season Calendar (C)"
+                >
+                  🎂 {snap.todayBirthdays.map((b) => b.name).join(", ")}
+                </button>
+              )}
+            </div>
+          )}
           {snap.accessibleFarms.length > 1 && (
             <div style={{ marginTop: 5 }}>
               <select
@@ -107,6 +149,26 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
                 {Math.round(snap.stamina)}/{snap.maxStamina}
               </span>
             </div>
+            {(snap.wellRested || snap.echoHarvestActive) && (
+              <div className="well-rested-row">
+                {snap.wellRested && (
+                  <span
+                    className="well-rested-badge"
+                    title={`Hearth Comfort (Tier ${HOUSE_WELL_RESTED_TIER}+ Homestead): Max Stamina boosted to ${HOUSE_WELL_RESTED_MAX_STAMINA}`}
+                  >
+                    🔥 Well-Rested · {HOUSE_WELL_RESTED_MAX_STAMINA} Max STA
+                  </span>
+                )}
+                {snap.echoHarvestActive && (
+                  <span
+                    className="echo-badge"
+                    title="Grand Estate (Tier 4): +25% Echo Harvest bonus crop chance & Trophy Alcove unlocked"
+                  >
+                    ✨ Echo Harvest
+                  </span>
+                )}
+              </div>
+            )}
             <div className="bar-line">
               <span style={{ width: 52 }}>Water</span>
               <div className="bar-track">
@@ -119,7 +181,15 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
             {livestock.total > 0 && (
               <div className="livestock-hud-row" title={livestockTitle}>
                 <span className="livestock-fodder-tag">🌾 Fodder: {snap.fodder}</span>
-                <span className={`livestock-pill ${livestockClass}`}>{livestockText}</span>
+                <button
+                  type="button"
+                  className={`livestock-pill ${livestockClass}`}
+                  onClick={() => gameRuntime.setModal("livestock")}
+                  aria-label="Open Homestead Livestock Manager"
+                  title={`${livestockTitle} — Click to manage livestock`}
+                >
+                  {livestockText}
+                </button>
               </div>
             )}
             {mineDepth && (
@@ -152,6 +222,35 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
             )}
           </div>
         </div>
+        {!snap.needsCharCreator &&
+          snap.checklist &&
+          !snap.checklist.dismissed &&
+          snap.checklist.steps.some((s) => !s.done) && (
+            <div className="checklist-card" role="region" aria-label="Homestead Guide">
+              <div className="checklist-head">
+                <span>📋 Homestead Guide</span>
+                <button
+                  type="button"
+                  className="checklist-close"
+                  aria-label="Dismiss Homestead Guide"
+                  title="Dismiss Homestead Guide"
+                  onClick={() => gameRuntime.dismissChecklist()}
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="checklist-steps">
+                {snap.checklist.steps.map((step) => (
+                  <div key={step.id} className={`checklist-row ${step.done ? "done" : ""}`}>
+                    <span className="checklist-mark" aria-hidden="true">
+                      {step.done ? "✓" : "○"}
+                    </span>
+                    <span>{step.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
       </div>
 
       <div className="hud-top-right">
@@ -182,6 +281,25 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
         <button className="hud-btn" onClick={() => gameRuntime.setModal("friends")}>
           💛 Friends
         </button>
+        <button
+          type="button"
+          className="hud-btn"
+          onClick={() => gameRuntime.setModal("worldmap")}
+          title="Open Wickstead Hollow Map & Villager Locator (N)"
+        >
+          🗺️ Map (N)
+        </button>
+        {(snap.hasHorse || snap.ridingHorse) && (
+          <button
+            type="button"
+            className={`hud-btn horse-btn ${snap.ridingHorse ? "active" : ""}`}
+            onClick={() => gameRuntime.toggleHorseMount()}
+            title={snap.ridingHorse ? "Dismount horse [H]" : "Mount your ranch horse [H]"}
+          >
+            {snap.ridingHorse ? "🐴 Dismount (H)" : "🐴 Ride (H)"}
+          </button>
+        )}
+
         <button className="hud-btn" onClick={() => gameRuntime.setModal("bag")}>
           🎒 Bag ({snap.bagSlots.length}/{snap.bagCap})
         </button>
@@ -348,4 +466,4 @@ export function HudOverlay({ snap }: { snap: HudSnapshot }) {
       </div>
     </>
   );
-}
+});

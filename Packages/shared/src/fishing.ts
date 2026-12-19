@@ -2,7 +2,7 @@
 // the action key while it's inside the lit zone to land that step, then the next step sweeps faster with a
 // narrower zone. Miss, or let the marker run past the zone, and the fish gets away. Rarer fish need more steps,
 // start faster and give smaller zones: the press window runs from ~310ms (first Creek Fish step) down to
-// ~45ms (last Golden Carp step).
+// ~82ms (last Golden Carp step).
 // The fish is rolled when it's hooked (the server does this online), so difficulty can depend on it. The server
 // can't see key presses, so it only checks the landing came no sooner than a perfect player could manage.
 
@@ -16,11 +16,11 @@ export const FISH_COMBO: Record<string, ComboRules> = {
   "fish-small": { steps: 3, sweepMs: 1300, zone: 0.24 },
   "fish-trout": { steps: 4, sweepMs: 1150, zone: 0.18 },
   "fish-bream": { steps: 5, sweepMs: 1000, zone: 0.14 },
-  "fish-gold": { steps: 6, sweepMs: 850, zone: 0.11 },
+  "fish-gold": { steps: 6, sweepMs: 960, zone: 0.132 },
 };
 
-export const COMBO_SPEEDUP = 0.92; // each step sweeps 8% faster...
-export const COMBO_SHRINK = 0.94; // ...with a 6% narrower zone
+export const COMBO_SPEEDUP = 0.95; // each step sweeps 5% faster...
+export const COMBO_SHRINK = 0.965; // ...with a 3.5% narrower zone
 export const COMBO_LEAD_IN_MS = 700; // after hooking, before the first sweep
 export const COMBO_STEP_GAP_MS = 250; // "Hit!" pause between steps
 const ZONE_EARLIEST = 0.35; // zones never start before this, so there's always time to react

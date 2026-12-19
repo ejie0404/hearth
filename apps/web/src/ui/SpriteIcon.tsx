@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { gameRuntime } from "../engine/gameRuntime.js";
 
 const FALLBACK_GLYPH: Record<string, string> = {
@@ -15,7 +15,18 @@ const FALLBACK_GLYPH: Record<string, string> = {
   fodder: "🌾",
 };
 
-export function SpriteIcon({
+interface LastDrawnSprite {
+  canvas: HTMLCanvasElement;
+  img: HTMLImageElement | HTMLCanvasElement;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  itemId: string;
+  size: number;
+}
+
+export const SpriteIcon = memo(function SpriteIcon({
   itemId,
   size = 24,
   ready = true,
@@ -27,18 +38,38 @@ export function SpriteIcon({
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  const lastDrawnRef = useRef<LastDrawnSprite | null>(null);
   const iconData = ready ? gameRuntime.getItemIconData(itemId) : null;
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || !iconData) return;
+    if (!canvas || !iconData) {
+      lastDrawnRef.current = null;
+      return;
+    }
+
+    const { img, frame } = iconData;
+    const prev = lastDrawnRef.current;
+    if (
+      prev &&
+      prev.canvas === canvas &&
+      prev.img === img &&
+      prev.x === frame.x &&
+      prev.y === frame.y &&
+      prev.w === frame.w &&
+      prev.h === frame.h &&
+      prev.itemId === itemId &&
+      prev.size === size
+    ) {
+      return;
+    }
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;
 
-    const { img, frame } = iconData;
     const scale = Math.min(canvas.width / frame.w, canvas.height / frame.h);
     const dw = Math.max(1, Math.round(frame.w * scale));
     const dh = Math.max(1, Math.round(frame.h * scale));
@@ -58,6 +89,17 @@ export function SpriteIcon({
       ctx.fillStyle = "#5aa846";
       ctx.fillRect(bx + 1, by + 1, Math.max(1, badgeSize - 2), Math.max(1, badgeSize - 2));
     }
+
+    lastDrawnRef.current = {
+      canvas,
+      img,
+      x: frame.x,
+      y: frame.y,
+      w: frame.w,
+      h: frame.h,
+      itemId,
+      size,
+    };
   }, [iconData, itemId, size, ready]);
 
   if (!iconData) {
@@ -95,4 +137,4 @@ export function SpriteIcon({
       }}
     />
   );
-}
+});

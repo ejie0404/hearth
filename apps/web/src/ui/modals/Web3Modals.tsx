@@ -1,6 +1,29 @@
 import { useEffect, useState } from "react";
 import { ITEMS, SEASON_NAMES, type LandLeaseDTO, type LeaseType, type MarketLevelDTO } from "@hearthroot/shared";
-import { ENTRY_CONFIG } from "../../config/entryConfig.js";
+import { ENTRY_CONFIG, WALLET_INSTALL_META } from "../../config/entryConfig.js";
+
+const REFERENCE_PRICES_HEARTH: Record<string, number> = {
+  diamond: 25,
+  "sprinkler-gold": 60,
+  "sprinkler-silver": 20,
+  "sprinkler-bronze": 8,
+  "bar-platinum": 18,
+  "bar-gold": 10,
+  "bar-silver": 5,
+  "bar-bronze": 2.5,
+  pumpkin: 4,
+  melon: 3.5,
+  turnip: 1,
+};
+
+function defaultSellPriceHearth(itemId: string): string {
+  if (REFERENCE_PRICES_HEARTH[itemId] !== undefined) {
+    return String(REFERENCE_PRICES_HEARTH[itemId]);
+  }
+  const goldPrice = ITEMS[itemId]?.price ?? 50;
+  const suggested = Math.min(18, Math.max(0.5, Math.round((goldPrice / 40) * 2) / 2));
+  return String(suggested);
+}
 import { gameRuntime, type HudSnapshot } from "../../engine/gameRuntime.js";
 import {
   api,
@@ -33,12 +56,24 @@ export function MarketModal({ snap }: { snap: HudSnapshot }) {
   const [myOrders, setMyOrders] = useState<UserOrderDTO[]>([]);
   const [sellItem, setSellItem] = useState("");
   const [sellQty, setSellQty] = useState("1");
-  const [sellPriceHearth, setSellPriceHearth] = useState("25");
+  const [sellPriceHearth, setSellPriceHearth] = useState(() => defaultSellPriceHearth("diamond"));
   const [buyQtys, setBuyQtys] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const ownedSellables = snap.bagSlots.filter((s) => !s.id.startsWith("seed:") && Boolean(ITEMS[s.id]));
+  const ownedSellables = (() => {
+    const totals = new Map<string, number>();
+    for (const s of snap.bagSlots) {
+      if (!s.id || s.qty <= 0 || s.id.startsWith("seed:") || !ITEMS[s.id]) continue;
+      totals.set(s.id, (totals.get(s.id) || 0) + s.qty);
+    }
+    return Array.from(totals.entries()).map(([id, qty]) => ({ id, qty }));
+  })();
+
+  const activeSellId =
+    sellItem && ownedSellables.some((s) => s.id === sellItem)
+      ? sellItem
+      : ownedSellables[0]?.id || "diamond";
 
   const loadBook = async () => {
     setLoading(true);
@@ -65,9 +100,11 @@ export function MarketModal({ snap }: { snap: HudSnapshot }) {
     }
   }, [snap.activeModal, snap.session?.token]);
 
-  if (snap.activeModal !== "market") return null;
+  useEffect(() => {
+    setSellPriceHearth(defaultSellPriceHearth(activeSellId));
+  }, [activeSellId]);
 
-  const activeSellId = sellItem || ownedSellables[0]?.id || "diamond";
+  if (snap.activeModal !== "market") return null;
 
   const handleBuy = async (lvl: MarketLevelDTO, rowKey: string) => {
     if (!snap.session) {
@@ -127,10 +164,10 @@ export function MarketModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>🏪 Anonymous FIFO P2P Marketplace</span>
-          <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
             ✕
           </button>
         </div>
@@ -390,10 +427,10 @@ export function RentalsModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>🌾 Land NFTs, Dual Rentals &amp; Escrow Mailbox</span>
-          <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
             ✕
           </button>
         </div>
@@ -765,10 +802,10 @@ export function WalletBridgeModal({ snap }: { snap: HudSnapshot }) {
 
   return (
     <div className="modal-backdrop" onClick={() => gameRuntime.setModal(null)}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-panel" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <span>🔗 Solana Wallet, Seasons &amp; $HEARTH Bridge</span>
-          <button className="close-btn" onClick={() => gameRuntime.setModal(null)}>
+          <button className="close-btn" aria-label="Close" onClick={() => gameRuntime.setModal(null)}>
             ✕
           </button>
         </div>
@@ -787,11 +824,28 @@ export function WalletBridgeModal({ snap }: { snap: HudSnapshot }) {
                   ⚡ 1-Click Devnet Demo Wallet
                 </button>
               )}
-              {wallets.map((w) => (
-                <button key={w.kind} className="hud-btn web3" onClick={() => void connect(w.kind)}>
-                  {w.label} {w.installed ? "✓" : "(Not Installed)"}
-                </button>
-              ))}
+              {wallets.map((w) => {
+                const meta = WALLET_INSTALL_META[w.kind];
+                if (w.installed) {
+                  return (
+                    <button key={w.kind} className="hud-btn web3" onClick={() => void connect(w.kind)}>
+                      {meta?.label || w.label} ✓
+                    </button>
+                  );
+                }
+                return (
+                  <a
+                    key={w.kind}
+                    className="hud-btn"
+                    href={meta?.installUrl || "#"}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+                  >
+                    {meta?.label || w.label} — Install ↗
+                  </a>
+                );
+              })}
               {snap.session && (
                 <button className="hud-btn" onClick={() => gameRuntime.setSession(null)}>
                   Disconnect

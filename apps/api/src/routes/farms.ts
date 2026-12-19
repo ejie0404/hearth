@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
+import type { MineNodeVariant } from "@hearthroot/shared";
 import { buildRequireAuth, type JwtPayload } from "../auth/jwt.js";
 import type { HearthStore } from "../db/store.js";
 
@@ -33,9 +34,20 @@ export function registerFarmRoutes(
       toolId?: string;
       qty?: number;
       floor?: number;
+      variant?: MineNodeVariant;
+      kind?: string;
+      name?: string;
+      zone?: string;
+      penId?: string;
+      animalId?: string;
+      npcId?: string;
+      relationship?: string;
+      pickupKey?: string;
     };
     const result = store.executeFarmAction(user.sub, farmId, body);
-    broadcast(`farm:${farmId}`, { type: "farm.tile_updated", farmId, action: body.action });
+    if (body.action !== "hot_spring") {
+      broadcast(`farm:${farmId}`, { type: "farm.tile_updated", farmId, action: body.action });
+    }
     return result;
   });
 

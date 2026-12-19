@@ -12,6 +12,9 @@ const TOKEN_KEY = "hearthroot_jwt_v2";
 const WALLET_KEY = "hearthroot_wallet_v2";
 const ACCOUNT_KEY = "hearthroot_account_v2";
 const FARM_KEY = "hearthroot_farm_v2";
+const DISPLAY_NAME_KEY = "hearthroot_display_name_v2";
+const DEMO_MODE_KEY = "hearthroot_demo_mode_v2";
+const WALLET_KIND_KEY = "hearthroot_wallet_kind_v2";
 
 export interface AuthSession {
   token: string;
@@ -29,8 +32,28 @@ export function loadStoredSession(): AuthSession | null {
     const walletPubkey = localStorage.getItem(WALLET_KEY);
     const accountId = localStorage.getItem(ACCOUNT_KEY) || "";
     const farmId = localStorage.getItem(FARM_KEY) || undefined;
+    const displayName = localStorage.getItem(DISPLAY_NAME_KEY) || undefined;
+    const demoRaw = localStorage.getItem(DEMO_MODE_KEY);
+    const rawWalletKind = localStorage.getItem(WALLET_KIND_KEY);
+    const walletKind =
+      rawWalletKind === "phantom" ||
+      rawWalletKind === "solflare" ||
+      rawWalletKind === "backpack" ||
+      rawWalletKind === "demo"
+        ? rawWalletKind
+        : undefined;
+    const demoMode =
+      demoRaw === "true" ? true : demoRaw === "false" ? false : walletKind === "demo" ? true : undefined;
     if (!token || !walletPubkey) return null;
-    return { token, accountId, walletPubkey, farmId };
+    return {
+      token,
+      accountId,
+      walletPubkey,
+      ...(farmId ? { farmId } : {}),
+      ...(displayName ? { displayName } : {}),
+      ...(demoMode !== undefined ? { demoMode } : {}),
+      ...(walletKind ? { walletKind } : {}),
+    };
   } catch {
     return null;
   }
@@ -43,12 +66,23 @@ export function saveStoredSession(session: AuthSession | null): void {
       localStorage.removeItem(WALLET_KEY);
       localStorage.removeItem(ACCOUNT_KEY);
       localStorage.removeItem(FARM_KEY);
+      localStorage.removeItem(DISPLAY_NAME_KEY);
+      localStorage.removeItem(DEMO_MODE_KEY);
+      localStorage.removeItem(WALLET_KIND_KEY);
       return;
     }
     localStorage.setItem(TOKEN_KEY, session.token);
     localStorage.setItem(WALLET_KEY, session.walletPubkey);
     localStorage.setItem(ACCOUNT_KEY, session.accountId);
     if (session.farmId) localStorage.setItem(FARM_KEY, session.farmId);
+    else localStorage.removeItem(FARM_KEY);
+    if (session.displayName) localStorage.setItem(DISPLAY_NAME_KEY, session.displayName);
+    else localStorage.removeItem(DISPLAY_NAME_KEY);
+    if (typeof session.demoMode === "boolean") localStorage.setItem(DEMO_MODE_KEY, String(session.demoMode));
+    else if (session.walletKind === "demo") localStorage.setItem(DEMO_MODE_KEY, "true");
+    else localStorage.removeItem(DEMO_MODE_KEY);
+    if (session.walletKind) localStorage.setItem(WALLET_KIND_KEY, session.walletKind);
+    else localStorage.removeItem(WALLET_KIND_KEY);
   } catch {
     // Ignore storage errors in private browsing
   }
@@ -94,11 +128,62 @@ export interface ServerFarmRecord {
   tools?: Record<string, number>;
   has_lantern?: boolean;
   mine_deepest_floor?: number;
+  season_points?: number;
+  rested_utc_day?: number;
+  tea_utc_day?: number;
   wood: number;
   stone: number;
   fodder: number;
   lease_id?: string;
   renter_share_bps?: number;
+}
+
+export interface ServerAnimalDTO {
+  id: string;
+  name: string;
+  kind: "cow" | "chicken" | "pig" | "horse";
+  sheet?: string;
+  zone?: string;
+  affection: number;
+  petted: boolean;
+  brushed?: boolean;
+  produceReady: boolean;
+  fedToday: boolean;
+  daysUnfed: number;
+}
+
+export interface ServerNpcBondDTO {
+  npcId: string;
+  heartsPts: number;
+  relationship?: "friend" | "dating" | "married";
+  talkedToday?: number;
+  chattedToday?: number;
+  giftedToday?: number;
+  rewarded?: boolean;
+}
+
+export interface FarmActionPayload {
+  action: "brush_animal" | "treat_animal" | (string & {});
+  gridX?: number;
+  gridY?: number;
+  cropId?: string;
+  itemId?: string;
+  toolId?: string;
+  qty?: number;
+  floor?: number;
+  variant?: "rock" | "dense" | "crystal";
+  animalId?: string;
+  kind?: "cow" | "chicken" | "pig" | "horse";
+  sheet?: string;
+  name?: string;
+  zone?: string;
+  penId?: string;
+  pickupKey?: string;
+  npcId?: string;
+  relationship?: "dating" | "married";
+  recipeId?: string;
+  tileKey?: string;
+  zoneId?: string;
 }
 
 export interface MailboxEntryDTO {
@@ -127,6 +212,26 @@ export interface ServerFarmSnapshot {
   balances: BalancesDTO;
   mailbox: MailboxEntryDTO[];
   activeLease: LandLeaseDTO | null;
+  animals?: ServerAnimalDTO[];
+  feeders?: Partial<Record<"barn" | "coop" | "pigpen" | "ranch", number>>;
+  pickups?: { utcDay?: number; collected?: string[] | Record<string, boolean> } | string[];
+  npcBonds?:
+    | Record<
+        string,
+        {
+          hearts?: number;
+          points?: number;
+          heartsPts?: number;
+          relationship?: "friend" | "dating" | "married";
+          talkedDay?: number;
+          talkedToday?: number;
+          giftedDay?: number;
+          giftedToday?: number;
+          rewarded?: boolean;
+        }
+      >
+    | ServerNpcBondDTO[];
+  seasonPoints?: number;
 }
 
 export interface BalanceResponse extends BalancesDTO {
@@ -205,6 +310,11 @@ export interface SeasonSummaryDTO {
   }>;
 }
 
+export function buildStreamWsUrl(loc: { protocol: string; host: string } = location): string {
+  const proto = loc.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${loc.host}/v1/stream`;
+}
+
 export interface StreamHandle {
   close: () => void;
   updateSubscription: (opts: { token?: string; accountId?: string; farmId?: string }) => void;
@@ -273,16 +383,7 @@ export const api = {
   farmAction(
     token: string,
     farmId: string,
-    body: {
-      action: string;
-      gridX?: number;
-      gridY?: number;
-      cropId?: string;
-      itemId?: string;
-      toolId?: string;
-      qty?: number;
-      floor?: number;
-    }
+    body: FarmActionPayload
   ): Promise<Record<string, unknown>> {
     return req(
       `/v1/farms/${encodeURIComponent(farmId)}/actions`,
@@ -452,9 +553,7 @@ export const api = {
     const connect = () => {
       if (closed || typeof WebSocket === "undefined") return;
       try {
-        const proto = location.protocol === "https:" ? "wss:" : "ws:";
-        const qs = subOpts.token ? `?token=${encodeURIComponent(subOpts.token)}` : "";
-        const sock = new WebSocket(`${proto}//${location.host}/v1/stream${qs}`);
+        const sock = new WebSocket(buildStreamWsUrl());
         ws = sock;
         sock.addEventListener("open", () => {
           retryMs = 1500;

@@ -1,4 +1,4 @@
-/* Hearthroot 2D — 18 Accessible Building Interiors, Library Books & 16-bit Interior Renderer.
+/* Hearthcroft 2D — 18 Accessible Building Interiors, Library Books & 16-bit Interior Renderer.
    Loaded right before game.js; defines globals INTERIOR_ZONES, LIBRARY_BOOKS,
    drawInteriorBackground, and drawInteriorFurniture, plus CommonJS export for Node checks. */
 
@@ -336,39 +336,45 @@ const LIBRARY_BOOKS = [
       "Spring favors quick Turnips (3h), hearty Potatoes (8h), Cucumbers (10h, regrows), Carrots (4h), Cabbage (16h), and sweet Strawberries (12h, regrows into Summer).",
       "Summer warms the soil for Tomatoes (10h, regrows), Corn (18h, regrows into Autumn), and prized Melons (28h). Autumn crowns the harvest with Pumpkins (36h), Cabbage, Carrots, and late Corn.",
       "Winter chills the valley—only Frost Radish (6h) and Winter Kale (12h, regrows) sprout outdoors. Watering boosts growth +25% for 6 hours, while Compost cuts grow time dramatically!",
+      "Harvest Moon (Every Friday): Silvery moonlight blankets Wickstead Hollow every Friday, boosting crop growth by +25% and granting +15% rare fish luck across river, pond, and harbor waters!",
     ],
   },
   {
     title: "Care of Cows & Happy Hens",
     pages: [
-      "Visit your Livestock Barn and Chicken Coop each morning! Cows and hens thrive on daily affection, clean bedding, and full fodder troughs.",
-      "Use the Brush (7) and talk kindly to Daisy, Maple, and your hens every day. Happy cows yield Fresh Milk via the Milker (8)—and deeply loved cows can even produce prized Gold Milk!",
-      "Keep the Barn and Coop stocked with Fodder cut from tall grass using your Sickle (2). Hens in clean nesting boxes will reliably lay Farm Eggs for shipping, cooking, or gifting.",
+      "Visit your Livestock Barn, Chicken Coop, Pigsty Barn, and Horse Ranch Stable each morning! Animals thrive on daily affection, clean bedding, and full fodder troughs.",
+      "Press E beside Daisy, Maple, and your hens, pigs, or horses every day to pet, groom, and collect produce. Happy cows yield Fresh Milk—and deeply loved cows can even produce prized Gold Milk!",
+      "Keep every trough stocked with Fodder cut from tall grass using your Sickle (3), alongside Hoe (1), Watering Can (2), Axe (4), Hammer (5), Fishing Rod (6), and Seeds (7). Sell fresh Eggs and Milk at Meadowbrook Poultry, or cook and gift them!",
+      "Horse Riding (H key): Once you own a Ranch Horse from Meadowbrook Livestock & Poultry, press H outdoors to mount and ride faster across farm paths, town streets, Pinewood Forest, and Breezy Harbor! Press H again to dismount before stepping indoors.",
+      "Sunday Ranch Hours: Meadowbrook Livestock & Poultry is staffed seven days a week—Henrietta tends the counter Mon–Sat, and Theo keeps Sunday shifts (08:00–17:00) so Fodder and livestock are always within reach.",
     ],
   },
   {
     title: "Deep Delving in the Old Mine",
     pages: [
-      "The Old Mine entrance lies carved into the north cliff wall of Pinewood Forest. Pack your Hammer (4) and plenty of stamina snacks or Herbal Tonics before descending.",
-      "Smash cave rocks to uncover Bronze Ore (Floor 1+), Silver Ore (Floor 5+), Gold Ore (Floor 10+), Platinum Ore (Floor 15+), and glittering Diamonds deep below (Floor 15–20+).",
-      "Craft a Miner's Lantern at your farm Workbench to push back the cavern gloom, and bring ore + Wood to Bram's Blacksmith to smelt bars and upgrade your tools from Basic all the way to Diamond!",
+      "The Old Mine entrance lies carved into the north cliff wall of Pinewood Forest. Pack your Hammer (5) and plenty of stamina snacks or Herbal Tonics before descending.",
+      "Smash cave rocks to uncover Bronze & Silver Ore (Floor 1+), Gold Ore (Floor 5+), Platinum Ore (Floor 10+), and glittering Diamonds deep below (Floor 15+).",
+      "Craft a Miner's Lantern at your farm Workbench to push back the cavern gloom, and bring ore + Wood to Bram's Smithy to smelt bars, sell ores, or upgrade your tools from Basic all the way to Diamond!",
     ],
   },
   {
     title: "The Art of Gift-Giving",
     pages: [
-      "Hold any harvest, fish, flower, or crafted ring in your hands and press E near a villager to offer a gift. Chatting daily builds quiet warmth; thoughtful gifts build lasting bonds.",
-      "Every neighbor has favorites—Mei adores Strawberries and Spring Cosmos, Bram loves hearty Corn and Pumpkin, Captain Finn prizes Sea Bream and Golden Carp, and Sable treasures Moondrop Flowers.",
+      "Hold any harvest, fish, flower, cooked dish, or crafted ring in your hands and press E near a villager to offer a gift. Chatting daily builds quiet warmth; thoughtful gifts build lasting bonds.",
+      "Every neighbor has favorites—Mei adores Strawberries and Spring Cosmos, Bram loves hearty Corn and rare Mine Ores, Captain Finn prizes Sea Bream and Herb-Baked Fish, and Sable treasures Moondrop Flowers and Diamonds.",
+      "Upgrading to House Tier 2+ unlocks your Farmhouse Kitchen: brew 1/day Cottage Tea (+20 Stamina) and cook Farm Omelette, Mushroom Stew, and Herb-Baked Fish! Homemade meals make beloved gifts for almost everyone in Brindlewick.",
       "Remember birthdays! A loved or liked gift given on a villager's birthday counts for triple points. Reaching 4 hearts earns a heartfelt keepsake—and crafted Silver or Diamond Rings delight everyone!",
+      "Harvest Festival (Every Saturday): All of Brindlewick celebrates together! Villager gifts and daily chats grant +25% friendship points, and every harvest or catch awards +5 bonus Season Points.",
     ],
   },
   {
     title: "Brindlewick Town Directory (All Homes & Shops)",
     pages: [
-      "Wickstead Farm: Your Farmhouse (sleep to ship goods & save), Livestock Barn, and Chicken Coop. Pinewood Forest (north): Sable & Nana Agnes's Stargazer Cottage, the Hot Spring, and the Old Mine.",
-      "Brindlewick Square (north & west): Two-story Brindlewick Grocery (Mei/Silas/Leo upstairs), Town Hall (Johnny & Eleanor upstairs), Library (6 readable books; Clara & Lily upstairs), Bram's Blacksmith (with underground smelting basement B1!), and Brindlewick Clinic (Iris & Julian upstairs).",
-      "South & East Town: Two-story Meadowbrook Livestock & Poultry (Henrietta/Theo/Pippin upstairs), Rosewood Inn (Hana/Kenji & guest rooms upstairs), Sweet Hearth Bakery (Marta/Toby upstairs), Suncrest Winery (Corwin/Delphine upstairs), Oden's Woodshop, Timber & Iron Lodge (Bram & Oden's shared home), Elders' Rose Cottage, and Willow Cottage.",
-      "Breezy Harbor (south across the river): Harbor Boathouse (Captain Finn & Sammy) and Cliffside Miner Cottage (Old Garrick).",
+      "Wickstead Farm: Your Farmhouse (sleep in bed to rest & save; Tier 2+ unlocks the Farmhouse Kitchen for cooking & 1/day Cottage Tea, and Tier 3+ grants the Well-Rested bonus raising max stamina to 125!), Livestock Barn, Chicken Coop, Pigsty Barn, and Horse Ranch Stable. Press H outdoors once you own a horse to ride faster!",
+      "Brindlewick Square (north & west): Two-story Brindlewick Grocery (Mei Mon–Sat; Grandpa Silas staffs the Sunday counter 08:00–18:00!), Town Hall (Johnny & Eleanor upstairs), Library (6 readable books; Clara & Lily upstairs), Bram's Blacksmith (with underground smelting basement B1!), and Brindlewick Clinic (Iris & Julian upstairs).",
+      "South & East Town: Two-story Meadowbrook Livestock & Poultry (Henrietta Mon–Sat; Theo staffs the Sunday shift 08:00–17:00!), Rosewood Inn (Hana/Kenji & guest rooms upstairs), Sweet Hearth Bakery (Marta/Toby upstairs), Suncrest Winery (Corwin/Delphine upstairs), Oden's Woodshop, Timber & Iron Lodge (Bram & Oden's shared home), Elders' Rose Cottage, and Willow Cottage.",
+      "Breezy Harbor (south across the river): Harbor Boathouse (Captain Finn & Sammy) and Cliffside Miner Cottage (Old Garrick). Pinewood Forest (north): Sable & Nana Agnes's Stargazer Cottage, the Hot Spring, and the Old Mine.",
+      "World Map (N) & Town Calendar (C): Press N anytime to open the World Map with the live Villager Locator to spot every neighbor's zone, and press C for the Town Calendar showing weekly rain forecasts, Harvest Moon & Harvest Festival events, and 7-day seasonal birthdays!",
     ],
   },
   {
@@ -779,9 +785,18 @@ function drawInteriorBackground(ctx, z, now, isNight, TILE) {
   ctx.fillRect(innerX, wallH, 5, (h - 3) * TILE);
 
   // Paneled windows OR basement iron torches (no sky windows underground!)
-  const winXs = w >= 18
+  const rawWinXs = w >= 18
     ? [Math.floor(w * 0.22) * TILE, Math.floor(w * 0.5) * TILE - TILE / 2, Math.floor(w * 0.78) * TILE - TILE]
     : [Math.floor(w * 0.28) * TILE, Math.floor(w * 0.72) * TILE - TILE];
+  const northExits = (z.exits || []).filter((ex) => ex && ex.y0 === 1);
+  const winXs = rawWinXs.filter(
+    (wx) =>
+      !northExits.some((ex) => {
+        const ex0 = ex.x0 * TILE;
+        const ex1 = ((ex.x1 ?? ex.x0) + 1) * TILE;
+        return wx <= ex1 && wx + TILE >= ex0;
+      })
+  );
   if (z.isBasement || ws === "basement") {
     for (const txX of winXs) {
       const x = Math.round(txX + 10);
@@ -1656,6 +1671,44 @@ function drawInteriorFurniture(ctx, f, now, isNight, TILE) {
     ctx.fillRect(x + Math.floor(w / 2) - 4, y + 10, 8, 7);
     ctx.fillStyle = "#8ff0ff";
     ctx.fillRect(x + w - 18, y + 10, 7, 7);
+    return;
+  }
+
+  if (k === "mirror") {
+    // Carved oak standing/wall mirror with beveled glass reflection & shimmering highlight
+    const mx = x + 4;
+    const mw = w - 8;
+    const my = y + 1;
+    const mh = h - 3;
+    // Pedestal feet & oak stand base
+    drawOutlinedBox(ctx, mx - 1, y + h - 7, mw + 2, 6, "#784826", "#a86c3e", "#4d2c15");
+    // Carved arched oak frame
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(mx + 2, my, mw - 4, 2);
+    ctx.fillRect(mx, my + 2, mw, mh - 6);
+    ctx.fillStyle = "#8a522b";
+    ctx.fillRect(mx + 2, my + 2, mw - 4, mh - 8);
+    ctx.fillStyle = "#ba7a47";
+    ctx.fillRect(mx + 3, my + 2, mw - 6, 3);
+    ctx.fillRect(mx + 2, my + 3, 2, mh - 10);
+    // Beveled inner brass/gold trim
+    ctx.fillStyle = "#d9a94e";
+    ctx.fillRect(mx + 4, my + 5, mw - 8, mh - 14);
+    // Reflective glass pane
+    const gx = mx + 5;
+    const gy = my + 6;
+    const gw = mw - 10;
+    const gh = mh - 16;
+    ctx.fillStyle = isNight ? "#5879a8" : "#8ecbe6";
+    ctx.fillRect(gx, gy, gw, gh);
+    ctx.fillStyle = isNight ? "#7ea3d4" : "#bde7fa";
+    ctx.fillRect(gx, gy, gw, Math.max(4, Math.floor(gh * 0.45)));
+    // Diagonal beveled reflection shimmer
+    const glint = Math.sin((now || 0) * 0.004 + x) > 0.2 ? "#ffffff" : "#e2f6ff";
+    ctx.fillStyle = glint;
+    ctx.fillRect(gx + 2, gy + 2, 3, 4);
+    ctx.fillRect(gx + 4, gy + 5, 3, 4);
+    ctx.fillRect(gx + gw - 5, gy + gh - 5, 3, 2);
     return;
   }
 

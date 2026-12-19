@@ -38,6 +38,28 @@ import {
   comboPress,
   comboSteps,
   comboTiming,
+  TILL_WORK,
+  HOUSE_WELL_RESTED_TIER,
+  HOUSE_WELL_RESTED_MAX_STAMINA,
+  HOUSE_GRAND_ESTATE_TIER,
+  HOUSE_ECHO_HARVEST_CHANCE,
+  UPGRADABLE_TOOLS,
+  sickleFodderYield,
+  SHOP_BUYABLE_ITEMS,
+  SHOP_STOCK_BY_MODE,
+  LIVESTOCK_CAPS,
+  TOOL_AOE_LABELS,
+  getToolTargetTiles,
+  ITEMS,
+  COOKING_RECIPES,
+  isItemSellableAtShop,
+  mineSwingStaminaCost,
+  applyCompostToCrop,
+  sableForecast,
+  DAY_MS,
+  activeWeeklyEvent,
+  legacyBirthdayToSeasonal,
+  isSeasonalBirthday,
 } from "@hearthroot/shared";
 
 test("weeklyState rotates Spring->Summer->Autumn->Winter every Sunday 00:00 UTC", () => {
@@ -214,4 +236,206 @@ test("fishing combo: rarer fish are harder, zones stay reachable, and the server
       assert.ok(slowest <= maxMs, `${fishId}: the slowest win (${slowest}ms) is over the server maximum (${maxMs}ms)`);
     }
   }
+  const goldSteps = comboSteps("fish-gold", rand);
+  const lastGoldStep = goldSteps[goldSteps.length - 1]!;
+  assert.ok(lastGoldStep.sweepMs * lastGoldStep.zoneWidth >= 80, "Golden Carp final step window should be >= 80ms");
+});
+
+test("Sprint 2 shared: getToolTargetTiles AoE across tiers 0..5 and non-AoE tools", () => {
+  assert.equal(TILL_WORK, 2);
+  assert.equal(HOUSE_WELL_RESTED_TIER, 3);
+  assert.equal(HOUSE_WELL_RESTED_MAX_STAMINA, 125);
+  assert.deepEqual(LIVESTOCK_CAPS, { barn: 8, coop: 8, pigpen: 6, ranch: 4 });
+  assert.equal(TOOL_AOE_LABELS.length, 6);
+
+  assert.deepEqual(getToolTargetTiles("scythe", 5, 10, 12, "right"), [{ tx: 10, ty: 12 }]);
+  assert.deepEqual(getToolTargetTiles("axe", 4, 10, 12, "up"), [{ tx: 10, ty: 12 }]);
+
+  assert.deepEqual(getToolTargetTiles("hoe", 0, 5, 5, "up"), [{ tx: 5, ty: 5 }]);
+  assert.deepEqual(getToolTargetTiles("hoe", 1, 5, 5, "right"), [
+    { tx: 5, ty: 5 },
+    { tx: 6, ty: 5 },
+  ]);
+  assert.deepEqual(getToolTargetTiles("water", 2, 5, 5, "down"), [
+    { tx: 5, ty: 5 },
+    { tx: 5, ty: 6 },
+    { tx: 5, ty: 7 },
+  ]);
+
+  const t3Up = getToolTargetTiles("hoe", 3, 5, 5, "up");
+  assert.equal(t3Up.length, 6);
+  for (const ty of [5, 4]) {
+    for (const tx of [4, 5, 6]) {
+      assert.ok(t3Up.some((p) => p.tx === tx && p.ty === ty));
+    }
+  }
+
+  const t4Left = getToolTargetTiles("water", 4, 8, 8, "left");
+  assert.equal(t4Left.length, 9);
+  for (const tx of [8, 7, 6]) {
+    for (const ty of [7, 8, 9]) {
+      assert.ok(t4Left.some((p) => p.tx === tx && p.ty === ty));
+    }
+  }
+
+  const t5Down = getToolTargetTiles("hoe", 99, 2, 3, "down");
+  assert.equal(t5Down.length, 12);
+  for (const ty of [3, 4, 5, 6]) {
+    for (const tx of [1, 2, 3]) {
+      assert.ok(t5Down.some((p) => p.tx === tx && p.ty === ty));
+    }
+  }
+});
+
+test("Sprint 2 shared: applyCompostToCrop speeds up remaining time and updates stage safely", () => {
+  const c = createCropState("melon", CROPS.melon, WORLD_EPOCH_UTC);
+  const fullTarget = c.targetMs;
+  c.progressMs = Math.round(fullTarget * 0.6);
+  c.stage = 1;
+  applyCompostToCrop(c);
+  assert.equal(c.composted, true);
+  assert.ok(c.targetMs < fullTarget);
+  assert.ok(c.targetMs >= c.progressMs + 1000);
+  assert.equal(c.stage, 2);
+
+  // Already ripe crop stays ripe
+  const ripe = createCropState("turnip", CROPS.turnip, WORLD_EPOCH_UTC);
+  ripe.progressMs = ripe.targetMs;
+  ripe.stage = 3;
+  applyCompostToCrop(ripe);
+  assert.equal(ripe.stage, 3);
+});
+
+test("Sprint 2 shared: COOKING_RECIPES integrity and cooked item sellability", () => {
+  assert.equal(COOKING_RECIPES.length, 7);
+  for (const r of COOKING_RECIPES) {
+    assert.ok(ITEMS[r.out], `Recipe output ${r.out} must exist in ITEMS`);
+    assert.equal(ITEMS[r.out].use?.stamina, r.stamina);
+    for (const ing of Object.keys(r.needs)) {
+      assert.ok(ITEMS[ing], `Recipe ingredient ${ing} must exist in ITEMS`);
+    }
+    assert.equal(isItemSellableAtShop(r.out, "smithy"), false);
+    assert.equal(isItemSellableAtShop(r.out, "poultry"), false);
+    assert.equal(isItemSellableAtShop(r.out, "seeds"), true);
+  }
+});
+
+test("Sprint 2 shared: mineSwingStaminaCost, B25/B30 tables, and dense/crystal drops", () => {
+  assert.ok(mineSwingStaminaCost(20, 5, "rock") < mineSwingStaminaCost(20, 0, "rock"));
+  assert.ok(mineSwingStaminaCost(15, 0, "crystal") >= mineSwingStaminaCost(15, 0, "rock"));
+  assert.equal(mineSwingStaminaCost(1, 5, "rock"), 1);
+
+  const b25 = rollMineBreakDrops(25, 0.96, "rock");
+  assert.equal(b25.bonusItemId, "diamond");
+  const b30 = rollMineBreakDrops(30, 0.92, "rock");
+  assert.equal(b30.bonusItemId, "diamond");
+
+  const crystalDrop = rollMineBreakDrops(20, 0.72, "crystal");
+  assert.equal(crystalDrop.stoneQty, 3); // 2 base + 1 crystal bonus
+  assert.equal(crystalDrop.bonusItemId, "diamond");
+
+  const denseDrop = rollMineBreakDrops(1, 0.75, "dense");
+  assert.equal(denseDrop.bonusItemId, "ore-bronze");
+});
+
+test("Sprint 2 shared: sableForecast mailbox and winter frost copy", () => {
+  const springLines = sableForecast(WORLD_EPOCH_UTC + 2 * 24 * HOUR_MS).join(" ");
+  assert.ok(springLines.includes("collected in your mailbox"));
+  assert.ok(!springLines.includes("auto-ship to your bin"));
+  assert.ok(springLines.includes("free auto-watering"));
+
+  const winterLines = sableForecast(WORLD_EPOCH_UTC + 3 * WEEK_MS + 2 * 24 * HOUR_MS).join(" ");
+  assert.ok(winterLines.includes("collected in your mailbox"));
+  assert.ok(!winterLines.includes("free auto-watering"));
+  assert.ok(/snow|icy|frost/i.test(winterLines));
+  assert.ok(springLines.includes("Harvest Moon"));
+  assert.ok(springLines.includes("Harvest Festival"));
+});
+
+test("Sprint 3 shared: activeWeeklyEvent across Sunday grace, mid-week, Friday Harvest Moon, Saturday Harvest Festival", () => {
+  const sunday = activeWeeklyEvent(WORLD_EPOCH_UTC + 2 * HOUR_MS);
+  assert.equal(sunday.kind, "season_grace");
+  assert.equal(sunday.cropGrowthMult, 1);
+  assert.equal(sunday.giftBonusMult, 1);
+  assert.equal(sunday.fishRareBonus, 0);
+  assert.equal(sunday.seasonPointsBonus, 0);
+
+  for (const dayOffset of [1, 2, 3, 4]) {
+    const mid = activeWeeklyEvent(WORLD_EPOCH_UTC + dayOffset * DAY_MS + 6 * HOUR_MS);
+    assert.equal(mid.kind, null);
+    assert.equal(mid.cropGrowthMult, 1);
+    assert.equal(mid.giftBonusMult, 1);
+    assert.equal(mid.fishRareBonus, 0);
+    assert.equal(mid.seasonPointsBonus, 0);
+  }
+
+  const friday = activeWeeklyEvent(WORLD_EPOCH_UTC + 5 * DAY_MS + 3 * HOUR_MS);
+  assert.equal(friday.kind, "harvest_moon");
+  assert.equal(friday.label, "Harvest Moon");
+  assert.equal(friday.cropGrowthMult, 1.25);
+  assert.equal(friday.giftBonusMult, 1);
+  assert.equal(friday.fishRareBonus, 0.15);
+  assert.equal(friday.seasonPointsBonus, 0);
+
+  const saturday = activeWeeklyEvent(WORLD_EPOCH_UTC + 6 * DAY_MS + 3 * HOUR_MS);
+  assert.equal(saturday.kind, "harvest_festival");
+  assert.equal(saturday.label, "Harvest Festival");
+  assert.equal(saturday.cropGrowthMult, 1);
+  assert.equal(saturday.giftBonusMult, 1.25);
+  assert.equal(saturday.fishRareBonus, 0);
+  assert.equal(saturday.seasonPointsBonus, 5);
+});
+
+test("Sprint 3 shared: advanceCrop applies +25% Harvest Moon bonus on Friday UTC overlap", () => {
+  const melon = CROPS.melon; // growthHours = 12 -> targetMs = 12h
+  const fridayStart = WORLD_EPOCH_UTC + 5 * DAY_MS;
+  const c = createCropState("melon", melon, fridayStart, { seasonIndex: 0 });
+  // 4h unwatered on Friday -> 4h + 0.25 * 4h = 5h progress
+  advanceCrop(c, melon, fridayStart + 4 * HOUR_MS);
+  assert.equal(c.progressMs, 5 * HOUR_MS);
+
+  // Crossing partial Thursday -> Friday -> Saturday boundary (2h Thu + 4h Fri + 2h Sat = 8h total, 4h moon overlap -> 9h progress)
+  const crossStart = WORLD_EPOCH_UTC + 5 * DAY_MS - 2 * HOUR_MS;
+  const crossEnd = WORLD_EPOCH_UTC + 5 * DAY_MS + 4 * HOUR_MS;
+  const c2 = createCropState("melon", melon, crossStart, { seasonIndex: 0 });
+  advanceCrop(c2, melon, crossEnd);
+  assert.equal(c2.progressMs, 7 * HOUR_MS); // 6h base + 0.25 * 4h = 7h
+});
+
+test("Sprint 3 shared: legacyBirthdayToSeasonal and isSeasonalBirthday across months 0..11", () => {
+  for (let m = 0; m < 12; m++) {
+    for (const dom of [1, 10, 15, 28]) {
+      const b = legacyBirthdayToSeasonal(m, dom);
+      assert.equal(b.season, Math.floor(m / 3));
+      assert.ok(b.seasonDay >= 1 && b.seasonDay <= 7);
+      assert.equal(isSeasonalBirthday([m, dom], { season: b.season, seasonDay: b.seasonDay }), true);
+      assert.equal(
+        isSeasonalBirthday([m, dom], { season: b.season, seasonDay: (b.seasonDay % 7) + 1 }),
+        false
+      );
+      assert.equal(
+        isSeasonalBirthday([m, dom], { season: (b.season + 1) % 4, seasonDay: b.seasonDay }),
+        false
+      );
+    }
+  }
+});
+
+test("Phase 4 shared: sickle upgrades, sickleFodderYield, Tier 4 Estate mastery, and animal-medicine shop contracts", () => {
+  assert.ok((UPGRADABLE_TOOLS as readonly string[]).includes("sickle"));
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map((tier) => sickleFodderYield(tier)),
+    [1, 1, 2, 2, 3, 3]
+  );
+  assert.equal(sickleFodderYield(-2), 1);
+  assert.equal(sickleFodderYield(99), 3);
+
+  assert.equal(HOUSE_GRAND_ESTATE_TIER, 4);
+  assert.equal(HOUSE_ECHO_HARVEST_CHANCE, 0.25);
+
+  assert.ok(ITEMS["animal-medicine"]);
+  assert.equal(ITEMS["animal-medicine"].label, "Animal Tonic");
+  assert.equal(ITEMS["animal-medicine"].price, 150);
+  assert.ok((SHOP_BUYABLE_ITEMS as readonly string[]).includes("animal-medicine"));
+  assert.ok(SHOP_STOCK_BY_MODE.clinic.includes("animal-medicine"));
 });

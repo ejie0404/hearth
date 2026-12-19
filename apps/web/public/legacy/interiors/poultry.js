@@ -58,7 +58,7 @@
     },
     {
       id: "int_poultry_2f",
-      name: "Cluck & Feather — 2F Home",
+      name: "Meadowbrook Livestock & Poultry — 2F Home",
       w: 16,
       h: 12,
       mx: null,

@@ -170,10 +170,12 @@ export function advanceGridStep(
   wantDir: () => Dir | null,
   canEnterTile: (tx: number, ty: number) => boolean,
   onTileArrived: () => boolean,
-  onStepStarted?: () => void
+  onStepStarted?: () => void,
+  speedMult = 1
 ): void {
   p.running = running;
-  const spd = running ? RUN_SPEED_SRC : WALK_SPEED_SRC;
+  const mult = Number.isFinite(speedMult) && speedMult > 0 ? speedMult : 1;
+  const spd = (running ? RUN_SPEED_SRC : WALK_SPEED_SRC) * mult;
   let moveBudget = spd * dt;
 
   const initialDir = wantDir();

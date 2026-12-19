@@ -10,11 +10,15 @@ import { TitleScreen } from "./ui/TitleScreen.js";
 import { TouchControls } from "./ui/TouchControls.js";
 import {
   BagModal,
+  CalendarModal,
   CharCreatorModal,
+  CookingModal,
   FriendsModal,
+  LivestockModal,
   MineElevatorModal,
   SettingsModal,
   SleepModal,
+  WorldMapModal,
 } from "./ui/modals/CoreModals.js";
 import { ShopModal } from "./ui/modals/ShopModal.js";
 import { MarketModal, RentalsModal, WalletBridgeModal } from "./ui/modals/Web3Modals.js";
@@ -121,6 +125,7 @@ export function App() {
 
   useEffect(() => {
     gameRuntime.attachCanvas(canvasRef.current);
+    return () => gameRuntime.attachCanvas(null);
   }, []);
 
   // Simple Boot Splash -> Title / Login Screen once initial assets finish loading
@@ -225,7 +230,11 @@ export function App() {
       }
 
       if (backgroundTask) {
-        await backgroundTask;
+        try {
+          await backgroundTask;
+        } catch {
+          // Non-fatal: continue entering world cleanly so stage never hangs on "entering".
+        }
       }
 
       setEnterState({
@@ -290,11 +299,15 @@ export function App() {
           <DialogueOverlay snap={snap} />
           <SettingsModal snap={snap} />
           <BagModal snap={snap} />
+          <CookingModal snap={snap} />
+          <LivestockModal snap={snap} />
           <FriendsModal snap={snap} />
           <ShopModal snap={snap} />
           <CharCreatorModal snap={snap} />
           <SleepModal snap={snap} />
           <MineElevatorModal snap={snap} />
+          <WorldMapModal snap={snap} />
+          <CalendarModal snap={snap} />
           <MarketModal snap={snap} />
           <RentalsModal snap={snap} />
           <WalletBridgeModal snap={snap} />
