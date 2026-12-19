@@ -39,6 +39,7 @@ import {
   signInWithWallet,
   submitOnchainVaultClaim,
   submitOnchainVaultDeposit,
+  type WalletKind,
 } from "../../solana/walletClient.js";
 
 function toHearthUi(baseUnits: string): string {
@@ -724,7 +725,7 @@ export function WalletBridgeModal({ snap }: { snap: HudSnapshot }) {
 
   if (snap.activeModal !== "wallet") return null;
 
-  const connect = async (kind: "phantom" | "solflare" | "backpack" | "demo") => {
+  const connect = async (kind: WalletKind) => {
     setStatus(null);
     try {
       const s = await signInWithWallet(kind, snap.playerName);
@@ -825,7 +826,7 @@ export function WalletBridgeModal({ snap }: { snap: HudSnapshot }) {
                 </button>
               )}
               {wallets.map((w) => {
-                const meta = WALLET_INSTALL_META[w.kind];
+                const meta = w.kind !== "injected" ? WALLET_INSTALL_META[w.kind] : null;
                 if (w.installed) {
                   return (
                     <button key={w.kind} className="hud-btn web3" onClick={() => void connect(w.kind)}>

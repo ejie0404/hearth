@@ -95,7 +95,7 @@ export function buildSiwsChallengeMessage(params: {
   const domain = params.domain || "hearthcroft.xyz";
   const uri = params.uri || `https://${domain}`;
   const chainId = params.chainId || "devnet";
-  const statement = params.statement || "Sign in to Hearthcroft — Wickstead Hollow.";
+  const statement = params.statement || "Sign in to Hearthcroft - Wickstead Hollow.";
   const lines = [
     `${domain} wants you to sign in with your Solana account:`,
     params.walletPubkey,

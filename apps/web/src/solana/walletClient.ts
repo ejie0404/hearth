@@ -6,16 +6,29 @@ import {
 } from "@hearthroot/shared";
 import { api, type AuthSession, type BridgeConfigDTO, type VoucherDTO, saveStoredSession } from "../net/apiClient.js";
 
-export type WalletKind = "phantom" | "solflare" | "backpack" | "demo";
+export type WalletKind = "phantom" | "solflare" | "backpack" | "injected" | "demo";
 
 const TOKEN_PROGRAM_ID_STR = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 const ASSOCIATED_TOKEN_PROGRAM_ID_STR = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
 
+interface SolanaPublicKeyLike {
+  toBase58(): string;
+}
+
+type RawSignatureResult =
+  | { signature: Uint8Array | number[] | string }
+  | Uint8Array
+  | number[]
+  | string;
+
 interface SolanaBrowserProvider {
-  publicKey?: { toBase58(): string };
-  connect(opts?: { onlyIfTrusted?: boolean }): Promise<{ publicKey: { toBase58(): string } }>;
+  publicKey?: SolanaPublicKeyLike | string | null;
+  isPhantom?: boolean;
+  isSolflare?: boolean;
+  isBackpack?: boolean;
+  connect(opts?: { onlyIfTrusted?: boolean }): Promise<{ publicKey?: SolanaPublicKeyLike | string } | boolean | void>;
   disconnect?(): Promise<void>;
-  signMessage(message: Uint8Array, display?: string): Promise<{ signature: Uint8Array } | Uint8Array>;
+  signMessage(message: Uint8Array, display?: string): Promise<RawSignatureResult>;
   signAndSendTransaction?(tx: unknown): Promise<{ signature: string } | string>;
   signTransaction?(tx: unknown): Promise<{ serialize(): Uint8Array }>;
 }
@@ -31,11 +44,17 @@ function getProvider(kind: Exclude<WalletKind, "demo">): SolanaBrowserProvider |
     phantom?: { solana?: SolanaBrowserProvider };
     solflare?: SolanaBrowserProvider;
     backpack?: { solana?: SolanaBrowserProvider } & SolanaBrowserProvider;
-    solana?: SolanaBrowserProvider & { isPhantom?: boolean };
+    solana?: SolanaBrowserProvider;
   };
   if (kind === "phantom") return w.phantom?.solana || (w.solana?.isPhantom ? w.solana : null);
-  if (kind === "solflare") return w.solflare || null;
-  if (kind === "backpack") return w.backpack?.solana || w.backpack || null;
+  if (kind === "solflare") return w.solflare || (w.solana?.isSolflare ? w.solana : null);
+  if (kind === "backpack") return w.backpack?.solana || w.backpack || (w.solana?.isBackpack ? w.solana : null);
+  if (kind === "injected") {
+    if (w.solana && !w.solana.isPhantom && !w.solana.isSolflare && !w.solana.isBackpack) {
+      return w.solana;
+    }
+    return null;
+  }
   return null;
 }
 
@@ -44,7 +63,52 @@ function getAnyInstalledProvider(preferred?: WalletKind): SolanaBrowserProvider 
     const p = getProvider(preferred);
     if (p) return p;
   }
-  return getProvider("phantom") || getProvider("solflare") || getProvider("backpack");
+  return getProvider("phantom") || getProvider("solflare") || getProvider("backpack") || getProvider("injected");
+}
+
+async function connectAndGetPubkey(provider: SolanaBrowserProvider): Promise<string> {
+  const res = await provider.connect();
+  const pk = (res && typeof res === "object" && "publicKey" in res ? res.publicKey : undefined) || provider.publicKey;
+  if (!pk) {
+    throw new Error("Wallet connected without returning a public key.");
+  }
+  return typeof pk === "string" ? pk : pk.toBase58();
+}
+
+function normalizeSignatureBase58(signed: RawSignatureResult): string {
+  const raw =
+    signed && typeof signed === "object" && !(signed instanceof Uint8Array) && !Array.isArray(signed) && "signature" in signed
+      ? signed.signature
+      : signed;
+  if (typeof raw === "string") return raw;
+  if (raw instanceof Uint8Array) return bs58.encode(raw);
+  if (Array.isArray(raw)) return bs58.encode(Uint8Array.from(raw));
+  throw new Error("Wallet returned an unrecognized signature format.");
+}
+
+function isUserRejection(err: unknown): boolean {
+  const code = (err as { code?: number })?.code;
+  const msg = String((err as Error)?.message || "").toLowerCase();
+  return code === 4001 || msg.includes("reject") || msg.includes("cancel") || msg.includes("denied");
+}
+
+async function signChallengeBytes(
+  provider: SolanaBrowserProvider,
+  kind: Exclude<WalletKind, "demo">,
+  msgBytes: Uint8Array
+): Promise<string> {
+  if (kind === "backpack" || kind === "injected") {
+    const signed = await provider.signMessage(msgBytes);
+    return normalizeSignatureBase58(signed);
+  }
+  try {
+    const signed = await provider.signMessage(msgBytes, "utf8");
+    return normalizeSignatureBase58(signed);
+  } catch (err) {
+    if (isUserRejection(err)) throw err;
+    const signed = await provider.signMessage(msgBytes);
+    return normalizeSignatureBase58(signed);
+  }
 }
 
 async function loadSolanaWeb3() {
@@ -61,11 +125,15 @@ async function sha256Bytes(text: string): Promise<Uint8Array> {
 }
 
 export function detectWallets(): DetectedWallet[] {
-  return [
+  const list: DetectedWallet[] = [
     { kind: "phantom", label: "Phantom", installed: Boolean(getProvider("phantom")) },
     { kind: "solflare", label: "Solflare", installed: Boolean(getProvider("solflare")) },
     { kind: "backpack", label: "Backpack", installed: Boolean(getProvider("backpack")) },
   ];
+  if (getProvider("injected")) {
+    list.push({ kind: "injected", label: "Browser Wallet", installed: true });
+  }
+  return list;
 }
 
 async function resolvePrimaryFarmId(token: string): Promise<string | undefined> {
@@ -96,15 +164,12 @@ export async function signInWithWallet(kind: WalletKind, demoLabel?: string): Pr
 
   const provider = getProvider(kind);
   if (!provider) {
-    throw new Error(`${kind} wallet extension not detected. Install it or use Devnet Demo Wallet.`);
+    throw new Error(`${kind} wallet extension not detected.`);
   }
-  const connected = await provider.connect();
-  const walletPubkey = connected.publicKey.toBase58();
+  const walletPubkey = await connectAndGetPubkey(provider);
   const challenge = await api.requestSiwsChallenge(walletPubkey);
   const msgBytes = new TextEncoder().encode(challenge.message);
-  const signed = await provider.signMessage(msgBytes, "utf8");
-  const sigBytes = signed instanceof Uint8Array ? signed : signed.signature;
-  const sigBase58 = bs58.encode(sigBytes);
+  const sigBase58 = await signChallengeBytes(provider, kind, msgBytes);
 
   const verified = await api.verifySiws({
     walletPubkey,
@@ -151,8 +216,7 @@ export async function submitOnchainVaultClaim(params: {
       ASSOCIATED_TOKEN_PROGRAM_ID
     )[0];
 
-  const connected = await provider.connect();
-  const recipient = new web3.PublicKey(connected.publicKey.toBase58());
+  const recipient = new web3.PublicKey(await connectAndGetPubkey(provider));
   const programId = new web3.PublicKey(params.bridge.vaultProgramId);
   const mint = new web3.PublicKey(params.bridge.hearthMintPubkey);
   const [vaultConfig] = web3.PublicKey.findProgramAddressSync(
@@ -238,8 +302,7 @@ export async function submitOnchainVaultDeposit(params: {
       ASSOCIATED_TOKEN_PROGRAM_ID
     )[0];
 
-  const connected = await provider.connect();
-  const user = new web3.PublicKey(connected.publicKey.toBase58());
+  const user = new web3.PublicKey(await connectAndGetPubkey(provider));
   const programId = new web3.PublicKey(params.bridge.vaultProgramId);
   const mint = new web3.PublicKey(params.bridge.hearthMintPubkey);
   const [vaultConfig] = web3.PublicKey.findProgramAddressSync(

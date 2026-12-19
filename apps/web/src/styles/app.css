@@ -3348,3 +3348,13 @@ body,
     max-width: none;
   }
 }
+
+.title-picker-heading {
+  font-family: "Fredoka", "Nunito", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4a2e1a;
+  text-align: center;
+  letter-spacing: 0.02em;
+  padding-bottom: 2px;
+}

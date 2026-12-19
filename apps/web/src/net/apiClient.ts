@@ -23,7 +23,7 @@ export interface AuthSession {
   displayName?: string;
   demoMode?: boolean;
   farmId?: string;
-  walletKind?: "phantom" | "solflare" | "backpack" | "demo";
+  walletKind?: "phantom" | "solflare" | "backpack" | "injected" | "demo";
 }
 
 export function loadStoredSession(): AuthSession | null {
@@ -39,6 +39,7 @@ export function loadStoredSession(): AuthSession | null {
       rawWalletKind === "phantom" ||
       rawWalletKind === "solflare" ||
       rawWalletKind === "backpack" ||
+      rawWalletKind === "injected" ||
       rawWalletKind === "demo"
         ? rawWalletKind
         : undefined;

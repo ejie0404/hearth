@@ -22,8 +22,6 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
     return () => window.clearTimeout(t);
   }, []);
 
-  const installedCount = wallets.filter((w) => w.installed).length;
-
   const handleWalletConnect = async (kind: WalletKind) => {
     gameRuntime.unlockAudio();
     setErrorMsg(null);
@@ -69,15 +67,11 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
         <span className="mote m6" />
       </div>
 
-      {/* Top-right world & audio bar */}
+      {/* Top-right status & audio */}
       <div className="title-top-bar">
-        <div className="title-status-pill" title="Live global Wickstead Hollow calendar">
-          <span>
-            {snap.seasonName} · Year {snap.year}
-          </span>
-          <span className="title-status-sep">·</span>
+        <div className="title-status-pill">
           <span className={`title-status-dot ${snap.serverOnline ? "online" : "offline"}`} />
-          <span>{snap.serverOnline ? "Online" : "Local"}</span>
+          <span>{snap.serverOnline ? "Online" : "Offline"}</span>
         </div>
 
         <button
@@ -87,9 +81,10 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
             gameRuntime.unlockAudio();
             gameRuntime.toggleMusic();
           }}
-          title={snap.musicEnabled ? "Mute Background Music" : "Play Background Music"}
+          aria-label={snap.musicEnabled ? "Mute Music" : "Unmute Music"}
+          title={snap.musicEnabled ? "Mute Music" : "Unmute Music"}
         >
-          {snap.musicEnabled ? "🎵 Music: On" : "🔇 Music: Off"}
+          {snap.musicEnabled ? "🎵" : "🔇"}
         </button>
       </div>
 
@@ -108,20 +103,16 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
             <div className="title-ribbon">Wickstead Hollow</div>
           </div>
 
-          {/* Walnut-framed Parchment Entry Menu */}
+          {/* Minimal Walnut-framed Parchment Entry Menu */}
           <div className="title-menu-card">
             {snap.session ? (
               <div className="title-menu-stack">
                 <div className="title-account-chip">
                   <div className="title-account-row">
                     <span className="title-wallet-badge">
-                      🔗 {shortWallet(snap.session.walletPubkey)}
+                      {shortWallet(snap.session.walletPubkey)}
                     </span>
-                    {snap.session.demoMode && <span className="title-tag-demo">Devnet Demo</span>}
-                  </div>
-                  <div className="title-account-meta">
-                    <strong>{snap.session.displayName || snap.playerName}</strong>
-                    <span>· {snap.activeFarmLabel}</span>
+                    {snap.session.demoMode && <span className="title-tag-demo">Demo</span>}
                   </div>
                 </div>
 
@@ -131,10 +122,7 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
                   onClick={handleContinueSignedIn}
                   disabled={busyKind !== null}
                 >
-                  <span className="title-cta-main">▶ Continue Homestead</span>
-                  <span className="title-cta-sub">
-                    Resume your synced Solana estate in {snap.seasonName} Year {snap.year}
-                  </span>
+                  <span className="title-cta-main">▶ Play</span>
                 </button>
 
                 <div className="title-inline-actions">
@@ -143,17 +131,18 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
                     className="title-mini-btn"
                     onClick={() => {
                       setErrorMsg(null);
+                      setWallets(detectWallets());
                       setPickerOpen((v) => !v);
                     }}
                   >
-                    {pickerOpen ? "Hide Wallets" : "Switch Solana Wallet"}
+                    {pickerOpen ? "Hide" : "Switch Wallet"}
                   </button>
                   <button type="button" className="title-mini-btn danger" onClick={handleDisconnect}>
                     Disconnect
                   </button>
                 </div>
               </div>
-            ) : (
+            ) : !ENTRY_CONFIG.requireWalletLogin ? (
               <div className="title-menu-stack">
                 <button
                   type="button"
@@ -165,26 +154,20 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
                   }}
                   disabled={busyKind !== null}
                 >
-                  <span className="title-cta-main">
-                    🔗 {pickerOpen ? "Choose a Solana Wallet" : "Connect Solana Wallet"}
-                  </span>
-                  <span className="title-cta-sub">
-                    Cloud save · Earn $HEARTH · P2P Market &amp; Land Rentals
-                  </span>
+                  <span className="title-cta-main">Connect Wallet</span>
                 </button>
               </div>
-            )}
+            ) : null}
 
-            {/* Inline Solana Wallet Picker */}
+            {/* Solana Wallet Picker */}
             {pickerOpen && (
               <div className="title-wallet-picker">
-                <div className="title-picker-note">
-                  🛡️ Free Sign-In With Solana (SIWS) signature · No gas fee
-                </div>
+                {!snap.session && ENTRY_CONFIG.requireWalletLogin && (
+                  <div className="title-picker-heading">Connect Wallet</div>
+                )}
 
                 <div className="title-wallet-list">
                   {wallets.map((w) => {
-                    const meta = WALLET_INSTALL_META[w.kind];
                     const isBusy = busyKind === w.kind;
                     if (w.installed) {
                       return (
@@ -195,34 +178,29 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
                           disabled={busyKind !== null}
                           onClick={() => void handleWalletConnect(w.kind)}
                         >
-                          <span className="title-wallet-name">{meta.label}</span>
+                          <span className="title-wallet-name">{w.label}</span>
                           <span className="title-wallet-status ok">
-                            {isBusy ? "Signing…" : "Detected ✓"}
+                            {isBusy ? "Signing…" : "Connect"}
                           </span>
                         </button>
                       );
                     }
+                    const installUrl =
+                      w.kind !== "injected" ? WALLET_INSTALL_META[w.kind].installUrl : "#";
                     return (
                       <a
                         key={w.kind}
                         className="title-wallet-row missing"
-                        href={meta.installUrl}
+                        href={installUrl}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <span className="title-wallet-name">{meta.label}</span>
+                        <span className="title-wallet-name">{w.label}</span>
                         <span className="title-wallet-status install">Install ↗</span>
                       </a>
                     );
                   })}
                 </div>
-
-                {installedCount === 0 && (
-                  <div className="title-no-wallet-hint">
-                    No Solana wallet extension detected yet — install Phantom, Solflare, or Backpack above
-                    {ENTRY_CONFIG.allowDemoWallet ? ", or try the 1-Click Devnet Demo below." : "."}
-                  </div>
-                )}
 
                 {ENTRY_CONFIG.allowDemoWallet && (
                   <button
@@ -231,9 +209,7 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
                     disabled={busyKind !== null}
                     onClick={() => void handleWalletConnect("demo")}
                   >
-                    {busyKind === "demo"
-                      ? "Creating Devnet Demo Wallet…"
-                      : "⚡ 1-Click Devnet Demo Wallet (Testing)"}
+                    {busyKind === "demo" ? "Connecting…" : "Demo Wallet"}
                   </button>
                 )}
               </div>
@@ -241,40 +217,19 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
 
             {errorMsg && <div className="title-error-banner">{errorMsg}</div>}
 
-            {/* Option A: Guest Trial (automatically hidden when VITE_REQUIRE_WALLET_LOGIN=true) */}
+            {/* Guest Trial (hidden when VITE_REQUIRE_WALLET_LOGIN=true) */}
             {!snap.session && !ENTRY_CONFIG.requireWalletLogin && (
-              <>
-                <div className="title-divider">
-                  <span>or try offline</span>
-                </div>
-                <button
-                  type="button"
-                  className="title-cta secondary"
-                  disabled={busyKind !== null}
-                  onClick={handleGuestPlay}
-                >
-                  <span className="title-cta-main">
-                    🌱 {snap.hasLocalSave ? "Continue Guest Farm (Local)" : "Try as Guest (Offline)"}
-                  </span>
-                  <span className="title-cta-sub">
-                    Browser save only · Connect a Solana wallet anytime to trade &amp; earn
-                  </span>
-                </button>
-              </>
+              <button
+                type="button"
+                className="title-cta secondary"
+                disabled={busyKind !== null}
+                onClick={handleGuestPlay}
+              >
+                <span className="title-cta-main">
+                  {snap.hasLocalSave ? "Continue Offline" : "Play Offline"}
+                </span>
+              </button>
             )}
-
-            {/* Option B Production notice */}
-            {!snap.session && ENTRY_CONFIG.requireWalletLogin && (
-              <div className="title-prod-note">
-                A Solana wallet (Phantom, Solflare, or Backpack) is required to enter Wickstead Hollow.
-              </div>
-            )}
-
-            <div className="title-card-footer">
-              <span>WASD / Arrows · Space / E to Interact</span>
-              <span>·</span>
-              <span>{ENTRY_CONFIG.requireWalletLogin ? "Wallet Login" : "Solana Devnet"}</span>
-            </div>
           </div>
         </div>
       </div>

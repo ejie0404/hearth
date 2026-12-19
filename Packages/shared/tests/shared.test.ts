@@ -132,6 +132,7 @@ test("buildClaimMessageBytes produces exact 152-byte canonical Solana layout", (
     chainId: "devnet",
   });
   assert.ok(siws.startsWith("hearthcroft.xyz wants you to sign in with your Solana account:\n11111111111111111111111111111111\n\n"));
+  assert.ok(/^[\x0A\x20-\x7E]+$/.test(siws), "SIWS challenge must be strictly printable ASCII");
   assert.ok(siws.includes("\n\nURI: https://hearthcroft.xyz\nVersion: 1\nChain ID: devnet\nNonce: abc123\nIssued At: 2026-11-28T00:00:00Z\nExpiration Time: 2026-11-28T00:10:00Z"));
 
   assert.equal(DEFAULT_VAULT_PROGRAM_ID.length, 44);
