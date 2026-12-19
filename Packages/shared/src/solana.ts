@@ -94,7 +94,6 @@ export function buildSiwsChallengeMessage(params: {
 }): string {
   const domain = params.domain || "hearthcroft.xyz";
   const uri = params.uri || `https://${domain}`;
-  const chainId = params.chainId || "devnet";
   const statement = params.statement || "Sign in to Hearthcroft - Wickstead Hollow.";
   const lines = [
     `${domain} wants you to sign in with your Solana account:`,
@@ -104,10 +103,11 @@ export function buildSiwsChallengeMessage(params: {
     "",
     `URI: ${uri}`,
     "Version: 1",
-    `Chain ID: ${chainId}`,
-    `Nonce: ${params.nonce}`,
-    `Issued At: ${params.issuedAtIso}`,
   ];
+  if (params.chainId) {
+    lines.push(`Chain ID: ${params.chainId}`);
+  }
+  lines.push(`Nonce: ${params.nonce}`, `Issued At: ${params.issuedAtIso}`);
   if (params.expirationTimeIso) {
     lines.push(`Expiration Time: ${params.expirationTimeIso}`);
   }

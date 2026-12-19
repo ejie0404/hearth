@@ -529,7 +529,6 @@ export class HearthStore {
       expirationTimeIso,
       domain: opts?.domain,
       uri: opts?.uri,
-      chainId: this.config.solanaCluster || "devnet",
     });
     this.db
       .prepare("INSERT INTO auth_challenges (nonce, wallet_pubkey, message, expires_at_ms) VALUES (?, ?, ?, ?)")

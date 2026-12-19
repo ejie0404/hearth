@@ -3,6 +3,7 @@ import { ENTRY_CONFIG, WALLET_INSTALL_META } from "../config/entryConfig.js";
 import { gameRuntime, type HudSnapshot } from "../engine/gameRuntime.js";
 import type { AuthSession } from "../net/apiClient.js";
 import { detectWallets, shortWallet, signInWithWallet, type DetectedWallet, type WalletKind } from "../solana/walletClient.js";
+import { WalletIcon } from "./WalletIcon.js";
 
 interface TitleScreenProps {
   snap: HudSnapshot;
@@ -178,7 +179,10 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
                           disabled={busyKind !== null}
                           onClick={() => void handleWalletConnect(w.kind)}
                         >
-                          <span className="title-wallet-name">{w.label}</span>
+                          <span className="title-wallet-identity">
+                            <WalletIcon kind={w.kind} size={22} />
+                            <span className="title-wallet-name">{w.label}</span>
+                          </span>
                           <span className="title-wallet-status ok">
                             {isBusy ? "Signing…" : "Connect"}
                           </span>
@@ -195,7 +199,10 @@ export function TitleScreen({ snap, onEnterWallet, onEnterGuest }: TitleScreenPr
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <span className="title-wallet-name">{w.label}</span>
+                        <span className="title-wallet-identity">
+                          <WalletIcon kind={w.kind} size={22} />
+                          <span className="title-wallet-name">{w.label}</span>
+                        </span>
                         <span className="title-wallet-status install">Install ↗</span>
                       </a>
                     );

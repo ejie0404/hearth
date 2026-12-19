@@ -1243,6 +1243,7 @@ test("Phase 4 API mastery: sickle upgrade & winter grass block, animal-medicine,
   assert.equal(siwsRes.statusCode, 200);
   const siwsMsg = siwsRes.json().message as string;
   assert.ok(siwsMsg.startsWith(`hearthcroft.xyz wants you to sign in with your Solana account:\n${demo.account.walletPubkey}\n\n`));
-  assert.ok(siwsMsg.includes("\n\nURI: https://hearthcroft.xyz\nVersion: 1\nChain ID: devnet\nNonce: "));
+  assert.ok(!siwsMsg.includes("Chain ID:"));
+  assert.ok(siwsMsg.includes("\n\nURI: https://hearthcroft.xyz\nVersion: 1\nNonce: "));
   assert.ok(siwsMsg.includes("\nExpiration Time: "));
 });

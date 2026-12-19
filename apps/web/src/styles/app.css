@@ -3358,3 +3358,10 @@ body,
   letter-spacing: 0.02em;
   padding-bottom: 2px;
 }
+
+.title-wallet-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}

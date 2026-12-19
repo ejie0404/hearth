@@ -41,6 +41,7 @@ import {
   submitOnchainVaultDeposit,
   type WalletKind,
 } from "../../solana/walletClient.js";
+import { WalletIcon } from "../WalletIcon.js";
 
 function toHearthUi(baseUnits: string): string {
   const n = Number(baseUnits || "0") / 1_000_000;
@@ -829,8 +830,14 @@ export function WalletBridgeModal({ snap }: { snap: HudSnapshot }) {
                 const meta = w.kind !== "injected" ? WALLET_INSTALL_META[w.kind] : null;
                 if (w.installed) {
                   return (
-                    <button key={w.kind} className="hud-btn web3" onClick={() => void connect(w.kind)}>
-                      {meta?.label || w.label} ✓
+                    <button
+                      key={w.kind}
+                      className="hud-btn web3"
+                      onClick={() => void connect(w.kind)}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                    >
+                      <WalletIcon kind={w.kind} size={16} />
+                      <span>{meta?.label || w.label} ✓</span>
                     </button>
                   );
                 }
@@ -841,8 +848,9 @@ export function WalletBridgeModal({ snap }: { snap: HudSnapshot }) {
                     href={meta?.installUrl || "#"}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+                    style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}
                   >
+                    <WalletIcon kind={w.kind} size={16} />
                     {meta?.label || w.label} — Install ↗
                   </a>
                 );
