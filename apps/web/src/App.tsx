@@ -117,7 +117,7 @@ export function App() {
   useEffect(() => {
     void gameRuntime.init();
     const titleBgPreload = new Image();
-    titleBgPreload.src = "/assets/screens/title_bg.jpg";
+    titleBgPreload.src = "/assets/screens/title_bg.jpg?v=2";
     const loadingBgPreload = new Image();
     loadingBgPreload.src = "/assets/screens/loading_bg.jpg";
     return () => gameRuntime.destroy();

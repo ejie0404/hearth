@@ -4595,7 +4595,7 @@ export class GameRuntime {
       farmer_m_0: "/assets/farmer-spritesheet-hearthroot.png",
       farmer_m_1: "/assets/farmer-spritesheet-autumn.png",
       farmer_m_2: "/assets/farmer-spritesheet-mineral_town.png",
-      screen_title_bg: "/assets/screens/title_bg.jpg",
+      screen_title_bg: "/assets/screens/title_bg.jpg?v=2",
       screen_loading_bg: "/assets/screens/loading_bg.jpg",
     };
     if (this.retroFenceSheet) {
